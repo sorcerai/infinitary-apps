@@ -118,6 +118,8 @@ export type AgyScenario = {
   models?: { id: string; name: string }[];
   currentModel?: string;
   thoughtLevels?: string[];
+  /** Omits `thought_level` when `currentModel` is an Orchestrator model, and rejects `-32602` if requested anyway. */
+  orchestratorDropsThinking?: true;
   /** How many model changes it refuses, counted across every process the log holds. */
   refuseModelSets?: number;
   /** How many model changes it answers as done while keeping its current model. */
@@ -270,7 +272,10 @@ function configOptions(): unknown[] {
       options: models.map((model) => ({ value: model.id, name: model.name })),
     },
   ];
-  if (scenario.thoughtLevels) {
+  if (
+    scenario.thoughtLevels &&
+    !(scenario.orchestratorDropsThinking && /orchestrator/i.test(currentModel))
+  ) {
     options.push({
       id: "thinking",
       name: "Thinking",
@@ -655,6 +660,17 @@ async function handle(message: Message): Promise<void> {
       ) {
         const { name, args } = scenario.configCall;
         log({ configCallResult: await callTool(sessionId, name, args) });
+      }
+      if (
+        params.configId === "thinking" &&
+        scenario.orchestratorDropsThinking &&
+        /orchestrator/i.test(currentModel)
+      ) {
+        send({
+          id: message.id,
+          error: { code: -32602, message: `Thinking level is not offered for ${currentModel}` },
+        });
+        return;
       }
       if (
         params.configId === "model" &&

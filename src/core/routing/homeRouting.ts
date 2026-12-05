@@ -138,7 +138,7 @@ export function startHomeRouting(options: {
     },
     reasoningCapabilities: (ref) => {
       if (ref.provider === CLAUDE_PROVIDER_ID) return claudeReasoningCapabilities(ref.id);
-      if (ref.provider === ANTIGRAVITY_PROVIDER_ID) return antigravityReasoningCapabilities();
+      if (ref.provider === ANTIGRAVITY_PROVIDER_ID) return antigravityReasoningCapabilities(ref.id);
       for (const runtime of [...vault.piModelRuntimes(), auth.modelRuntime]) {
         const capabilities = piReasoningCapabilities(runtime.getModel(ref.provider, ref.id));
         if (capabilities) return capabilities;

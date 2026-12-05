@@ -145,13 +145,17 @@ export const AGY_SEAT_OLDEST = [1, 5, 20] as const;
 
 /**
  * The tools the checked custom agent keeps beside the app's own, all on the
- * app's tool server or idle: its resource listing and reading, and its
- * background-task manager, which nothing in the seat can start a task for.
+ * app's tool server or idle: its resource listing and reading, its
+ * background-task manager, which nothing in the seat can start a task for,
+ * and the built-in Orchestrator plan-phase handoff controls (`enter_plan_mode` /
+ * `exit_plan_mode`), which carry no shell, file, or network capability.
  */
 const SEAT_PROGRAM_TOOLS: ReadonlySet<string> = new Set([
   "list_resources",
   "read_resource",
   "manage_task",
+  "enter_plan_mode",
+  "exit_plan_mode",
 ]);
 
 /**
@@ -875,19 +879,25 @@ export class AntigravitySession implements ModelSession {
         models.set(live.sessionId, id);
       },
     };
+    let activeConfig: unknown = opened;
     if (chosen.id !== said.current) {
       // A model selector answers with its options' current values, which
       // confirm the switch; until it or a model update says, no model is
       // confirmed. `session/set_model` answers nothing, and its success is
-      // the switch.
+      // the switch. Re-read `configOptions` from the reply so models that omit
+      // `thought_level` (e.g. `gemini-pro-orchestrator-*`) never receive a
+      // stale `-32602` `thought_level` request derived from `opened`.
       said.current = undefined;
       await this.setModel(live, chosen.id, (reply) => {
+        if (isRecord(reply) && Array.isArray(reply.configOptions)) {
+          activeConfig = reply;
+        }
         said.current = this.modelConfigId
           ? (modelChoiceOf(reply).current ?? said.current)
           : chosen.id;
       });
     }
-    const choiceOfThinking = thinkingChoiceOf(opened);
+    const choiceOfThinking = thinkingChoiceOf(activeConfig);
     const thinking = openingThinking(
       choiceOfThinking,
       this.wantedThinking ?? this.spec.thinking.level,
@@ -1069,6 +1079,12 @@ export class AntigravitySession implements ModelSession {
       update.sessionUpdate === "config_option_update" ||
       update.sessionUpdate === "current_model_update"
     ) {
+      if (update.sessionUpdate === "config_option_update" && Array.isArray(update.configOptions)) {
+        const nextThinking = thinkingChoiceOf({ configOptions: update.configOptions });
+        this.thinking = nextThinking
+          ? { choice: nextThinking, value: this.thinking?.value }
+          : undefined;
+      }
       this.noteModel(update);
       return;
     }

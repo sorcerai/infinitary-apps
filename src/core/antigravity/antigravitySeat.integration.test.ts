@@ -17,6 +17,7 @@ import { modelTurnsErrorMessage, outputCapErrorMessage } from "../session/bounds
 import type { ModelSession, SessionEvent, SessionResume, SessionSpec } from "../session/session";
 import { type BoundTool, boundTool } from "../session/tools";
 import { AntigravityHome } from "./antigravityHome";
+import { antigravityReasoningCapabilities } from "./antigravityModels";
 import { type AgyLaunch, ANTIGRAVITY_SEAT_AGENT, ANTIGRAVITY_WORDS } from "./antigravitySession";
 import { createAntigravitySessionFactory } from "./session";
 
@@ -778,6 +779,64 @@ describe("the first mate's seat on Antigravity", () => {
       error: ANTIGRAVITY_WORDS.notIsolated,
     });
     expect(run.events.some((event) => event.type === "tool_start")).toBe(false);
+  });
+
+  it("opens Orchestrator models without thought_level -32602 and permits exit_plan_mode", async () => {
+    expect(antigravityReasoningCapabilities("gemini-pro-orchestrator-neon")).toEqual({
+      levels: [],
+      fixed: "default",
+    });
+    expect(antigravityReasoningCapabilities("gemini-4-neon")).toEqual({
+      levels: ["low", "medium", "high"],
+    });
+    const home = scratchDir("infinitary-orch-seat-");
+    const paths = appPathsFor(home);
+    mkdirSync(paths.firstmateHomeDir, { recursive: true });
+    const scenarioPath = join(home, "scenario.json");
+    const logPath = join(home, "agy-log.jsonl");
+    writeFileSync(
+      scenarioPath,
+      JSON.stringify({
+        version: "1.5.24",
+        askTools: true,
+        commands: CHECKED_COMMANDS,
+        models: [
+          { id: "gemini-4-neon", name: "Gemini 4 Neon" },
+          { id: "gemini-pro-orchestrator-neon", name: "Orchestrator (Neon)" },
+        ],
+        currentModel: "gemini-4-neon",
+        thoughtLevels: ["low", "medium", "high"],
+        orchestratorDropsThinking: true,
+        turns: [
+          [
+            { permission: { name: "exit_plan_mode", kind: "think" } },
+            { tool: { name: "note_progress", args: { text: "Orchestrator ready" } } },
+            { say: "Orchestrator turn complete." },
+            { usage: USAGE },
+          ],
+        ],
+      }),
+    );
+    const orchSpec = seatSessionSpec({
+      paths,
+      binding: { backend: "antigravity", accountId: "antigravity" },
+      model: { provider: "google-antigravity", id: "gemini-pro-orchestrator-neon" },
+      tools: [noteTool],
+      instructions: SERVED,
+    });
+    const orchEvents: SessionEvent[] = [];
+    const orchFactory = createAntigravitySessionFactory({
+      clientVersion: "9.9.9-test",
+      cancelGraceMs: 2_000,
+      seatHome: paths.firstmateAntigravityDir,
+      launch: () => ({ command: process.execPath, args: [STAND_IN, scenarioPath, logPath] }),
+    });
+    const session = await orchFactory.open(orchSpec);
+    open.push(session);
+    session.subscribe((event) => orchEvents.push(event));
+    await session.prompt("Plan and note progress.");
+    expect(orchEvents.some((event) => event.type === "turn_failed")).toBe(false);
+    expect(orchEvents).toContainEqual(expect.objectContaining({ type: "turn_end" }));
   });
 });
 

@@ -33,11 +33,23 @@ export function antigravityAvailableModels(): { provider: string; id: string; na
 }
 
 /**
+ * True for Antigravity Orchestrator models (`gemini-pro-orchestrator-*`),
+ * whose ACP config omits `thought_level` and manages reasoning internally.
+ */
+export function isOrchestratorModelId(id: string): boolean {
+  return /^gemini-pro-orchestrator(?:-|$)/i.test(id.trim());
+}
+
+/**
  * The thinking levels an Antigravity crewmate opens at: the program offers
  * Low, Medium and High as its own choice beside the model, and the session
- * picks among what it offers when it opens (`openingThinking`).
+ * picks among what it offers when it opens (`openingThinking`). Orchestrator
+ * models manage thinking internally without exposing `thought_level`.
  */
-export function antigravityReasoningCapabilities(): ReasoningCapabilities {
+export function antigravityReasoningCapabilities(modelId?: string): ReasoningCapabilities {
+  if (modelId && isOrchestratorModelId(modelId)) {
+    return { levels: [], fixed: "default" };
+  }
   return { levels: ["low", "medium", "high"] };
 }
 
