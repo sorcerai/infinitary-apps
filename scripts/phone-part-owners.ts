@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PHONE_PARTS } from "./phone-test-plan.ts";
 
@@ -364,8 +364,21 @@ export function unownedPhoneFiles(paths: readonly string[]): string[] {
   return paths.filter((path) => path.startsWith("ios/") &&
     !/\/(?:InfinitaryUITests|InfinitaryTests|Tests)\//.test(path) && !phoneFileOwners(path).length);
 }
+export function phoneTreePaths(
+  root: string,
+  runGit: (args: readonly string[], cwd: string) => string = (args, cwd) =>
+    execFileSync("git", args, { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }),
+): string[] {
+  return runGit(
+    ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "ios/"],
+    root,
+  )
+    .split("\0")
+    .filter(Boolean)
+    .sort();
+}
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const paths = execFileSync("git", ["ls-files", "-z", "--", "ios/"], { encoding: "utf8" }).split("\0").filter(Boolean);
-  const missing = unownedPhoneFiles(paths);
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+  const missing = unownedPhoneFiles(phoneTreePaths(root));
   if (missing.length) { console.error(`Phone files need owning parts:\n${missing.join("\n")}`); process.exitCode = 1; }
 }

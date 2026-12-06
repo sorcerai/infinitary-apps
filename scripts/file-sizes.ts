@@ -168,23 +168,31 @@ function changeSizes(root: string, base: string) {
   return { before, after };
 }
 
+export function treeSizes(
+  root: string,
+  runGit: (args: readonly string[], cwd: string) => string = (args, cwd) =>
+    execFileSync("git", args, { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }),
+): Record<string, number> {
+  // Tracked files and new ones git does not ignore, as CI will read them.
+  const paths = runGit(["ls-files", "-z", "--cached", "--others", "--exclude-standard"], root)
+    .split("\0")
+    .filter(Boolean);
+  const sizes: Record<string, number> = {};
+  for (const path of paths) {
+    if (!isCodeFile(path)) continue;
+    let text: string;
+    try {
+      text = readFileSync(resolve(root, path), "utf8");
+    } catch {
+      continue; // deleted in the working copy and not yet staged
+    }
+    sizes[path] = lineCount(text);
+  }
+  return sizes;
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-  const treeSizes = () => {
-    const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8" }).split("\0").filter(Boolean);
-    const sizes: Record<string, number> = {};
-    for (const path of tracked) {
-      if (!isCodeFile(path)) continue;
-      let text: string;
-      try {
-        text = readFileSync(resolve(root, path), "utf8");
-      } catch {
-        continue; // deleted in the working copy and not yet staged
-      }
-      sizes[path] = lineCount(text);
-    }
-    return sizes;
-  };
   if (process.argv.includes("--headroom")) {
     const base = process.argv[process.argv.indexOf("--base") + 1];
     if (!process.argv.includes("--base") || !base) throw new Error("--headroom needs --base <commit>");
@@ -195,16 +203,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       process.exitCode = 1;
     }
   } else if (process.argv.includes("--list")) {
-    for (const [path, lines] of Object.entries(treeSizes()).filter(([, lines]) => lines > SIZE_CEILING).sort(([, a], [, b]) => b - a))
+    for (const [path, lines] of Object.entries(treeSizes(root)).filter(([, lines]) => lines > SIZE_CEILING).sort(([, a], [, b]) => b - a))
       console.log(`${String(lines).padStart(7)}  ${path}`);
   } else if (process.argv.includes("--warn")) {
-    const warnings = sizeWarnings(treeSizes(), OVER_CEILING);
+    const warnings = sizeWarnings(treeSizes(root), OVER_CEILING);
     if (warnings.length) {
       printErrors(warnings, { title: "Size warning line" });
       process.exitCode = 1;
     }
   } else {
-    const problems = sizeProblems(treeSizes(), OVER_CEILING);
+    const problems = sizeProblems(treeSizes(root), OVER_CEILING);
     if (problems.length) {
       printErrors(problems, { title: "Size check" });
       process.exitCode = 1;

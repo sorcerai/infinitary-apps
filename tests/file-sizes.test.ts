@@ -1,5 +1,7 @@
-import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it, onTestFinished } from "vitest";
 import {
   isCodeFile,
   lineCount,
@@ -8,6 +10,7 @@ import {
   sizeHeadroom,
   sizeProblems,
   sizeWarnings,
+  treeSizes,
 } from "../scripts/file-sizes";
 
 /**
@@ -67,6 +70,29 @@ describe("the size check", () => {
     expect(problems).toHaveLength(2);
     expect(problems[0]).toContain(`${WAKES} is ${SIZE_CEILING} lines, at or under the ceiling`);
     expect(problems[1]).toContain("src/core/orchestrator/gone.ts is listed but is no longer");
+  });
+
+  it("discovers tracked and untracked code files via --cached --others --exclude-standard", () => {
+    const dir = mkdtempSync(join(tmpdir(), "file-sizes-"));
+    onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
+    mkdirSync(join(dir, "src"), { recursive: true });
+    writeFileSync(join(dir, "src/tracked.ts"), "export const a = 1;\n");
+    writeFileSync(join(dir, "src/untracked.ts"), "export const b = 1;\nexport const c = 2;\n");
+
+    let seenArgs: readonly string[] = [];
+    let seenCwd = "";
+    const sizes = treeSizes(dir, (args, cwd) => {
+      seenArgs = args;
+      seenCwd = cwd;
+      return "src/tracked.ts\0src/untracked.ts\0src/deleted.ts\0docs/note.md\0";
+    });
+
+    expect(seenCwd).toBe(dir);
+    expect(seenArgs).toEqual(["ls-files", "-z", "--cached", "--others", "--exclude-standard"]);
+    expect(sizes).toEqual({
+      "src/tracked.ts": 1,
+      "src/untracked.ts": 2,
+    });
   });
 
   // INF-4496's fix 3, the captain's pick: "Give the size check a warning line,

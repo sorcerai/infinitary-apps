@@ -38,7 +38,7 @@ import {
 } from "../scripts/affected-phone";
 import { PHONE_MESSAGES_PATH as GENERATED_WORDS } from "../scripts/generate-messages";
 import { PHONE_JOB_BUDGET_MS } from "../scripts/phone-deadlines";
-import { phoneFileOwners, unownedPhoneFiles } from "../scripts/phone-part-owners";
+import { phoneFileOwners, phoneTreePaths, unownedPhoneFiles } from "../scripts/phone-part-owners";
 import {
   devicePartNames,
   PHONE_DEVICES,
@@ -832,6 +832,31 @@ describe("the approved phone-check cuts", () => {
         partReach([moved], "", [], () => undefined),
       ),
     ).toHaveLength(PHONE_PARTS.length);
+  });
+  it("discovers untracked phone files via --cached --others --exclude-standard", () => {
+    const appDir = "ios/Infinitary/InfinitaryApp";
+    const untracked = `${appDir}/UntrackedNewFile.swift`;
+    let seenArgs: readonly string[] = [];
+    let seenCwd = "";
+
+    const paths = phoneTreePaths("/repo", (args, cwd) => {
+      seenArgs = args;
+      seenCwd = cwd;
+      return `${untracked}\0${appDir}/PhoneStyle.swift\0`;
+    });
+
+    expect(seenCwd).toBe("/repo");
+    expect(seenArgs).toEqual([
+      "ls-files",
+      "-z",
+      "--cached",
+      "--others",
+      "--exclude-standard",
+      "--",
+      "ios/",
+    ]);
+    expect(paths).toEqual([`${appDir}/PhoneStyle.swift`, untracked]);
+    expect(unownedPhoneFiles(paths)).toEqual([untracked]);
   });
   it("runs only a short smoke part for the real workflow-only change", () => {
     const recorded = change("a7aa5e974");

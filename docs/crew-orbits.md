@@ -233,7 +233,7 @@ A finished or unstarted part draws nothing, and the ring's summary counts them.
 `constellation.ts` reads it from the board alone (`programsOf`): a parent the board marks as a program (`TaskView.program`) with work children.
 A host-commissioned review is the builder's cue and never a part, and nothing is inferred from a title, an order or a script.
 Any other parent, such as a task that only holds a plan and its build, or one with a crewmate of its own, draws no program, and its children orbit as single crewmates (INF-999).
-A home that sends no `program` draws no program on a newer view (`src/shared/contract-changes/task-program.md`).
+A home that sends no `program` draws no program on a newer view (`TaskView.program` in `src/shared/tasks.ts`).
 
 The mark is a small hollow ring with a seat of its own on the first orbit, the one a lone crewmate takes, so it never jumps when the second opens (INF-999, INF-1179): the first orbit's spacing counts each mark as an occupant beside its crewmates, so a program first draws at the widest gap, a newcomer enters at the widest gap among crew and marks, and every seat re-spaces evenly as programs come and go, each mark gliding on a spring to its new seat.
 With several work computers a program draws a copy of its mark in the group of each computer that runs its parts, each copy with the crewmates running there (INF-1037, the captain's choice A), so every crewmate stays where its work runs.
