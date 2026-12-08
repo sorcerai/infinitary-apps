@@ -12,6 +12,7 @@ import { standingDependencyWaits } from "../tasks/dependencyWaits";
 import { builtOnRows } from "../tasks/taskQuery";
 import { TaskService } from "../tasks/taskService";
 import { cardEmitter } from "./cardEmit";
+import { routineRepairReviewDeferred } from "./carefulRepair";
 import { type CarefulReviewOwed, carefulReviewOwed } from "./carefulReview";
 import type { TaskRuntime } from "./crewRuntime";
 import { crewHoldWays, idleStallWays } from "./holds";
@@ -357,7 +358,9 @@ export class IdleLadder {
    */
   private proofUnread(record: TaskRecord): ProofAwaitingReader | undefined {
     if (record.shape?.kind === "review") return undefined;
-    return this.reviewReading(record) ? undefined : proofAwaitingReaderOf(record.delivery);
+    if (this.reviewReading(record)) return undefined;
+    const proof = proofAwaitingReaderOf(record.delivery);
+    return proof && !routineRepairReviewDeferred(record, proof.head) ? proof : undefined;
   }
 
   /** Any review of the task still open, an idle one included. */
@@ -373,10 +376,12 @@ export class IdleLadder {
    * The report's sort and the crew status read it.
    */
   carefulUnreviewed(record: TaskRecord): CarefulReviewOwed | undefined {
+    const committed = this.host.runtime(record.id)?.committed;
+    if (committed && routineRepairReviewDeferred(record, committed.head)) return undefined;
     return carefulReviewOwed({
       rigor: this.host.tasks.policiesOf(record)?.rigor.value,
       kind: record.shape?.kind,
-      committed: this.host.runtime(record.id)?.committed,
+      committed,
       reviewOpen: this.reviewReading(record),
       reviewStartedAt: () =>
         this.host.tasks.graph
