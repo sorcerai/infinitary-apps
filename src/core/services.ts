@@ -1481,7 +1481,7 @@ export async function createServices(
     paths,
     standIns,
     settings,
-    routing: { routableModels, availableModels },
+    routing: { firstmateRoutableModels: homeRouting.firstmateRoutableModels, availableModels },
     flagship,
     localOrchestrator,
     vault,
