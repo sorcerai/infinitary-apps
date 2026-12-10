@@ -107,7 +107,6 @@ export const ANTIGRAVITY_CONTROL_PROFILE: ControlProfile = {
   quotaEvents: false,
   backgroundWork: "client",
   failureSignals: "text",
-  toolAnswerWhole: ANTIGRAVITY_TOOL_ANSWER_WHOLE,
 };
 
 /**
