@@ -1,3 +1,4 @@
+import { CLAUDE_MODEL_IDS } from "@shared/modelSlots";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 
 /**
@@ -16,10 +17,10 @@ import { CLAUDE_PROVIDER_ID } from "@shared/providers";
  * runtime read has them, and never listed on their own.
  */
 export const CLAUDE_MODELS: ReadonlyArray<{ id: string; name: string }> = [
-  { id: "claude-fable-5-2", name: "Claude Fable 5.2" },
-  { id: "claude-opus-5-5", name: "Claude Opus 5.5" },
-  { id: "claude-sonnet-5-5", name: "Claude Sonnet 5.5" },
-  { id: "claude-haiku-5-5", name: "Claude Haiku 5.5" },
+  { id: CLAUDE_MODEL_IDS.fable, name: "Claude Fable 5.2" },
+  { id: CLAUDE_MODEL_IDS.opus, name: "Claude Opus 5.5" },
+  { id: CLAUDE_MODEL_IDS.sonnet, name: "Claude Sonnet 5.5" },
+  { id: CLAUDE_MODEL_IDS.haiku, name: "Claude Haiku 5.5" },
 ];
 
 export function claudeModelName(id: string | undefined): string | undefined {

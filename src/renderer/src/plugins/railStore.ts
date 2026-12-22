@@ -280,15 +280,6 @@ export function useBodyFocusAsk(panelId: string): number {
   return useSyncExternalStore(railStore.subscribe, read, read);
 }
 
-/** The saved focus, read as it changes; null is All projects. */
-export function useSavedFocus(): string | null {
-  return useSyncExternalStore(
-    railStore.subscribe,
-    railStore.focusedProject,
-    railStore.focusedProject,
-  );
-}
-
 export function usePanelCollapsed(panelId: string): boolean {
   const read = () => railStore.isCollapsed(panelId);
   return useSyncExternalStore(railStore.subscribe, read, read);
