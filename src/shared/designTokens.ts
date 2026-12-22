@@ -89,24 +89,11 @@ export const SHADOW_TOKENS: readonly ScaleToken[] = [
 ];
 
 /**
- * The accent family. "One accent per panel" counts these: a panel that lights
- * two different families is lighting two things at once (design skill, VISUAL
- * FOUNDATIONS). `--ok` is the same ice cyan as `--accent` but says state, so
+ * The accent family a token belongs to. "One accent per panel" counts
+ * these: a panel that lights two different families is lighting two things at
+ * once (design skill, VISUAL FOUNDATIONS). `--ok` is the same ice cyan as `--accent` but says state, so
  * it is counted with the state colors, not here.
  */
-export const ACCENT_TOKENS: readonly string[] = [
-  "--accent",
-  "--accent-strong",
-  "--accent-dim",
-  "--accent-glow",
-  "--hot",
-  "--hot-dim",
-  "--hot-glow",
-  "--captain",
-  "--captain-dim",
-];
-
-/** The accent family a token belongs to, for the one-accent count. */
 export function accentFamilyOf(token: string): string | undefined {
   if (token.startsWith("--accent")) return "accent";
   if (token.startsWith("--hot")) return "hot";

@@ -121,6 +121,14 @@ export const EMPTY_MODEL_SLOTS: ModelSlotsState = {
 export const servedBaselinesSchema = z.record(z.string(), z.array(z.string()));
 export type ServedBaselines = z.infer<typeof servedBaselinesSchema>;
 
+/** The Claude ids shipped in both `CLAUDE_MODELS` and the starter map below. */
+export const CLAUDE_MODEL_IDS = {
+  fable: "claude-fable-5-2",
+  opus: "claude-opus-5-5",
+  sonnet: "claude-sonnet-5-5",
+  haiku: "claude-haiku-5-5",
+} as const;
+
 /**
  * The settled starter map (captain, 2026-09-10). Today's default-approved
  * entries with their slot attached, plus the captain's anchors. A row for
@@ -152,10 +160,10 @@ export const STARTER_SLOTS: StarterMap = {
     // probe checks CLAUDE_MODELS against (docs/claude-model-probe.md):
     // Fable 5.2 is served by Claude Code 2.1.321; existing placements
     // stay as the person chose them when the new starter arrives.
-    "claude-fable-5-2": ["premium"],
-    "claude-opus-5-5": ["high"],
-    "claude-sonnet-5-5": ["medium"],
-    "claude-haiku-5-5": ["low"],
+    [CLAUDE_MODEL_IDS.fable]: ["premium"],
+    [CLAUDE_MODEL_IDS.opus]: ["high"],
+    [CLAUDE_MODEL_IDS.sonnet]: ["medium"],
+    [CLAUDE_MODEL_IDS.haiku]: ["low"],
   },
   "amazon-bedrock": {
     "global.anthropic.claude-fable-5-1": ["premium"],
