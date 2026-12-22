@@ -90,8 +90,8 @@ describe("normalizing the client's catalog rows", () => {
 const RELISTED_ROWS: ClaudeModelRow[] = [
   { value: "claude-fable-5-2", resolvedModel: "claude-fable-5-2", displayName: "Fable 5.2" },
   { value: "haiku", resolvedModel: "claude-haiku-5-5", displayName: "Haiku 5.5" },
-  { value: "default", resolvedModel: "claude-opus-5-5", displayName: "Default (recommended)" },
-  { value: "opus", resolvedModel: "claude-opus-5-5", displayName: "Opus 5.5" },
+  { value: "default", resolvedModel: "claude-opus-5-6", displayName: "Default (recommended)" },
+  { value: "opus", resolvedModel: "claude-opus-5-6", displayName: "Opus 5.6" },
   { value: "claude-fable-5-1", resolvedModel: "claude-fable-5-1", displayName: "Fable 5.1" },
   { value: "sonnet", resolvedModel: "claude-sonnet-5-5", displayName: "Sonnet 5.5" },
   {
@@ -172,7 +172,7 @@ describe("the Claude catalog check (docs/model-lists.md)", () => {
 
   it("names each served model as CLAUDE_MODELS does, else by the client's own label", () => {
     const served = claudeServedModels(RELISTED_ROWS);
-    expect(served).toContainEqual({ id: "claude-opus-5-5", name: "Claude Opus 5.5" });
+    expect(served).toContainEqual({ id: "claude-opus-5-6", name: "Claude Opus 5.6" });
     expect(served).toContainEqual({ id: "claude-opus-4-8", name: "Claude Opus 4.8" });
     // The "default" alias row never names a model.
     expect(served.some((model) => /default/i.test(model.name))).toBe(false);

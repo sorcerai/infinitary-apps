@@ -18,7 +18,7 @@ import { CLAUDE_PROVIDER_ID } from "@shared/providers";
  */
 export const CLAUDE_MODELS: ReadonlyArray<{ id: string; name: string }> = [
   { id: CLAUDE_MODEL_IDS.fable, name: "Claude Fable 5.2" },
-  { id: CLAUDE_MODEL_IDS.opus, name: "Claude Opus 5.5" },
+  { id: CLAUDE_MODEL_IDS.opus, name: "Claude Opus 5.6" },
   { id: CLAUDE_MODEL_IDS.sonnet, name: "Claude Sonnet 5.5" },
   { id: CLAUDE_MODEL_IDS.haiku, name: "Claude Haiku 5.5" },
 ];
