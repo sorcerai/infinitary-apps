@@ -129,13 +129,6 @@ const ANTIGRAVITY_PROGRAM_LABEL = "Antigravity";
 export const ANTIGRAVITY_MODEL_PROVIDER = "google-antigravity";
 
 /**
- * The oldest program served: 1.5.0 added `agy acp`, and 1.5.1 fixed a
- * cancelled prompt also stopping the next one and updates arriving after a
- * prompt's answer (the program's changelog).
- */
-export const AGY_OLDEST_SERVED = [1, 5, 1] as const;
-
-/**
  * The oldest program the first mate's seat runs on: 1.5.20 is the version
  * its custom agent, its tool config and its steer were checked on, signed in.
  */
@@ -1010,12 +1003,6 @@ export class AntigravitySession implements ModelSession {
       update.sessionUpdate === "config_option_update" ||
       update.sessionUpdate === "current_model_update"
     ) {
-      if (update.sessionUpdate === "config_option_update" && Array.isArray(update.configOptions)) {
-        const nextThinking = thinkingChoiceOf({ configOptions: update.configOptions });
-        this.thinking = nextThinking
-          ? { choice: nextThinking, value: this.thinking?.value }
-          : undefined;
-      }
       this.noteModel(update);
       return;
     }

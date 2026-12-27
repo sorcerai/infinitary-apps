@@ -412,7 +412,11 @@ export async function scriptedClaudeWorld(
       system: Array.isArray(system)
         ? system.join("\n")
         : typeof system === "object"
-          ? `${system.preset}\n${system.append ?? ""}`
+          ? system.type === "preset"
+            ? `${system.preset}\n${system.append ?? ""}`
+            : Array.isArray(system.prompt)
+              ? system.prompt.join("\n")
+              : system.prompt
           : String(system ?? ""),
       tools: mcp ? (await mcp.listTools()).tools.length : 0,
       maxOutputTokens: cap === undefined ? undefined : Number(cap),
