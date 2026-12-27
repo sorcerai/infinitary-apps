@@ -129,6 +129,52 @@ const ANTIGRAVITY_PROGRAM_LABEL = "Antigravity";
 export const ANTIGRAVITY_MODEL_PROVIDER = "google-antigravity";
 
 /**
+ * The oldest program served: 1.5.0 added `agy acp`, and 1.5.1 fixed a
+ * cancelled prompt also stopping the next one and updates arriving after a
+ * prompt's answer (the program's changelog).
+ */
+export const AGY_OLDEST_SERVED = [1, 5, 1] as const;
+
+/**
+ * The oldest program the first mate's seat runs on: 1.5.20 is the version
+ * its custom agent, its tool config and its steer were checked on, signed in.
+ */
+export const AGY_SEAT_OLDEST = [1, 5, 20] as const;
+
+/**
+ * The tools the checked custom agent keeps beside the app's own, all on the
+ * app's tool server or idle: its resource listing and reading, its
+ * background-task manager, which nothing in the seat can start a task for,
+ * and the built-in Orchestrator plan-phase handoff controls (`enter_plan_mode` /
+ * `exit_plan_mode`), which carry no shell, file, or network capability.
+ */
+const SEAT_PROGRAM_TOOLS: ReadonlySet<string> = new Set([
+  "list_resources",
+  "read_resource",
+  "manage_task",
+  "enter_plan_mode",
+  "exit_plan_mode",
+]);
+
+/**
+ * The slash commands the checked custom agent names, and nothing more: the
+ * program's own agent, which it falls back to when it cannot load the custom
+ * one, also names its default components and skills (`goal`, `browser`, ...).
+ */
+const SEAT_COMMANDS: ReadonlySet<string> = new Set(["plan", "grill-me", "learn"]);
+
+/**
+ * What the seat sends a new conversation before any work, cancelled at the
+ * program's first update and before any model reads it: the program names
+ * the agent's commands only once a prompt arrives.
+ */
+// i18n-exempt: served to the model's conversation, never shown
+const SEAT_OPENING = "Infinitary is opening this conversation. There is nothing to answer.";
+
+/** The custom agent the first mate's seat runs as, inside the seat's own folder. */
+export const ANTIGRAVITY_SEAT_AGENT = "infinitary-firstmate";
+
+/**
  * Characters of streamed answer and thinking taken as one output token, to
  * hold a model request to the spec's `maxOutputTokens`: the program has no
  * setting for it and reports usage only when a prompt is answered.
@@ -765,11 +811,14 @@ export class AntigravitySession implements ModelSession {
         models.set(live.sessionId, id);
       },
     };
+    let activeConfig: unknown = opened;
     if (chosen.id !== said.current) {
       // A model selector answers with its options' current values, which
       // confirm the switch; until it or a model update says, no model is
       // confirmed. `session/set_model` answers nothing, and its success is
-      // the switch.
+      // the switch. Re-read `configOptions` from the reply so models that omit
+      // `thought_level` (e.g. `gemini-pro-orchestrator-*`) never receive a
+      // stale `-32602` `thought_level` request derived from `opened`.
       said.current = undefined;
       // Each model offers its own thinking levels (#634): `session/new`
       // listed the opening model's, so after a switch only the program's
@@ -778,6 +827,9 @@ export class AntigravitySession implements ModelSession {
       levels.delete(live.sessionId);
       let heard = undefined as { model: string; choice: ThinkingChoice | undefined } | undefined;
       await this.setModel(live, chosen.id, (reply) => {
+        if (isRecord(reply) && Array.isArray(reply.configOptions)) {
+          activeConfig = reply;
+        }
         said.current = this.modelConfigId
           ? (modelChoiceOf(reply).current ?? said.current)
           : chosen.id;
@@ -958,6 +1010,12 @@ export class AntigravitySession implements ModelSession {
       update.sessionUpdate === "config_option_update" ||
       update.sessionUpdate === "current_model_update"
     ) {
+      if (update.sessionUpdate === "config_option_update" && Array.isArray(update.configOptions)) {
+        const nextThinking = thinkingChoiceOf({ configOptions: update.configOptions });
+        this.thinking = nextThinking
+          ? { choice: nextThinking, value: this.thinking?.value }
+          : undefined;
+      }
       this.noteModel(update);
       return;
     }

@@ -903,6 +903,21 @@ export function threadAnswerFor(
   });
 }
 
+/** The last card push parsed for older views, by what each reads: one push goes to every client in turn. */
+let lastLegacyCards: { text: string; frames: Map<string, string> } | undefined;
+
+function legacyCardFrame(text: string, reads: CardReads): string {
+  if (lastLegacyCards?.text !== text) lastLegacyCards = { text, frames: new Map() };
+  const key = JSON.stringify(reads);
+  let older = lastLegacyCards.frames.get(key);
+  if (older === undefined) {
+    const frame = JSON.parse(text);
+    older = JSON.stringify({ ...frame, payload: legacyCardSnapshot(frame.payload, reads) });
+    lastLegacyCards.frames.set(key, older);
+  }
+  return older;
+}
+
 export function cardPushFor(
   entry: JournalEntry,
   spelling: Spelling,

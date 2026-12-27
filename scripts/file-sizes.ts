@@ -192,15 +192,19 @@ function changeSizes(root: string, base: string) {
   return { before, after };
 }
 
-/** The lines of each code file the working copy at `root` tracks. */
-export function treeSizes(root: string): Record<string, number> {
-  // The project's list of tracked paths passed the 1 MiB that execFileSync
-  // buffers by default, which ended the check with ENOBUFS.
-  const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })
+/** The lines of each code file the working copy at `root` tracks or adds untracked. */
+export function treeSizes(
+  root: string,
+  runGit: (args: readonly string[], cwd: string) => string = (args, cwd) =>
+    // The project's list of tracked paths passed the 1 MiB that execFileSync
+    // buffers by default, which ended the check with ENOBUFS.
+    execFileSync("git", args, { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }),
+): Record<string, number> {
+  const paths = runGit(["ls-files", "-z", "--cached", "--others", "--exclude-standard"], root)
     .split("\0")
     .filter(Boolean);
   const sizes: Record<string, number> = {};
-  for (const path of tracked) {
+  for (const path of paths) {
     if (!isCodeFile(path)) continue;
     let text: string;
     try {

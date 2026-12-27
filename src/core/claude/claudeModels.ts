@@ -1,3 +1,4 @@
+import { CLAUDE_MODEL_IDS } from "@shared/modelSlots";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 
 /**

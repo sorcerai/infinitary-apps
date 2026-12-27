@@ -191,7 +191,7 @@ describe("the Claude catalog check (docs/model-lists.md)", () => {
 
   it("names each served model as CLAUDE_MODELS does, else by the client's own label", () => {
     const served = claudeServedModels(RELISTED_ROWS);
-    expect(served).toContainEqual({ id: "claude-opus-5-5", name: "Claude Opus 5.5" });
+    expect(served).toContainEqual({ id: "claude-opus-5-6", name: "Claude Opus 5.6" });
     expect(served).toContainEqual({ id: "claude-opus-4-8", name: "Claude Opus 4.8" });
     // The "default" alias row never names a model.
     expect(served.some((model) => /default/i.test(model.name))).toBe(false);
