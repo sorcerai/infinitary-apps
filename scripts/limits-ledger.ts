@@ -6,6 +6,12 @@ const physical = (way: string): LimitEntry => ({ rests: "physical limit", way })
 
 /** Each limit that rests on a fact, consent or a physical limit, by file, with its way out. */
 export const LIMITS: Record<string, Record<string, LimitEntry>> = {
+  // What a person types into Settings, Community's Find (docs/personal-panels.md, "Finding one").
+  "src/shared/listings.ts": {
+    LISTED_WORDS_MAX: physical(
+      "the search field takes no more than 200 characters; the person deletes words to type others",
+    ),
+  },
   // A task browser's guard opens each connection to a local server with one
   // line of a secret, a port and an address, under 100 bytes in all
   // (docs/task-browser.md, "Where a page may go").
