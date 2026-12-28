@@ -4,6 +4,7 @@ import type { Forge } from "../forge";
 import { fetchFailureKind } from "../workspace/fetchFailure";
 import type { BatchesOptions } from "./batches";
 import { type Combined, pushBatch } from "./combine";
+import { retitled, sameCommitWords } from "./commitWords";
 import type { SentAhead } from "./sentAhead";
 import { stackReady } from "./stackPractice";
 
@@ -13,21 +14,20 @@ import { stackReady } from "./stackPractice";
  * limit, or by the app closing, is read back and carried on instead of combined again.
  */
 
-/** Whether a line entry or member is still the change the push carries, words included, since its commit says them. */
+/** Whether a line entry or member is still the change the push carries, commit words included. */
 function same(entry: BatchChange, carried: BatchChange): boolean {
   return (
     entry.taskId === carried.taskId &&
     entry.head === carried.head &&
-    entry.title === carried.title &&
-    entry.squashSubject === carried.squashSubject &&
-    entry.body === carried.body
+    sameCommitWords(entry, carried)
   );
 }
 
 /**
  * The combine a kept push still stands for, or undefined once it stands for nothing: a change it
  * carries left or moved on, the project moved, or the batch it was combined for ended. A change
- * it left out that has a newer version since is not left out again.
+ * it left out that has a newer version since is not left out again. Each change it names takes
+ * the title it has now, which a story may have given it since the push was sent.
  */
 export function standingPush(
   record: BatchRecord,
@@ -39,12 +39,18 @@ export function standingPush(
   const places: BatchChange[] = [...record.line, ...(open?.members ?? [])];
   const stands = (change: BatchChange) => places.some((entry) => same(entry, change));
   if (!pushing.members.every(stands)) return undefined;
+  const named = <Entry extends BatchChange>(change: Entry): Entry => {
+    const now = places.find((entry) => same(entry, change));
+    return now ? retitled(change, now) : change;
+  };
   return {
     base: pushing.base,
     head: pushing.head,
-    members: pushing.members,
-    leftOut: pushing.leftOut.filter((left) => stands(left.change)),
-    ...(pushing.waiting ? { waiting: pushing.waiting.filter(stands) } : {}),
+    members: pushing.members.map(named),
+    leftOut: pushing.leftOut
+      .filter((left) => stands(left.change))
+      .map((left) => ({ ...left, change: named(left.change) })),
+    ...(pushing.waiting ? { waiting: pushing.waiting.filter(stands).map(named) } : {}),
   };
 }
 

@@ -41,6 +41,11 @@ export type FirstmateAgentOptions = {
    */
   step?: StepRunner;
   /**
+   * Resolves once everything the app saved before it is asked is on the disk
+   * (`OnDisk`), which each of its tools' answers waits for; absent, none waits.
+   */
+  onDisk?: () => Promise<void>;
+  /**
    * Run the answer check on an event-loop turn of its own (`runOnOwnTurn`) once
    * its wait ends; absent, it runs from the wait's own timer.
    */

@@ -49,6 +49,11 @@ Those read what the client writes to them,
 so the program leaves the input of a start that carries `CLAUDE_PROJECT_DIR` as it is:
 the client sets that variable on each hook and tool server and on no shell command.
 A client whose own environment holds the variable passes it on to its shell commands, which then keep the open input.
+For a task whose commands run in a container,
+`CLAUDE_CODE_SHELL` is a program that runs each command inside it,
+where the client's shell snapshot is not,
+so the image's own search path stands (`docs/worker-environments.md`,
+"What is inside and what stays out").
 On Windows the client runs every command in Git Bash, so the app sets only the prefix, and the program runs the command in Git Bash's bash; the app makes the program lead a Windows job in place of a process group (`docs/heavy-runs.md`, "On Windows").
 A prefix the person set for their own client stays theirs, so a command left running from that crewmate's shell is not refused; a command folder whose path the client would split at ` -` gets no prefix.
 `claudeSession.test.ts` (and its record,
@@ -364,7 +369,12 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   - **The record.**
     The client writes its transcript on its own schedule (at `idle` its file can still be empty; the rest lands a moment later, and on exit).
     The session copies it into the app's store (`SessionRecordStore`, `src/core/storage/sessionRecordStore.ts`; the seat's is `userData/firstmate/claude/<id>.jsonl`, byte for byte, never spliced when the client's file stops extending the copy) at every boundary where it can grow: idle, reattach, exit, each host tick while its client is attached, and a copy order's refresh from the home (`docs/helper.md`, "The record's copy").
-    A pass reads only what the copy gained (the tail it compares is read in place), and the copy's parsed entries are kept and extended rather than re-read at each turn.
+    A pass reads only what the copy gained (the tail it compares is read in place), and the copy's entries are kept and extended rather than re-read at each turn.
+    It is read 4 MB at a time,
+    and each entry is held as its ids and its place in the file,
+    never its words:
+    the chain's hash reads each line back once,
+    so a copy of any length opens and holds little memory.
     Passes run on the copy thread (`src/core/storage/sessionCopyThread.ts`), one at a time, so no copy holds the main thread: an ask while a pass of the same copy waits to start joins it, each ask is answered by a pass that started after it, and a copy written again whole or removed since it was measured is measured again.
     The seat's turn close is the one pass the main thread waits for, at most `COPY_WAIT_MS` (`servedState`), since it reads where its prompt landed at once.
     The thread is handed the passes nobody waits for one at a time, in the order asked, so that pass runs behind one other at most, never behind every crewmate's copy asked before it.

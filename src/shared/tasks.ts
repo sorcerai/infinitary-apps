@@ -6,6 +6,7 @@ import { CREW_STOP_OWNERS } from "./crewStopOwners";
 import { decisionCardsSchema } from "./decisionCards";
 import { recordDeliveryFactSchema } from "./deliveryFacts";
 import { computerReachSchema } from "./devices";
+import { reportSecretMarkSchema } from "./hiddenSecrets";
 import { saidPartSchema, saidSchema } from "./i18n/said";
 import { liveValidationSummarySchema } from "./liveValidationSummary";
 import { modelChoiceSchema } from "./modelChoice";
@@ -1181,6 +1182,8 @@ const taskDetailObject = taskViewSchema.extend({
   cards: z.array(taskCardRowSchema),
   /** The whole timeline, as recorded. */
   events: z.array(taskEventViewSchema),
+  /** Where the task's saved reports hide a secret (docs/private-details.md, "Hidden secrets"). */
+  hiddenInReports: z.array(reportSecretMarkSchema).optional(),
   /** The timeline condensed for reading (the record's Activity; the popup audit, A8). */
   activityLog: z.array(taskActivityRowSchema),
   /** Every retained source, including evidence, opened read-only from its exact reference. */

@@ -38,11 +38,13 @@ What a view keeps is `JoinedHome`'s (`src/core/devices/joinedHome.ts`) and the l
 | `crew-grouping.json` | No grouping in that look's Group crew animation, beside it so an older version still reads `appearance.json`, which keeps By computer meanwhile; read only while the look says By computer, so an older version's later By project wins (`docs/crew-orbits.md`, "Grouping the crew") |
 | `smaller-size.json` | The size of that look when it is below 100%, beside it so an older version still reads `appearance.json`, which keeps 100% meanwhile (`docs/saved-data-compatibility.md`, "Sizes below 100%") |
 | `own-color-themes.json` | The person's own color themes that look can wear, beside it for the same reason; since the other Mac keeps them, a copy of the shown first mate's list ("Your own styles and themes" below) |
+| `own-theme-looks.json` | Those themes' looks, by theme id, apart since an older version reads the themes strictly (`docs/themes.md`, "A theme's look") |
 | `own-list-joined.json` | That this Mac's own styles and themes joined the other Mac's list once, so no later connect joins them again; it goes with the grant |
 | `own-list.json` | The other Mac's list of own styles and themes as this Mac last heard it, which says which picks came from it ("Your own styles and themes" below); it goes with the grant |
+| `own-list-looks.json` | The looks of that list's themes, apart for the same reason; it goes with the grant |
 | `left.json` | The Mac it last stopped controlling, and whether it left or was removed, with the device it left as; a later note about another first mate, or keeping another first mate, keeps that device and drops only the words, so the window never opens it again (below, "Leave and removal") |
 | `first-mates.json` | The first mates this computer keeps and the one its window shows (below, "Several first mates"), which `FirstMates` (`src/core/devices/firstMates.ts`) writes |
-| `kept/<id>/` | Each kept first mate but the top one: its grant, name and addresses, as `home.json` and `home-addresses.json` hold the top one's, and its own `own-list-joined.json` and `own-list.json` ("Your own styles and themes" below) |
+| `kept/<id>/` | Each kept first mate but the top one: its grant, name and addresses, as `home.json` and `home-addresses.json` hold the top one's, and its own `own-list-joined.json`, `own-list.json` and `own-list-looks.json` ("Your own styles and themes" below) |
 
 The computer keeps its dictation choices in `userData/dictation.json` and speech model under `userData/models/`, outside those grants ("Settings on a view" below).
 It keeps no record of the other Mac's work: a view never opens the app's database, and its cards, tasks, feed and threads live only in the window's memory and the shell's.
@@ -399,7 +401,21 @@ Design every captain control to work from a view without waiting for a prompt or
   Its computers and phones, the addresses they find it at, and its Knowledge are asked there (`reach: "views"`, the `devices-from-a-view` contract change), as the captain at another computer, and so is Settings → Secrets (`secrets-from-a-view`, "Settings on a view", below), answered only to a computer's window whose hello lists that change, never to a phone.
   Whatever started the first mate, a view asks every other request (`docs/connection.md`, "Requests").
 
-Only the pushes a view shows reach the window (`VIEW_PUSHES`): the feed's events, the cards and their threads, quota, model names, the task board, a sign-in's steps, the sign-ins where projects live, integrations, Diagnostics, and the first mate's computers and phones with their addresses, nearby computers, sign-ins, presence and resources.
+Only the pushes a view shows reach the window (`VIEW_PUSHES`):
+the feed's events,
+the cards and their threads,
+quota,
+model names,
+the task board,
+a sign-in's steps,
+the sign-ins where projects live,
+integrations,
+Diagnostics,
+a save the disk did not confirm,
+and the first mate's computers and phones with their addresses,
+nearby computers,
+sign-ins,
+presence and resources.
 Streamed reply pieces and tool starts and ends arrive as `live` frames, outside the numbering, and reach the window as events as they did numbered (docs/connection.md, "Live pushes").
 The captain's panels and their data reach it too (`inf:plugins:personal`, `inf:plugins:db`).
 The other Mac's look and voice are its own; of its look the view hears only the panels switch.
@@ -762,6 +778,9 @@ On macOS it dials through macOS's own nc, as every device does (`docs/devices.md
   `heardAt` is the last moment it heard anything, recorded at each change of contact.
 - **Requests** ride only a welcomed connection.
   A change asked while the other Mac is out of reach is refused at once, and a request in flight when the connection drops is refused and never asked again, whether or not the other Mac had done it.
+  One that sends a message waits up to 30 seconds for the next connection, asks there whether it arrived,
+  and is refused only when it did not or nobody can say (`docs/connection.md`,
+  "A message whose answer was lost").
   Only a read asked while the device is still reaching the other Mac - at its start, or in the one attempt right after a drop - waits for that attempt.
 - **Catching up**: a welcome that replays sends the missed pushes in order and nothing else is needed.
   A push that skips a number was lost on the way: the link drops that connection and dials again at once from the push it held, so the other Mac replays the rest (`docs/connection.md`, "Catching up").
@@ -819,7 +838,11 @@ Each computer keeps only which one it plays and wears, by id, in its own look.
 
 - **Reading.**
   A view reads the list with `inf:settings:own-list:get` and keeps it in its look's lists (`ViewLook.keepList`), so the window still shows it while the other Mac is out of reach.
-  It also keeps it as that first mate's own copy, `own-list.json` in that first mate's folder, written after the look, so a computer that keeps several first mates knows which picks came from which list.
+  It also keeps it as that first mate's own copy,
+  `own-list.json` with its themes' looks in `own-list-looks.json`,
+  in that first mate's folder,
+  written after the look,
+  so a computer that keeps several first mates knows which picks came from which list.
   It follows each change by the `inf:shell:preferences` push, whose look carries the list; of the rest of that look it still takes only the panels switch.
 - **Joining once.**
   On its first connect after the update, once caught up, a view sends its own list with `inf:settings:own-list:join` and marks `own-list-joined.json` (`FollowedLook.followOwnList`, `src/main/view/viewLook.ts`).
@@ -985,7 +1008,15 @@ The first-launch gate stays derived (`docs/first-launch.md`); the line only says
 - `src/core/connection/localDoor.test.ts`, "the local door": the door the window dials (`docs/connection.md`, "Tests").
   Every journey drives the window through it.
 - `src/main/view/viewRecordHeld.test.ts`: against a real home, with `home.json` held open from the moment it appears as a Windows program may hold it, a welcome's new address and the home's name land in one write, and a refused write is kept when the home next answers.
-- `src/core/devices/homeLink.test.ts`: the device's side against the real connection and pairing - welcome with the other Mac's name, a read held while reaching, a change refused while out of reach and never sent, an exact catch-up after a drop, a request in flight refused and not asked again, Remove seen live and while away, Leave heard and unheard.
+- `src/core/devices/homeLink.test.ts`:
+  the device's side against the real connection and pairing - welcome with the other Mac's name,
+  a read held while reaching,
+  a change refused while out of reach and never sent,
+  an exact catch-up after a drop,
+  a request in flight refused and not asked again,
+  a message whose answer was lost told that it arrived,
+  Remove seen live and while away,
+  Leave heard and unheard.
 - `src/main/shell.dictation.test.ts`: every key and switch position on a controlling computer, the local model on reopen and a named window answering before a slow download finishes.
 - `src/main/shell.test.ts`: the switch - joining stops this Mac's core and asks the other Mac, a view's own look, what is refused without being sent, pushes filtered, starting as a view with no core, Leave in place or by relaunch, Remove there, each join refusal, a second join refused while the first claims its link, and this Mac's own update notice and release page while the other Mac is newer, never asked of it.
   Its notifications: the other Mac's new card and finished report post here as that Mac's notifier makes them, never with this window in front or for what was there at joining, follow that Mac's switch, post after a replay and seed after a reload.

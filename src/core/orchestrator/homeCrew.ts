@@ -160,6 +160,7 @@ export function startHomeCrew({
   step,
   homePersonal,
   readBrowsers,
+  onDisk,
   browserDisabled,
   crewApproval,
   actionGate,
@@ -169,6 +170,7 @@ export function startHomeCrew({
   leftBehind,
   loadLine,
   loadScheduler,
+  environments,
   files,
   availableModels,
   quota,
@@ -254,6 +256,7 @@ export function startHomeCrew({
   homePersonal: Pick<HomePersonal, "live">;
   readBrowsers: () => ReturnType<typeof startTaskBrowsers>;
   browserDisabled: (taskId: string) => boolean;
+  onDisk: () => Promise<void>;
   /** The crew's approval mode on a computer (`crewApprovals`, docs/managed-policy.md). */
   crewApproval: (machineId: string) => import("@shared/approvalMode").CrewApproval;
   /** The home's action gate (`ActionGate`, docs/action-gate.md). */
@@ -266,6 +269,8 @@ export function startHomeCrew({
   leftBehind: ReturnType<LeftoverPrograms["leftBehind"]>;
   loadLine: HomeDevices["loadLine"];
   loadScheduler: HomeDevices["scheduler"];
+  /** This computer's task containers (docs/worker-environments.md, "In the app"). */
+  environments: import("../environments/taskEnvironments").TaskEnvironments;
   files: ReturnType<typeof startHomeFiles>;
   availableModels: HomeRouting["availableModels"];
   quota: QuotaService;
@@ -371,6 +376,12 @@ export function startHomeCrew({
       ...(host.recordProcess ? { rowsAhead: (input) => recordReader.mergeQuestion(input) } : {}),
       wordsAhead: (record) => crewRecords.crewTranscripts.readAhead(record.id),
       directions: (repo) => knowledge.directions.applying(repo),
+      mergingLogin: (project) => {
+        const key =
+          project.host?.name &&
+          forgeSignIns.keyServing({ host: project.host.name, account: project.forgeAccount });
+        return key ? (forgeSignIns.signInOn(key)?.login ?? undefined) : undefined;
+      },
       onUnreadable: (direction) =>
         broadcastEvent({
           type: "firstmate_note",
@@ -383,6 +394,7 @@ export function startHomeCrew({
         knowledge.held()
           ? knowledge.directions.standing({ kind: "firstmate", origin: "agent", canCreate: false })
           : [],
+      onUsesChanged: (listener) => settings.onDecisionsChanged(listener),
     },
     readerCheck: cardReader(decisions),
     reviewerChooser: reviewerChooser(decisions, knowledge.directions),
@@ -536,6 +548,7 @@ export function startHomeCrew({
     hasRunningJobs: (taskId) =>
       jobs.hasRunningJobs(taskId) ||
       computerLoads.hasTask(taskId, tasks.get(taskId)?.deviceId ?? null),
+    runningJobCount: (taskId) => jobs.runningJobCount(taskId),
     lineRun: (taskId) => computerLoads.waitingRun(taskId, tasks.get(taskId)?.deviceId ?? null),
     moveChangedLine: (computerId) =>
       computerLoads.confirm(computerId === RUNS_ON_THIS_MAC ? null : computerId),
@@ -626,13 +639,21 @@ export function startHomeCrew({
       return readBrowsers();
     },
     browserDisabled,
+    onDisk,
+    environments,
     ...(taskCommands
       ? {
           taskCommands,
           // Every crewmate here registers how to stop what it leaves running.
           stops: {
             forTask: (taskId: string) =>
-              taskStopsCommand(join(paths.crewmatesDir, taskId), ticker.now, leftBehind),
+              taskStopsCommand(
+                join(paths.crewmatesDir, taskId),
+                ticker.now,
+                leftBehind,
+                undefined,
+                Boolean(tasks.get(taskId)?.runsIn),
+              ),
           },
           ...(feedback
             ? { feedback: { forTask: (taskId: string) => taskFeedback(feedback, taskId) } }

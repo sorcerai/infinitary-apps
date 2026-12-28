@@ -9,6 +9,7 @@ Chaque problème ci-dessous commence par les mots qu’Infinitary vous affiche.
 
 Attendez tant que les étapes avancent. Après 30 secondes à la même étape ou 3 minutes au total, essayez de redémarrer. En cas d’échec, lancez votre second ici.
 Si la fenêtre signale un refus de connexion locale après le démarrage, vérifiez si votre logiciel de sécurité autorise les connexions locales d’Infinitary.
+Sur un Mac, si cette fenêtre indique que votre second n’a pas pu continuer à fonctionner en arrière-plan, appuyez sur Démarrer ici pour le lancer dans cette fenêtre. Ouvrez ensuite Réglages Système › Général › Ouverture et activez Infinitary s’il est désactivé. Il peut y figurer sous le nom Infinitary Labs, Inc.
 
 Copier les détails inclut jusqu’à 50 lignes de run.log. Signaler ce problème ouvre un brouillon à relire et à envoyer avec un compte GitHub.
 Vérifiez les données privées du journal copié avant de le partager. Le brouillon public sur GitHub ne contient pas le journal.

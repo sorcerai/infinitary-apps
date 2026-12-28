@@ -26,6 +26,7 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { closedCopiesParked } from "../../../tests/helpers/crewHarnessGit";
 import { deferred } from "../../../tests/helpers/deferred";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { modelReasonOf } from "../routing/modelReason";
@@ -1258,6 +1259,7 @@ describe("programs (INF-799 piece 2)", () => {
       expect(readFileSync(join(both.worktreeDir, "readme.md"), "utf8")).toBe("Meter lab.\n");
       await h.report(3, "Combined the caps.");
       await vi.waitFor(() => expect(h.tasks.get(h.program.id)?.status).toBe("done"), PROGRAM_WAIT);
+      await closedCopiesParked(h);
     },
     COMBINE_BUDGET,
   );
@@ -1322,6 +1324,7 @@ describe("programs (INF-799 piece 2)", () => {
         combined: "Combined the caps.",
         branch: "both",
       });
+      await closedCopiesParked(h);
     },
     COMBINE_BUDGET,
   );
@@ -1384,6 +1387,7 @@ describe("programs (INF-799 piece 2)", () => {
       expect(brief).toContain(
         `Left out, with nothing to bring in: ${dial.key} "dial" closed with no saved work.`,
       );
+      await closedCopiesParked(h);
     },
     COMBINE_BUDGET,
   );
@@ -1410,6 +1414,7 @@ describe("programs (INF-799 piece 2)", () => {
       await h.report(1, "Rang the bell.");
       const polish = await h.part(2);
       expect(gitIn(polish.worktreeDir, "merge-base", "--is-ancestor", cap, "HEAD")).toBe("");
+      await closedCopiesParked(h);
     },
     COMBINE_BUDGET,
   );

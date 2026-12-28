@@ -76,6 +76,10 @@ It also opens a private site the captain allowed ("Private sites" below), by its
 Which websites a task needs is the crewmate's judgment, from its instructions; the host checks only the typed rules below, never what a site is for.
 Opening a loopback address registers its origin (host and port, with a live-reload socket on the same port counted as the same origin) for that task alone.
 The host registers one more the same way: the address it serves a project folder at for a page from the project ("A page from the project" below).
+For a task whose commands run in a container,
+loopback is the container's (`TaskEnvironments.loopback`):
+the page a command started inside opens,
+and a server on the computer's own loopback is not reached.
 A website over plain http that is not on the list, and an address written out that is on a private network or kept for special use, is refused before anything opens, in words that say what to open instead.
 
 Every request a page makes asks `decidePageRequest` (`src/core/browser/destinations.ts`) before it leaves, top level or not: a redirect, a frame, a picture, a script, a worker, a websocket, a popup.

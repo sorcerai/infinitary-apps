@@ -112,6 +112,60 @@ export type Reasons = Map<string, string[]>;
 // ending in `/` names a folder and one ending in `*` a name prefix, so a file
 // added later matches too.
 const REQUESTED_FALLBACK = "targeted fallback a request runs";
+// What the computer in `signInComputer.ts` runs on: the modules its journeys reached
+// through their own imports of the helper's owners before that fixture held them.
+const SIGN_IN_COMPUTER_PATHS = [
+  "src/core/accounts/clientSetup.ts",
+  "src/core/accounts/ownAccounts.ts",
+  "src/core/accounts/providerViews.ts",
+  "src/core/antigravity/antigravityHome.ts",
+  "src/core/antigravity/placedContract.ts",
+  "src/core/claude/claudeEvents.ts",
+  "src/core/codex/savedReset.ts",
+  "src/core/codex/savedResets.ts",
+  "src/core/computers/signInsReport.ts",
+  "src/core/forge/signInValues.ts",
+  "src/core/helper/cleanUp.ts",
+  "src/core/helper/forges.ts",
+  "src/core/helper/fromWindow.ts",
+  "src/core/helper/homePlace.ts",
+  "src/core/helper/lock.ts",
+  "src/core/helper/route.ts",
+  "src/core/helper/serviceLifecycle.ts",
+  "src/core/helper/words.ts",
+  "src/core/hostEnv.ts",
+  "src/core/models/accountStore.ts",
+  "src/core/models/servedStarters.ts",
+  "src/core/pi/accountVault.ts",
+  "src/core/pi/bedrock.ts",
+  "src/core/pi/bedrockConnection.ts",
+  "src/core/pi/googleAiPlanGuard.ts",
+  "src/core/pi/piAccountBackend.ts",
+  "src/core/pi/piAuth.ts",
+  "src/core/pi/storedKeyOnly.ts",
+  "src/core/quota/auth.ts",
+  "src/core/quota/creditsSwitch.ts",
+  "src/core/quota/json.ts",
+  "src/core/quota/outcome.ts",
+  "src/core/quota/pace.ts",
+  "src/core/quota/pushedQuota.ts",
+  "src/core/quota/quotaService.ts",
+  "src/core/secrets/custody.ts",
+  "src/core/standIns.ts",
+  "src/core/update/devStarter.ts",
+  "src/core/windowsGit.ts",
+  "src/core/windowsSavedPath.ts",
+  "src/shared/allowanceReader.ts",
+  "src/shared/antigravity.ts",
+  "src/shared/authFailure.ts",
+  "src/shared/clientSetup.ts",
+  "src/shared/customApiFile.ts",
+  "src/shared/modelCheck.ts",
+  "src/shared/remoteAccessWords.ts",
+  "src/shared/savedResets.ts",
+  "src/shared/signIns.ts",
+  "src/shared/workSetup.ts",
+];
 // The host's own cards: what it raises, threads and releases, whatever task wrote them.
 const HOST_CARD_PATHS = [
   "src/shared/cardAnswers.ts",
@@ -429,6 +483,12 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
     // record's type, so no import reaches it from the file that owns the shape.
     paths: ["src/shared/batches.ts"],
     specs: ["batch-panel-controls.spec.ts"],
+    request: true,
+  },
+  {
+    // Both sign that computer in through a shared fixture, one import further than rule 14 reads.
+    paths: SIGN_IN_COMPUTER_PATHS,
+    specs: ["device-sign-ins.spec.ts", "device-custom-api.spec.ts"],
     request: true,
   },
 ];

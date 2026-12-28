@@ -27,7 +27,7 @@ import {
 } from "./seat";
 import type { TakeBacks } from "./takeBack";
 import { turnOriginOf } from "./turnOrigins";
-import { type HeldRead, heldReadOf } from "./turnSources";
+import { type HeldRead, heldReadOf, tellsLastStop } from "./turnSources";
 import { aboutCardIdFromRef, drainWakes, leadingFirst } from "./wakes";
 
 /**
@@ -74,6 +74,8 @@ export type FirstmateLaneHost = {
   takeBacks: TakeBacks;
   pictures: FirstmatePictures;
   announceLimitCut(): void;
+  /** The captain stopped the conversation opening for these rows: its messages wait for Try again. */
+  openingStopped(rows: readonly number[]): void;
   runTurn(
     session: ModelSession,
     input: ServedInput,
@@ -156,13 +158,19 @@ export class FirstmateLane {
     return !taken && row.createdAt >= this.startedAt && mayWait(row.facts) ? "waits" : "at-once";
   }
 
-  /** The due rows one turn takes; a captain's live message carries the same ones. */
+  /**
+   * The due rows one turn takes; a captain's live message carries the same
+   * ones. Why the last turn stopped is the newest row and goes first, so the
+   * turn's limit never leaves it for a later turn, when "your last turn" is
+   * another one.
+   */
   rowsForTurn(): InboxRow[] {
     // SQLite reads a negative limit as none: a row behind any number of waiting ones is found.
     const rows = this.host.options.inbox.pending(FIRSTMATE_RECIPIENT, this.host.now(), {
       limit: -1,
     });
-    return turnRows(rows, (row) => this.standing(row) === "waits", this.reportHold?.count);
+    const first = [...rows.filter(tellsLastStop), ...rows.filter((row) => !tellsLastStop(row))];
+    return turnRows(first, (row) => this.standing(row) === "waits", this.reportHold?.count);
   }
 
   /**
@@ -228,6 +236,11 @@ export class FirstmateLane {
     if (this.host.disposed() || this.host.running()) return;
     // A quit that lands while the drain waits ends it before it reads the
     // lane again: the rows stay undelivered for the next boot.
+    const stops = this.host.seat.openingStops;
+    const stopped = () => {
+      if (this.host.disposed() || this.host.seat.openingStops === stops) return;
+      this.host.openingStopped(rows.map((row) => row.id));
+    };
     let session = await this.host.seat.ensureSession();
     // After the attach and before another, as a captain's message reads them (`converseInWords`).
     if (session && this.host.options.mainThreadTurn) {
@@ -235,9 +248,11 @@ export class FirstmateLane {
       if (this.host.disposed() || this.host.running()) return;
       session = await this.host.seat.ensureSession();
     }
+    if (!session) stopped();
     if (this.host.disposed() || !session || session.isStreaming() || this.host.running()) return;
     // Paused (no account can serve): rows stay queued for a later drain.
     const admitted = await this.host.seat.admitTurn(session);
+    if (!admitted) stopped();
     if (this.host.disposed() || !admitted || admitted.isStreaming() || this.host.running()) return;
     this.host.seat.serveInstructionsAt(admitted);
     this.host.announceLimitCut();
@@ -245,6 +260,8 @@ export class FirstmateLane {
     // wake of their own: the batch is read after it.
     const served = this.host.pictures.serve(this.rowsForTurn(), admitted);
     const pending = served.rows;
+    // Why the last turn stopped opens the very next one, those served alone included.
+    const told = pending.filter(tellsLastStop);
     // A card click has its own turn: no operational report can borrow its
     // authority. Ordinary parked captain words retain their prior co-batching.
     const choice = pending.find(
@@ -262,13 +279,10 @@ export class FirstmateLane {
       choice || retry || words
         ? undefined
         : pending.find((row) => this.host.delivery.waitingOn(row).length > 0);
-    const batch = choice
-      ? [choice]
-      : retry
-        ? [retry]
-        : answer
-          ? [answer]
-          : pending.filter((row) => this.host.delivery.waitingOn(row).length === 0);
+    const alone = choice ?? retry ?? answer;
+    const batch = alone
+      ? [...told, alone]
+      : pending.filter((row) => this.host.delivery.waitingOn(row).length === 0);
     if (batch.length === 0) return;
     // A choice's turn carries only that choice's own pictures (`choice-attachments.md`).
     const batchImages = choice ? this.host.pictures.serve([choice]).images : served.images;
@@ -276,7 +290,8 @@ export class FirstmateLane {
     // wakes run at the low default. Only the budget reads the batch as one:
     // each action's authority is its own source's (`./turnSources`).
     const thinkingLevel =
-      classifyInboxBatch(batch).origin === "captain-turn" || retry
+      classifyInboxBatch(batch.filter((row) => !tellsLastStop(row))).origin === "captain-turn" ||
+      retry
         ? (this.host.options.captainThinking ?? FIRSTMATE_CAPTAIN_THINKING_LEVEL)
         : FIRSTMATE_OPERATIONAL_THINKING_LEVEL;
     admitted.setThinkingLevel(thinkingLevel);

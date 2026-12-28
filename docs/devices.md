@@ -1610,8 +1610,13 @@ so they stay in a set-aside folder only on a computer where no first mate lives.
 Either of the last two stays as well when it cannot be read.
 A folder with nothing else in it is not listed.
 
-Remove renames what goes into the trash folder of working copies on the same disk and deletes it in the background,
-so the click answers at once and a quit part way leaves the rest to the next start's sweep.
+Remove renames what goes into the trash folder of working copies on the same disk and deletes it below the UI,
+so a quit part way leaves the rest to the next start's sweep.
+Remove answers once the deletes end.
+Something that still cannot be deleted,
+such as a folder another account owns,
+stays in the trash for the next start,
+and the row says which computer could not delete it and why, in the words Remove under Keep a closed task's working files uses.
 The size is what `du` counts, run below the UI, and is read once per run of the app; a folder of hundreds of thousands of files takes about a minute, and the row says it is measuring until then.
 It says up to, because files cloned on APFS share blocks with the copies they were made from, and only what no other copy shares is freed.
 

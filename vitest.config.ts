@@ -71,6 +71,9 @@ const isolatedUnit = [
   // Names the files a read opens on and off the main thread by autospying node:fs
   // and node:fs/promises, whose spies stay on Node's own fs objects.
   "src/core/tasks/crewTranscript.readAhead.test.ts",
+  // Loses every folder event by mocking node:fs, whose silent watch folderWatch.ts
+  // would keep for every later file of a shared worker.
+  "src/core/personal/personalExtensions.lostEvent.test.ts",
   // Holds one folder's read by autospying node:fs/promises, whose spies stay on Node's own fs objects.
   "src/core/workspace/heldReads.test.ts",
   // Holds a read, or changes a file just after its check, by autospying
@@ -129,6 +132,10 @@ const isolatedUnit = [
   // Holds each kept answer's sync to disk by mocking node:fs/promises, which a shared
   // worker may already hold through appendLog.ts's other importers.
   "src/core/placed/placedLedger.test.ts",
+  // Hold each sync of a database's log and of a place by mocking node:fs/promises, which a
+  // shared worker may already hold through onDisk.ts's and awayFile.ts's other importers.
+  "src/core/storage/onDisk.bounded.test.ts",
+  "src/core/placed/placedKeptOnDisk.bounded.test.ts",
   // Holds each file call of a place's save by mocking node:fs/promises, which a shared
   // worker may already hold through awayFile.ts's other importers.
   "src/core/placed/placedLedger.place.bounded.test.ts",

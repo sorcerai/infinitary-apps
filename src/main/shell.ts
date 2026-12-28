@@ -7,6 +7,7 @@ import {
   dispatchDictation,
   isDictationChannel,
 } from "@core/dispatcher/dictationHandlers";
+import { asMade } from "@core/dispatcher/onceOnDisk";
 import { homeDialOptions } from "@core/helper/route";
 import { setUpWork } from "@core/helper/workSetup";
 import type { HostNotifications } from "@core/host";
@@ -509,7 +510,9 @@ export class Shell {
     if (mode.kind === "home")
       return mode.window
         ? mode.window.dispatch(channel, rawArgs, viewer)
-        : mode.core.dispatch(channel, rawArgs, { kind: "captain" }, viewer);
+        : asMade(mode.core.dispatch(channel, rawArgs, { kind: "captain" }, viewer), () =>
+            this.ownPush("inf:save:unconfirmed", {}),
+          );
     if (mode.kind === "beside") return mode.beside.dispatch(channel, rawArgs, viewer);
     return mode.view.dispatch(channel, rawArgs, viewer);
   }

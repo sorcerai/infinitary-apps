@@ -114,7 +114,8 @@ It also refuses an import of a test helper that drives real git (`tests/helpers/
 `homeMoveHarness.ts`,
 `computerMoveHome.ts`,
 `workTakeoverWorld.ts`,
-`handedOverCopy.ts` and `combineHost.ts`,
+`handedOverCopy.ts`,
+`combineHost.ts` and `statusProject.ts`,
 and the journeys' `projectSeed.ts`,
 `knowledgeSeed.ts`,
 `usage.ts` and `savePoints.ts` under `tests/e2e/`),
@@ -532,7 +533,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/antigravity/antigravityTools.live.test.ts` | the installed Antigravity program on this computer's own sign-in, in a scratch folder of its own, served the app's real crewmate tool list (opt-in, `INFINITARY_ANTIGRAVITY_TOOLS_LIVE=1`) | 300 s opt-in |
 | `src/core/claude/claudeFirstmateSeat.live.test.ts` | the installed Claude client on the machine's own login (opt-in, `INFINITARY_CLAUDE_SEAT_LIVE=1`) | 180 s opt-in |
 | `src/core/claude/claudeIdleReattach.live.test.ts` | the installed Claude client on the machine's own login, waiting 2 minutes between a let-go and its reattach (opt-in, `INFINITARY_CLAUDE_REATTACH_LIVE=1`) | 20 min opt-in |
-| `src/core/claude/claudeTimedWait.live.test.ts` | the installed Claude client on the machine's own login under a real crew supervisor, a crewmate waiting by its check-back (accepted between 5 and 15 minutes) while the idle-client job lets its client go, until the gate sweep's steer; it refuses a third turn, and the client's own model-turn limit holds each turn to 4 requests (opt-in, `INFINITARY_CLAUDE_TIMED_WAIT_LIVE=1`) | 30 min opt-in |
+| `src/core/claude/claudeTimedWait.live.test.ts` | the installed Claude client on the machine's own login under a real crew supervisor, a crewmate waiting by its check-back (accepted between 5 and 15 minutes) while the idle-client job lets its client go, until the gate sweep's steer; it refuses a third turn, and the client's own model-turn limit holds each turn to 4 requests (opt-in, `INFINITARY_CLAUDE_TIMED_WAIT_LIVE=1`); a real reviewer waiting for a scripted builder on real git (opt-in, `INFINITARY_CLAUDE_REVIEWER_LOOK_LIVE=1`) | 30 min opt-in, 120 min for the reviewer |
 | `src/core/core.settings.doors.test.ts` | the whole core: git at the run's own priority, the login shell | 60 s on its boot |
 | `src/core/core.settings.test.ts` | the whole core: git at the run's own priority, the login shell | 60 s on its boot |
 | `src/core/core.settings.trail.test.ts` | the whole core: git at the run's own priority, the login shell, the MCP stand-in as a Node child | 60 s on its boot; 20 s on adding three MCP servers (Linux fastest 3.567 s, three child starts) |
@@ -578,7 +579,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/batches/practice.test.ts` | real git against a bare host, at the run's own priority | 10 s (Mac slowest 1.55 s) |
 | `src/core/batches/practice.waits.test.ts` | real git against a bare host: which changes one practice of the waiting line holds back, at the run's own priority | 10 s (Mac slowest 1.88 s) |
 | `src/core/batches/practice.behind.test.ts` | real git against a bare host: the version a clashing change is told and its place once it comes back, at the run's own priority | 10 s (Mac slowest 2 s) |
-| `src/core/batches/practice.moves.bounded.test.ts` | real git against a bare host once per question, then every move of the line, and pairs of the ones that reach the tip, at every step a practice waits on, in memory, at the run's own priority | 90 s (Mac 27 s on a loaded host) |
+| `src/core/batches/practice.moves.bounded.test.ts` | real git against a bare host once per question, then every move of the line, and pairs of the ones that reach the tip, at every step a practice waits on, the same with changes whose own checks still run, in memory, at the run's own priority | 90 s (Mac slowest case 55 s on a loaded host) |
 | `src/core/batches/ownEdits.bounded.test.ts` | real git in a scratch repository: whether two changes' own edits clash, for every pair of edits and starts, at the run's own priority | 90 s per case (Mac slowest 6.91 s) |
 | `src/core/orchestrator/baseFollow.test.ts` | real git in a scratch repository, at the run's own priority | 12 s (Mac slowest 2.4 s) |
 | `src/core/orchestrator/repairLineage.bounded.test.ts` | real git in a scratch repository: every case of the rule that a repair declared none is accepted only when its paths and the approved version's own paths agree, at the run's own priority | 55 s for each approved base, one test of 18 cases (Mac slowest 10.1 s) |

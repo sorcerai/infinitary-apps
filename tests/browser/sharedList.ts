@@ -1,11 +1,11 @@
+import type { ListedAbout, ListedAsk, ListedFound, ListedRow, Listing } from "@shared/listings";
+import { newestListed } from "@shared/newestListed";
 import {
-  type ListedAsk,
-  type ListedFound,
-  type ListedRow,
-  type Listing,
-  newestListed,
-} from "@shared/listings";
-import { listedRow, searchListed } from "../../src/core/plugins/listingSearch";
+  listedHistory,
+  listedRow,
+  moreBy,
+  searchListed,
+} from "../../src/core/plugins/listingSearch";
 
 /** The public list as a home holds it, with what it knows of this person's copies. */
 export type SharedList = {
@@ -26,19 +26,32 @@ export type SharedList = {
  */
 export function foundIn(list: SharedList, ask: ListedAsk): ListedFound {
   const { listings, ...page } = searchListed(list.listings, ask);
-  const has = (ids: string[] | undefined, { id }: Listing) => ids?.includes(id) ?? false;
   return {
     ...page,
     state: list.state,
     readAt: list.readAt,
-    rows: listings.map(
-      (one): ListedRow => ({
-        ...listedRow(one),
-        ...(has(list.added, one) || has(list.behind, one) ? { added: true } : {}),
-        ...(has(list.blocked, one) ? { blocked: true } : {}),
-        ...(has(list.mine, one) ? { mine: true } : {}),
-        ...(has(list.behind, one) ? { update: newestListed(one).version } : {}),
-      }),
-    ),
+    rows: listings.map((one) => rowIn(list, one)),
+  };
+}
+
+/** What the same home says of one of its listings beside a look (`inf:settings:listings:look`). */
+export function aboutIn(list: SharedList, id: string): ListedAbout {
+  const one = list.listings.find((listing) => listing.id === id);
+  if (!one) throw new Error(`Nothing listed as ${id}`);
+  return {
+    row: rowIn(list, one),
+    ...listedHistory(one),
+    more: moreBy(list.listings, one).map((other) => rowIn(list, other)),
+  };
+}
+
+function rowIn(list: SharedList, one: Listing): ListedRow {
+  const has = (ids: string[] | undefined) => ids?.includes(one.id) ?? false;
+  return {
+    ...listedRow(one),
+    ...(has(list.added) || has(list.behind) ? { added: true } : {}),
+    ...(has(list.blocked) ? { blocked: true } : {}),
+    ...(has(list.mine) ? { mine: true } : {}),
+    ...(has(list.behind) ? { update: newestListed(one).version } : {}),
   };
 }

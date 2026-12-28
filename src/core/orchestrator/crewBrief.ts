@@ -37,6 +37,7 @@ import { sha256OfFile } from "../tasks/handoverFiles";
 import { TaskGraph } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
 import { isAncestor, resolveCommit } from "../workspace/changeReading";
+import { giveToClone } from "../workspace/taskClone";
 import { checkedOutRefFor, keptRefFor } from "../workspace/workspaceService";
 import { decisionCardsBriefLine } from "./automaticChoice";
 import type { CardService } from "./cardService";
@@ -359,6 +360,7 @@ export class CrewBrief {
         const { sha } = source;
         if (!sha)
           throw new Error(`${named.key}'s work names no commit here, so it cannot be combined.`);
+        await this.giveHere(record, sha);
         // A part closed here whose copy is still being retired names its
         // branch; one with no commit past where this task starts saves
         // nothing when it retires, so it is left out as it will be then.
@@ -412,6 +414,11 @@ export class CrewBrief {
     );
   }
 
+  /** A ref or commit of this Mac's project that a brief names, given to a task here whose copy is a clone of its own. */
+  private async giveHere(record: TaskRecord | undefined, ref: string): Promise<void> {
+    await giveToClone(record?.worktreeDir ?? "", [ref]);
+  }
+
   /**
    * A stronger-model retry's brief names the earlier attempt's kept ref, which
    * the home holds once that attempt's save answered. On a computer that runs
@@ -427,11 +434,14 @@ export class CrewBrief {
     const from = record?.shape?.escalation?.from;
     if (!record || !from) return brief;
     const machine = this.host.machineOf(taskId);
-    if (machine === LOCAL_MACHINE_ID) return brief;
     const previous = this.options.tasks.resolve(from);
     if (!previous) return brief;
     const kept = keptRefFor(previous.id);
     if (!brief.includes(kept)) return brief;
+    if (machine === LOCAL_MACHINE_ID) {
+      await this.giveHere(record, kept);
+      return brief;
+    }
     const repoDir = record.repoId
       ? this.options.repos.get(record.repoId)?.path
       : await this.options.workspace.ensureDefaultRepo();
@@ -563,8 +573,10 @@ export class CrewBrief {
       // as a replacement's saved work does (INF-5142 part 5).
       const machine = this.host.machineOf(taskId);
       const machines = this.options.machines;
-      if (machine === LOCAL_MACHINE_ID) sections.push([renderBranchFromLine(source)]);
-      else {
+      if (machine === LOCAL_MACHINE_ID) {
+        await this.giveHere(record, branchFrom.ref);
+        sections.push([renderBranchFromLine(source)]);
+      } else {
         if (!machines?.sourceRef)
           throw new Error("Update Infinitary on the work computer to carry starting work.");
         const carried = await machines.sourceRef(
@@ -863,6 +875,9 @@ export class CrewBrief {
           startingRef,
         );
       }
+    } else {
+      const named = facts.startingRef ?? facts.branch ?? facts.keptRef;
+      if (named) await this.giveHere(this.options.tasks.get(taskId), named);
     }
     const media = `${facts.taskId ?? facts.key}-media`;
     const name = facts.key.replace(/[^A-Za-z0-9_-]/g, "-");

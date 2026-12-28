@@ -12,6 +12,7 @@ import {
   type FindToolInput,
   type GrepToolInput,
   type LsToolInput,
+  onSavedEntry,
   type ReadToolInput,
   SessionManager,
   SettingsManager,
@@ -34,6 +35,7 @@ import {
 } from "../session/session";
 import { stagePluginTrees } from "../session/stagedPlugins";
 import { claimStagingFolder } from "../session/stagingFolders";
+import { leaveSavedEntry } from "../storage/savedPictures";
 import { createWebSearchTool, runCodexSearch, servesCodexSearch } from "./codexSearch";
 import { PI_CONTROL_PROFILE } from "./controlProfile";
 import { type PersistentState, persistentRuntime } from "./crewPersistent";
@@ -66,6 +68,9 @@ export {
 } from "./failedTurns";
 export { refuseUnreadablePictures, toImageContents } from "./promptImages";
 export { FIRSTMATE_CONTRACT_ENTRY, NO_HISTORY_ROOM_TEXT, PAST_WINDOW_TEXT } from "./rollingSession";
+
+/** Every session's pictures stay in its file (docs/architecture.md, "Pictures in an open conversation"). */
+onSavedEntry(leaveSavedEntry);
 
 /**
  * Pi's implementation of the one session contract (`src/core/session/`):

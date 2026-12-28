@@ -15,6 +15,7 @@ import {
   writeAnthropicToolUse,
 } from "../../../tests/helpers/anthropicDialect";
 import { crewmateToolDelegate } from "../../../tests/helpers/crewmateToolDelegate";
+import { deferred } from "../../../tests/helpers/deferred";
 import { fakeBinding } from "../../../tests/helpers/fakeSession";
 import {
   catalogLimits,
@@ -89,6 +90,41 @@ it.each(["pi", "claude"] as const)(
     expect(crewmateCardBodiesDir(paths, "task-1")).not.toBe(
       crewmateCardPicturesDir(paths, "task-1"),
     );
+  },
+);
+
+// INF-19703's ask: "Once the app answers a write as saved ... that write is on disk".
+it.each(["pi", "claude"] as const)(
+  "a %s session's card is answered as shown only once the disk holds it",
+  async (backend) => {
+    const root = scratchDir("crew-on-disk-");
+    const disk = deferred<void>();
+    const steps: string[] = [];
+    const session = crewmateSessionSpec(
+      appPathsFor(root),
+      {
+        machineId: LOCAL_MACHINE_ID,
+        taskId: "task-1",
+        cwd: root,
+        onCard: () => {
+          steps.push("saved");
+          return "card-task-1-answer";
+        },
+        onDisk: () => {
+          steps.push("asked the disk");
+          return disk.promise;
+        },
+      },
+      backend === "pi" ? fakeBinding("test-account") : { backend, accountId: "test-account" },
+    );
+    const emit = session.tools.find((tool) => tool.name === "emit_card");
+    const showing = emit
+      ?.run({ title: "Answer", body: "<p>The answer.</p>" })
+      .then(() => steps.push("answered"));
+    await expect.poll(() => steps).toEqual(["saved", "asked the disk"]);
+    disk.resolve();
+    await showing;
+    expect(steps).toEqual(["saved", "asked the disk", "answered"]);
   },
 );
 

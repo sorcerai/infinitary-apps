@@ -1484,6 +1484,25 @@ describe("complete journey selection", () => {
     );
   });
 
+  // The computer sign-in journeys were one file that imported the helper's owners itself; their
+  // split put those imports in a shared fixture and keeps both files requested, one import further.
+  it.each([
+    "src/core/helper/forges.ts",
+    "src/core/pi/accountVault.ts",
+    "src/core/quota/quotaService.ts",
+    "src/core/devices/joinedHome.ts",
+  ])("requests both computer sign-in journey files when %s changes", (changed) => {
+    const chosen = requested(
+      select({ changed: [changed], sourceDiff: "", specs: actualSpecs, read: readRepository }),
+    );
+    expect([...chosen.keys()]).toEqual(
+      expect.arrayContaining([
+        "tests/e2e/device-sign-ins.spec.ts",
+        "tests/e2e/device-custom-api.spec.ts",
+      ]),
+    );
+  });
+
   it("does not request the journeys one import further from a module more journeys than the cap reach", () => {
     const module = "src/shared/cards.ts";
     const further = (why: string) =>

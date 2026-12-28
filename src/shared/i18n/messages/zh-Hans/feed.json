@@ -166,6 +166,7 @@
   "feedFirstMateRenewedInstructions": "你的大副的指令已更改，所以它在 {provider} ({model}) 上的新对话中继续。",
   "feedFirstMateSaid": "大副：{text}",
   "feedFirstMateSet": "大副 · {text}",
+  "feedFirstmateInterrupted": "你中断了大副。",
   "feedFirstmateStepFiled": "{change} 合并时，按其合并卡片所列，记为大副的任务",
   "feedFirstmateStepFiledWhy": "{change} 合并时，按其合并卡片所列，记为大副的任务：{why}",
   "feedFirstmateWaitedOnCommand": "你的大副会自动重试——应用的命令 {command} 没有及时响应",

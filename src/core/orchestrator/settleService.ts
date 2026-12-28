@@ -1235,24 +1235,31 @@ export class SettleService {
           destination && !hostedPresentation(destination)
             ? readyPresentation(presentation)
             : undefined;
-        const waited = await lease.waitForTurnEnd(
-          existing ?? {
-            mode,
-            actor,
-            requestedAt: this.host.now(),
-            proceedWithOpen,
-            ...(direction ? { direction } : {}),
-            ...(questionHead ? { questionHead } : {}),
-            ...(after === "continue" ? { continues: true as const } : {}),
-            ...(story ? { story } : {}),
-          },
-        );
-        if (!waited.ended)
-          return {
-            ok: false,
-            text: `Cannot ${mode} task ${taskId}: ${waited.cancelled} while it waited for its crewmate's turn to end.`,
-            ...reasonOf(saidPart("settleHoldMergeWayChanged")),
-          };
+        const intent = existing ?? {
+          mode,
+          actor,
+          requestedAt: this.host.now(),
+          proceedWithOpen,
+          ...(direction ? { direction } : {}),
+          ...(questionHead ? { questionHead } : {}),
+          ...(after === "continue" ? { continues: true as const } : {}),
+          ...(story ? { story } : {}),
+        };
+        for (;;) {
+          const waited = await lease.waitForTurnEnd(intent);
+          if (!waited.ended)
+            return {
+              ok: false,
+              text: `Cannot ${mode} task ${taskId}: ${waited.cancelled} while it waited for its crewmate's turn to end.`,
+              ...reasonOf(saidPart("settleHoldMergeWayChanged")),
+            };
+          // The app's own merge waits out a direction's first read here too: refused for it, a
+          // merge resumed after a restart would have no card left to go on from.
+          const record = this.host.tasks.get(taskId);
+          const heard = actor === "app" && record && this.host.directionsHeard?.(record);
+          if (!heard) break;
+          await heard;
+        }
       }
       return await this.settleTaskOnce(
         taskId,

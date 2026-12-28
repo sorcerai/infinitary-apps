@@ -329,6 +329,8 @@ export function setup(
     sayOnCall?: ConstructorParameters<typeof FirstmateAgent>[0]["sayOnCall"];
     /** The turn the answer check waits for, as the app wires it; absent, it runs from its wait's own timer. */
     ownTurn?: ConstructorParameters<typeof FirstmateAgent>[0]["ownTurn"];
+    /** What a tool's answer waits for once its change is saved; absent, none waits. */
+    onDisk?: ConstructorParameters<typeof FirstmateAgent>[0]["onDisk"];
     onTurnSettled?: ConstructorParameters<typeof FirstmateAgent>[0]["onTurnSettled"];
     availableModels?: () => { provider: string; id: string }[];
     quotaModels?: () => ModelsCatalogView | undefined;
@@ -545,6 +547,7 @@ export function setup(
       ...(options.noteCutOff ? { noteCutOff: options.noteCutOff } : {}),
       ...(options.sayOnCall ? { sayOnCall: options.sayOnCall } : {}),
       ...(options.ownTurn ? { ownTurn: options.ownTurn } : {}),
+      ...(options.onDisk ? { onDisk: options.onDisk } : {}),
       coalesceMs: options.coalesceMs ?? 0,
       reportHold: options.reportHold ?? null,
       ...(options.now ? { now: options.now } : {}),

@@ -30,7 +30,7 @@
  * and the same fixture (docs/android-build.md, "Words").
  *
  *   node scripts/generate-messages.ts             lays out the catalogs and glossaries, writes the compiled files
- *   node scripts/generate-messages.ts --check     exits 1 naming each catalog problem, or a phone file out of step
+ *   node scripts/generate-messages.ts --check     exits 1 naming each catalog problem
  *   node scripts/generate-messages.ts --compiled  writes only the desktop's compiled modules
  *   node scripts/generate-messages.ts --phone     writes the compiled files as the bare run does, laying out no catalog or glossary
  *
@@ -38,7 +38,8 @@
  * its own commit may hold only files the project marks generated, and the
  * catalogs and glossaries are each change's own. It writes the phone's files
  * the bare run would write, and leaves them as they are when a catalog has a
- * problem, which `--check` names next.
+ * problem, which `--check` names next. A phone build adds `--build`
+ * (scripts/phone-files.ts) to write them anyway, having no earlier files.
  */
 import {
   existsSync,
@@ -1354,6 +1355,8 @@ async function main(): Promise<void> {
   } else {
     const checking = process.argv.includes("--check");
     const phoneOnly = process.argv.includes("--phone");
+    // A phone build has no earlier files to keep, and must not fail an install that a catalog problem never failed.
+    const building = phoneOnly && process.argv.includes("--build");
     let { files, strays } = readCatalogFiles();
     let glossaries = readGlossaries();
     if (!checking) {
@@ -1378,19 +1381,13 @@ async function main(): Promise<void> {
     const problems = [...layoutProblems(files, strays), ...glossaryProblems(glossaries), ...compiled.problems];
     // The desktop's modules are built, never committed: written in every mode, before the fixture words facts with them.
     writeCompiled(".", compiled);
+    // Git holds no phone file, so a check has none to compare; wording the fixture still proves the compiled modules.
     const phone = await phoneFiles(compiled);
-    for (const [path, text] of Object.entries(phone)) {
-      if (checking) {
-        let current = "";
-        try {
-          current = readFileSync(path, "utf8");
-        } catch {}
-        if (current !== text) problems.push(`${path} is out of step; run node scripts/generate-messages.ts`);
-      } else if (!problems.length) {
-        writeIfChanged(path, text);
-      }
-    }
-    if (problems.length && phoneOnly) {
+    if (!checking && (!problems.length || building))
+      for (const [path, text] of Object.entries(phone)) writeIfChanged(path, text);
+    if (problems.length && building) {
+      console.log("The catalogs have a problem, which --check names; the phone's files were written from them as they are.");
+    } else if (problems.length && phoneOnly) {
       // A batch's next step, scripts/languages-check.sh, names them beside every other language check's.
       console.log("The catalogs have a problem, so the phone's files stay as they are; --check names it.");
     } else if (problems.length) {

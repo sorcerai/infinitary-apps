@@ -195,8 +195,10 @@ Nenhuma ação responde a um cartão ou muda seu trabalho.
 ## Ajustes no celular {#settings-on-the-phone}
 
 Os Ajustes do celular têm dois lados, escolhidos no topo.
-**Imediato** reúne os ajustes do seu computador: a linha dele, depois **Projetos**, **Inteligência**, **Manuais**, **Uso**, **Automação** e **Integrações**, com as mesmas palavras do seu computador.
+**Imediato** reúne os ajustes do seu computador: a linha dele, depois **Projetos**, **Inteligência**, **Manuais**, **Uso**, **Automação**, **Integrações** e **Comunidade**, com as mesmas palavras do seu computador.
 A página do seu computador também diz o que este celular pode fazer lá, mostra o Infinitary naquele computador e traz **Tailscale neste app**.
+**Comunidade** mostra os manuais e painéis que as pessoas compartilham, e **Adicionar** ali abre o mesmo cartão que no seu computador.
+Para atualizar ou remover um manual adicionado, abra **Manuais** aqui; para um painel, use os Ajustes no seu computador ou peça ao seu imediato.
 **Este celular** (**Este iPad** em um iPad) reúne os do próprio aparelho: **Notificações**, **Aparência**, **Aprovações de Segredos** e **Sobre**, com a versão do app e nossa política de privacidade.
 Depois que seu telefone entra em um computador, as palavras do próprio telefone chamam esse computador pelo nome, como em "Studio Mac mini está fora de alcance", em vez de dizer "seu computador".
 Quando seu computador tem uma atualização pronta, o celular pode iniciá-la, depois de perguntar a você primeiro.

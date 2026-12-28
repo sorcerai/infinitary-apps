@@ -39,6 +39,7 @@ import { currentChange, storyNumberOf } from "../storage/changeProjection";
 import { mergeResult } from "../storage/mergeReceipt";
 import type { QueueApprovalRemoval, TaskRecord } from "../storage/taskRecords";
 import type { SettleRefusal } from "../tasks/taskGraph";
+import { batchChange, stackedOn, tryEarly } from "./batchEntry";
 import { batchPlaceAttempt, heldInLine } from "./batchPlaceAttempt";
 import { branchCheckTarget } from "./branchCheckException";
 import type { ChangeChecks } from "./changeChecks";
@@ -87,7 +88,6 @@ import {
 } from "./publicationRepo";
 import { carryPassedReview, taskChangeReader } from "./reviewCarry";
 import { sendForReview } from "./reviewDraftSend";
-import { admittedStack } from "./stackApproval";
 import { taskContributesUpstream } from "./workShape";
 
 export {
@@ -728,6 +728,7 @@ export class ChangeMerge {
     const located = repo ? this.context.locate(taskId) : undefined;
     if (!batches || !repo || !located || "said" in located) return undefined;
     const { forge } = located;
+    const entry = { tasks: this.options.tasks, context: this.context };
     if (!guard)
       return {
         ok: false,
@@ -787,6 +788,8 @@ export class ChangeMerge {
             : "settleHoldChecksUnfinished",
       );
       const reason = englishOf(plainSaid);
+      if (checked && status.recorded && reading?.overall === "pending")
+        await tryEarly(entry, taskId, repo, located, checked.change, guard, boundary);
       return {
         ok: false,
         text: `Cannot merge yet - ${reason}. ${status.text}${unfinished ? ` ${seatWords(softHoldWords("checks", "firstmate"))}` : ""}`,
@@ -854,18 +857,7 @@ export class ChangeMerge {
           head: change.headSha,
           read: taskChangeReader(this.options, fresh),
         });
-      // A stacked pull request joins the combine only once that branch's work is in.
-      const work = located.repo?.workingBranch;
-      const into = await resolvedWorkBranch(work, () => forge.defaultBranch());
-      const stacked =
-        change.number !== undefined && change.base && change.base !== into
-          ? change.base
-          : undefined;
-      // A part built on an earlier part's approved version waits in line
-      // behind it until that work is in (docs/task-graph.md, "A part that
-      // starts at approval"), and keeps naming it once it merged, so the
-      // combine carries only the part's own difference from it (INF-6854).
-      const builtOn = stacked ? undefined : this.options.tasks.graph.startedOn(fresh);
+      const stacked = await stackedOn(located, change);
       const held = guard.held?.();
       if (held) return guidanceOutcome(held);
       // The settle's own last look follows the approval's, as before a merge
@@ -875,31 +867,10 @@ export class ChangeMerge {
         guard.beforeDispatch(change.headSha, true) ??
         boundary?.beforeDispatch(change.headSha, true);
       if (withdrawn) return withdrawnOutcome(withdrawn);
-      const admitted =
-        !stacked && !heldBase && rangeBase
-          ? admittedStack(
-              this.options.tasks,
-              this.options.tasks.get(taskId),
-              repo,
-              change.branch,
-              change.headSha,
-              rangeBase,
-            )
-          : undefined;
-      await batches.enqueue(repo.id, {
-        ...(admitted ? { admission: admitted } : {}),
-        taskId,
-        branch: change.branch,
-        head: change.headSha,
-        ...commit,
-        // The line keeps the order of the approvals, not of the runs that carry them here.
-        at: guard.approvedAt ?? this.context.now(),
-        ...(change.number !== undefined ? { number: change.number } : {}),
-        ...(stacked ? { base: stacked } : {}),
-        ...(builtOn ? { base: builtOn.branch, after: builtOn.task.id } : {}),
-        // The held version this approval verified the fix on goes with its repair as it enters the line.
-        ...(heldBase ? { heldBase } : {}),
-      });
+      await batches.enqueue(
+        repo.id,
+        batchChange(entry, taskId, repo, change, guard, { heldBase, rangeBase, stacked }, commit),
+      );
       // The reading now carries the change's place in the batch, so the
       // check watch follows it and wakes its crewmate if the batch fails it.
       await this.checks.run(taskId).catch(() => {});

@@ -166,6 +166,7 @@
   "feedFirstMateRenewedInstructions": "一等航海士の指示が変わったため、{provider} ({model}) の新しい会話で続けます。",
   "feedFirstMateSaid": "一等航海士：{text}",
   "feedFirstMateSet": "一等航海士 · {text}",
+  "feedFirstmateInterrupted": "一等航海士を中断しました。",
   "feedFirstmateStepFiled": "{change} のマージ時に、マージカードの記載どおり一等航海士の作業として登録",
   "feedFirstmateStepFiledWhy": "{change} のマージ時に、マージカードの記載どおり一等航海士の作業として登録: {why}",
   "feedFirstmateWaitedOnCommand": "一等航海士が自動でもう一度試します - アプリのコマンド {command} が時間内に応答しませんでした",

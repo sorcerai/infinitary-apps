@@ -482,10 +482,11 @@ export function keptMergeRestsNow(
  * ahead of that head (`unpushed`), and each open review's assignment. Pushing
  * a repair clears `unpushed`, so without the pushed head an undeclared repair
  * would read as resting again. A merged change's head is not current: a task
- * that goes on after one merge may still rest on another change's approval. Every reviewer turn moves the assignment to
- * the builder's checked-out commit and a verdict is taken only at it, so the
- * assignment is never older than the review's last verdict, and a reviewer
- * returned to a newer version still names it after a turn with no verdict. A
+ * that goes on after one merge may still rest on another change's approval. A reviewer turn moves the assignment to
+ * the builder's checked-out commit, except a quiet turn in a conversation that
+ * goes on, which keeps it. A verdict is taken only at the assignment, so a kept
+ * one is never older than the review's last verdict, and a reviewer returned
+ * to a newer version still names it after a turn with no verdict. A
  * repair assessment reads one repair of the approved change, whose own
  * declaration settles it, so it names none.
  */

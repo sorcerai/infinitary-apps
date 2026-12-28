@@ -68,6 +68,7 @@ import type { Ticker } from "./ticker";
  */
 export function startHomeFirstmate({
   step,
+  onDisk,
   corrections,
   decisions,
   workDevices,
@@ -197,9 +198,11 @@ export function startHomeFirstmate({
   settingPress: Pick<SettingPressCards, "attachFirstmate" | "propose">;
   /** The freeze recorder's step runner (docs/freeze-recorder.md, "Work outside the pass"). */
   step: StepRunner;
+  onDisk: () => Promise<void>;
 }): FirstmateAgent {
   const firstmate = new FirstmateAgent({
     step,
+    onDisk,
     ownTurn: runOnOwnTurn,
     captainThinking: readFirstmateEffort(paths.userData),
     correctionCase: (request) => corrections.cases.handle(request),

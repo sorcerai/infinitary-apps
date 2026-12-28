@@ -7,6 +7,15 @@ For heavy or possibly heavy work, the caller judges and declares the entire run'
 `LoadLine` (`src/core/placed/loadLine.ts`) is the one writer of declarations, admission and saved group ownership on each computer.
 It answers each run's claims through `LoadClaims` (`src/core/placed/loadClaims.ts`), which changes the line only through it.
 The home owns its local line and each work computer owns its own line.
+A task whose commands run in a container declares nothing:
+the app counts the container's processors and memory once,
+as it starts (`src/core/environments/containerRoom.ts`;
+[worker-environments.md](worker-environments.md),
+"In the app").
+The container keeps its place for as long as it is open,
+and the entry says it is a container (`LoadRun.container`).
+Once admitted it is no command of the task (`runsNoCommand`),
+so it never keeps the task from moving, resting or closing.
 
 ## Asking and running
 
@@ -245,6 +254,7 @@ A computer added later starts off.
 ## Capacity and pressure
 
 Admission consumes the existing completed resource sample, not another CPU sampling loop.
+A task's container asks for a reading while it waits and the line has none recent enough (`src/core/environments/containerRoom.ts`), since its task is not yet the crew work that keeps readings coming.
 The observation's age starts before sampling and must remain within the existing freshness allowance.
 Missing or stale readings admit nothing.
 The shared `resourceCapacity` owner retains the existing placement margins: 80 percent of observed idle processor capacity, and available memory minus the greater of 512 MiB or 10 percent of installed memory.

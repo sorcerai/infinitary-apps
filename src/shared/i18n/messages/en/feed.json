@@ -170,6 +170,7 @@
   "feedFirstMateRenewedInstructions": "Your first mate's instructions changed, so it carries on in a new conversation on {provider} ({model}).",
   "feedFirstMateSaid": "First mate: {text}",
   "feedFirstMateSet": "First mate · {text}",
+  "feedFirstmateInterrupted": "You interrupted your first mate.",
   "feedFirstmateStepFiled": "Filed for your first mate when {change} merged, as its merge card listed",
   "feedFirstmateStepFiledWhy": "Filed for your first mate when {change} merged, as its merge card listed: {why}",
   "feedFirstmateWaitedOnCommand": "your first mate will try again - the app's command {command} did not answer in time",

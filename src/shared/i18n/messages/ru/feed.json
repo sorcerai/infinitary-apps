@@ -178,6 +178,7 @@
   "feedFirstMateRenewedInstructions": "Инструкции старпома изменились, поэтому он продолжает в новом разговоре на {provider} ({model}).",
   "feedFirstMateSaid": "Старпом: {text}",
   "feedFirstMateSet": "Старпом · {text}",
+  "feedFirstmateInterrupted": "Вы прервали старпома.",
   "feedFirstmateStepFiled": "Записано для вашего старпома после слияния {change}, как было указано в его карточке слияния",
   "feedFirstmateStepFiledWhy": "Записано для вашего старпома после слияния {change}, как было указано в его карточке слияния: {why}",
   "feedFirstmateWaitedOnCommand": "ваш старпом сам попробует ещё раз — команда приложения {command} не ответила вовремя",

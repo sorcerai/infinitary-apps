@@ -195,8 +195,10 @@ Keine Aktion beantwortet eine Karte oder ändert deine Arbeit.
 ## Einstellungen auf dem Telefon {#settings-on-the-phone}
 
 Die Einstellungen des Telefons haben zwei Seiten, oben gewählt.
-**Erster Offizier** enthält die Einstellungen deines Computers: seine Zeile, dann **Projekte**, **Intelligenz**, **Leitfäden**, **Nutzung**, **Automatisierung** und **Integrationen**, in den eigenen Worten deines Computers.
+**Erster Offizier** enthält die Einstellungen deines Computers: seine Zeile, dann **Projekte**, **Intelligenz**, **Leitfäden**, **Nutzung**, **Automatisierung**, **Integrationen** und **Community**, in den eigenen Worten deines Computers.
 Die Seite deines Computers sagt außerdem, was dieses Telefon dort tun kann, zeigt Infinitary auf diesem Computer und enthält **Tailscale in dieser App**.
+**Community** zeigt die Leitfäden und Panels, die andere teilen, und **Hinzufügen** öffnet dort dieselbe Karte wie auf deinem Computer.
+Um einen hinzugefügten Leitfaden zu aktualisieren oder zu entfernen, öffne hier **Leitfäden**; bei einem Panel nutze die Einstellungen auf deinem Computer oder bitte deinen ersten Offizier.
 **Dieses Telefon** (**Dieses iPad** auf einem iPad) enthält die Einstellungen des Geräts selbst: **Mitteilungen**, **Erscheinungsbild**, **Geheimnisfreigaben** und **Über**, mit der Version der App und unserer Datenschutzerklärung.
 Sobald dein Telefon einem Computer beigetreten ist, nennt das Telefon diesen Computer in seinen eigenen Worten beim Namen, etwa „Studio Mac mini ist nicht erreichbar“, statt „dein Computer“ zu sagen.
 Wenn auf deinem Computer ein Update bereitsteht, kann das Telefon es starten, nachdem es dich vorher gefragt hat.

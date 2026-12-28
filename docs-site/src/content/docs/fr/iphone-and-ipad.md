@@ -194,8 +194,10 @@ Aucune action ne répond à une carte ni ne change votre travail.
 ## Les réglages sur le téléphone {#settings-on-the-phone}
 
 Les Réglages du téléphone ont deux côtés, à choisir en haut.
-**Second** contient les réglages de votre ordinateur : sa ligne, puis **Projets**, **Intelligence**, **Procédures**, **Utilisation**, **Automatisation** et **Intégrations**, avec les mots de votre ordinateur.
+**Second** contient les réglages de votre ordinateur : sa ligne, puis **Projets**, **Intelligence**, **Procédures**, **Utilisation**, **Automatisation**, **Intégrations** et **Communauté**, avec les mots de votre ordinateur.
 La page de votre ordinateur dit aussi ce que ce téléphone peut y faire, affiche Infinitary sur cet ordinateur et contient **Tailscale dans cette app**.
+**Communauté** montre les procédures et panneaux que les gens partagent, et **Ajouter** y ouvre la même carte que sur votre ordinateur.
+Pour mettre à jour ou retirer une procédure ajoutée, ouvrez **Procédures** ici ; pour un panneau, utilisez les réglages sur votre ordinateur ou demandez à votre second.
 **Ce téléphone** (**Cet iPad** sur un iPad) contient ceux de l’appareil lui-même : **Notifications**, **Apparence**, **Approbations des secrets** et **À propos**, avec la version de l’app et notre politique de confidentialité.
 Une fois votre téléphone associé à un ordinateur, les textes du téléphone nomment cet ordinateur, comme dans « Studio Mac mini est hors de portée », au lieu de dire « votre ordinateur ».
 Quand votre ordinateur a une mise à jour prête, le téléphone peut la lancer, après vous avoir demandé d’abord.

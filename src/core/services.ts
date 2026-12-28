@@ -29,6 +29,7 @@ import { CaptainPlaces } from "./devices/captainPlaces";
 import { ownComputerName } from "./devices/computerName";
 import { homeDeviceServices, startHomeDevices } from "./devices/homeDevices";
 import { homeSourceOf, ownSourceLocation, starterBuild } from "./devices/sourceArchive";
+import { computerEnvironments } from "./environments/computerEnvironments";
 import { createEventSeam } from "./eventSeam";
 import type { CoreEventSink } from "./events";
 import { startHomeFeedback } from "./feedback/feedbackHost";
@@ -38,6 +39,7 @@ import { startFirstLaunch } from "./firstLaunch";
 import { startHomeForges } from "./forge/homeForges";
 import { startHomeSignIns } from "./forge/signInValues";
 import { startHomeAccounts } from "./homeAccountStartup";
+import { sweepHomeContainers } from "./homeMove/joinedContainers";
 import { startHomeNotifier } from "./homeNotifier";
 import { attachHomeProjectGit, homeProjectWorkspace, openHomeProjectGit } from "./homeProjectGit";
 import { startHomeProjects } from "./homeProjects";
@@ -84,6 +86,7 @@ import { PanelOutsideData } from "./personal/panelOutsideData";
 import { PersonalStore } from "./personal/personalStore";
 import { standInCatalog } from "./pi/modelRuntime";
 import { PiAuthService } from "./pi/piAuth";
+import { containerAppsOf } from "./placed/containerApps";
 import { startHomeAutomaticPlacement } from "./placed/homeAutomaticPlacement";
 import { startHomeComputerWatches } from "./placed/homeComputerWatches";
 import { servePlacedToCrew } from "./placed/homePlacedCrew";
@@ -124,6 +127,7 @@ import { assertSavedDataCompatible, openDatabaseForStart } from "./storage/db";
 import { DecisionStore } from "./storage/decisionStore";
 import { usageReads } from "./storage/homeUsage";
 import { readLiveTasksAhead } from "./storage/liveTasksAhead";
+import { OnDisk } from "./storage/onDisk";
 import { startReadsAhead } from "./storage/startReads";
 import { startHomeTailscale } from "./tailscale/homeTailscale";
 import { CrewLiveText } from "./tasks/crewTranscript";
@@ -132,6 +136,7 @@ import { startHomeLeftovers } from "./tasks/homeLeftovers";
 import { startHomeTaskFiles } from "./tasks/homeTaskFiles";
 import { attachCrewFacts, startHomeTaskProtocol } from "./tasks/homeTaskProtocol";
 import { startHomeWorkPresentation } from "./tasks/homeWorkPresentation";
+import { runsInOf } from "./tasks/taskRunsIn";
 import { TaskService } from "./tasks/taskService";
 import { HomeAdminSteps } from "./terminalStep/homeAdminSteps";
 import { startTerminalSteps } from "./terminalStep/startTerminalSteps";
@@ -352,6 +357,7 @@ async function buildServices(
     broadcastEvent: (event) => broadcastEvent(event),
     now: ticker.now,
   });
+  const { saved: onDisk } = new OnDisk(() => [db, knowledge.openConnection()]);
   const inbox = openHomeInbox({ db, now: ticker.now, standIns });
   // This run's note, and what reads how the run before it ended.
   const { runNote, org, unaskedStop } = startHomeRunNote({
@@ -478,6 +484,10 @@ async function buildServices(
     placedWork,
     ledger,
     tasks,
+    contained: (taskId) => {
+      const task = tasks.get(taskId);
+      return Boolean(task && runsInOf(task, task.repoId ? repos.get(task.repoId) : undefined));
+    },
     // A resume or pick on a computer that runs work narrows its last report once per run of reads.
     readFacts: (read) => tasks.readProjection(read),
     ticker,
@@ -534,6 +544,7 @@ async function buildServices(
   const {
     work: workDevices,
     loadLine,
+    sampleHere,
     scheduler: loadScheduler,
     computerLoads,
     pairing: devices,
@@ -575,6 +586,7 @@ async function buildServices(
     tasks,
     paths,
     beforeAct,
+    onDisk,
     homeDevices,
     browsers: () => browsersThere,
     leftRecordHome: (...left) => savedOutsideData.leftRecordHome(...left),
@@ -757,6 +769,16 @@ async function buildServices(
     recordUsage,
     broadcastEvent,
   });
+  // The containers of the tasks here whose project runs in one (docs/worker-environments.md).
+  const environments = computerEnvironments({
+    dataDir: paths.userData,
+    resourcesDir: host.app.packaged ? host.app.resourcesDir : host.app.appDir,
+    folderOf: (taskId) => join(paths.crewmatesDir, taskId),
+    runsInside: (taskId) => Boolean(tasks.get(taskId)?.runsIn),
+    load: loadLine,
+    sample: sampleHere,
+    log: (line) => console.warn(`[environments] ${line}`),
+  });
   const { browserData, readBrowsers, browserDisabled } = startHomeBrowsers({
     host,
     paths,
@@ -770,6 +792,7 @@ async function buildServices(
     placed,
     emit,
     audit: org.telemetry,
+    environments,
   });
   browsersThere = browserData?.there;
   const taskCommands = await openTaskChannel({
@@ -782,6 +805,7 @@ async function buildServices(
     shellGroups,
     browsers: browserData,
     browserDisabled,
+    onDisk,
   });
   taskFacts.browserDisabled = browserDisabled;
   taskFacts.browser = (taskId) => readBrowsers()?.fact(taskId);
@@ -825,6 +849,7 @@ async function buildServices(
     devices,
     homeName,
     runs: () => loadLine.snapshot().runs,
+    environments,
   });
   // Where the captain's input comes from, for a crewmate's card that needs
   // them at a named computer (docs/devices.md, "Where the captain is").
@@ -955,6 +980,7 @@ async function buildServices(
     homePersonal,
     readBrowsers: () => browserData,
     browserDisabled,
+    onDisk,
     crewApproval,
     taskCommands,
     feedback: feedbackHost,
@@ -962,6 +988,7 @@ async function buildServices(
     leftBehind,
     loadLine,
     loadScheduler,
+    environments,
     files,
     availableModels,
     quota,
@@ -1065,6 +1092,8 @@ async function buildServices(
     forgeFor,
     supervisor,
     broadcastEvent,
+    emit,
+    onDisk,
     notify: (notice) => firstmateForSeat?.notifyOp(notice, "agent"),
     // The scheduler starts below; a move card is only asked for later.
     scheduler: () => scheduler,
@@ -1106,6 +1135,7 @@ async function buildServices(
     },
   });
   sweepAtBoot({ supervisor, workspace, now: ticker.now, version: host.app.version });
+  sweepHomeContainers({ environments, tasks, homeData: paths.userData });
   // What a closed task left on disk goes on its owners' clocks (docs/task-retention.md).
   const keptFiles = startHomeTaskFiles(homeDevices, homeName, supervisor, jobs, {
     paths,
@@ -1178,6 +1208,7 @@ async function buildServices(
   // The first mate's allowance line names every computer's accounts; the port is built after it.
   const firstmate = startHomeFirstmate({
     step,
+    onDisk,
     corrections,
     decisions,
     workDevices,
@@ -1506,8 +1537,14 @@ async function buildServices(
   startTimings.finish();
   return {
     paths,
+    containerApps: (deviceId) =>
+      containerAppsOf(deviceId, {
+        fact: (runtime) => environments.fact(runtime),
+        work: workDevices,
+      }),
     someoneHere,
     recordDatabase: db,
+    onDisk,
     cardFiles: homeCardFileReads((cardId) => cardStore.get(cardId), paths, files),
     cardDrafts,
     captainPlaces,
@@ -1567,7 +1604,11 @@ async function buildServices(
     },
     stopWorkPresentation: () => workPresentation.dispose(),
     stopStartReads: startReads.stop,
-    stopGitRoute: () => gitRoute.close(),
+    stopGitRoute: () => {
+      // Each container's relay carries to that endpoint, so it goes first.
+      environments.dispose();
+      return gitRoute.close();
+    },
     supervisor,
     tasks,
     taskProtocol,

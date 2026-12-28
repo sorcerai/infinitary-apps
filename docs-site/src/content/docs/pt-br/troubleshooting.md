@@ -9,6 +9,7 @@ Cada problema abaixo começa com as palavras que o Infinitary mostra para você.
 
 Aguarde enquanto as etapas avançam. Após 30 segundos na mesma etapa ou 3 minutos no total, tente reiniciar. Se não funcionar, tente iniciar aqui.
 Se a janela indicar que a conexão local foi recusada após a inicialização, confira se o software de segurança permite conexões locais do Infinitary.
+Em um Mac, se esta janela disser que seu imediato não conseguiu continuar rodando em segundo plano, pressione Iniciar aqui para executá-lo nesta janela. Depois abra Ajustes do Sistema › Geral › Itens de Início e ative o Infinitary se estiver desativado. Ele pode aparecer como Infinitary Labs, Inc.
 
 Copiar detalhes inclui até 50 linhas de run.log. Relatar este problema abre um rascunho para revisar e enviar com uma conta do GitHub.
 Confira se há dados privados no registro copiado antes de compartilhar. O rascunho público no GitHub não inclui o registro.

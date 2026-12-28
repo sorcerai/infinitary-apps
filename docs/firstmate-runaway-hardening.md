@@ -2,7 +2,7 @@
 
 The first mate flagship is the captain's persisted model (`SettingsStore.getFirstmateModel`), or the subscription-derived default `resolveModel` picks once and stores.
 A runaway refusal does not change that choice.
-Bound the model's reasoning around the close; do not add `inf:firstmate:abort`.
+Bound the model's reasoning around the close; an interrupt is the person's own step, never the answer to a runaway ("The person's stop").
 
 Pi bounds the seat's reasoning with `thinkingLevel` (`FIRSTMATE_OPERATIONAL_THINKING_LEVEL`, sent as `reasoning.effort`).
 It does not apply `max_output_tokens` or idle timeouts to a live thinking stream, and `usage.reasoning` arrives only when the request ends.
@@ -106,6 +106,38 @@ A turn a time bound cut leaves stopped calls in the conversation in the client's
 So the next turn the seat is served opens with the app's own line (`turn-resumed`, `stopped: "time-limit"`, `firstmateTimeLimitCut` in `seat.ts`): which bound cut the turn, that the captain did not stop it, and to check what took effect before repeating a step.
 The row is queued when that turn is served, not at the cut, so it rides the retry or the captain's next message instead of draining as a turn of its own.
 
+## The person's stop
+
+`FirstmateStop.interrupt` ends the first mate's turn on the person's press,
+and nothing else does:
+a turn that ignores its limit gets that limit's one stop,
+the quiet line at 10 minutes and the quiet card at 20 (the captain's answer of 2026-12-27,
+"only a press ends a turn that ignores its limit").
+The press names the turn it is for (`interruptible`), so one that arrives after that turn ended changes nothing.
+
+1. The session is told to stop (`ModelSession.endTurn`, answered by the bounds' watcher for every backend), and the commands the turn waits on leave it and are told to stop.
+2. After `END_TURN_WAIT_MS` (5 seconds) a session that has not ended its turn is let go of (`letGoNow`) and its prompt is settled for it,
+   so a hung request,
+   a hung command and a session that closed with its turn open all end the same way.
+3. The turn closes as interrupted (`docs/inbox.md`, "A turn the captain interrupted"): no failure, outage or runaway is counted, and no failure card goes up.
+4. The next turn opens the same conversation from its saved id, once the old session is gone (`FirstmateSeat.leaveInterrupted`), so two clients never write one transcript.
+5. That turn opens with a `turn-resumed` line: the captain interrupted by hand, likely because the turn was stuck, what it was on and for how long, and to avoid getting stuck again.
+   What ran is kept in the settings (`firstmate-interrupted`) until that turn, so a restart in between still says it.
+
+A session that returns late changes nothing: its events are no longer heard, and a call it still makes is refused with nothing run.
+A command it had started runs once, and its answer arrives as "A command that does not answer" says.
+
+A conversation still opening is ended by the same press.
+With no press it has `OPENING_LIMIT_MS` (5 minutes), after which the failure card says it did not open.
+One that opens after either is let go of unused.
+
+A purge waits for the last write of what a press or that limit let go of,
+for at most about 10 seconds,
+before it removes the conversation's folders (`SeatOpening.quiet`).
+
+A turn's end always frees the first mate: a fault in the record keeping around it is written to the log, and what it left in flight is served again 90 seconds later (`FirstmateStop.freeTurn`).
+The messages of an interrupted turn still wait for Try again then.
+
 ## Close protocol
 
 The turn ends with one plain sentence of about 40 characters saying what took effect, which the captain reads as the reply line beside their message (captain decision fm3000-firstmate-empty-turn-instruction, revised 2026-09-03; shown since INF-772, the captain's Approve and build, `docs/composer.md` "The last turn").
@@ -128,7 +160,11 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 - The first mate's own turn is bounded (captain decision fm3000-firstmate-empty-turn-instruction, revised 2026-09-03): the contract ends a turn with one short sentence, the reply line since INF-772 - never an empty turn ("write nothing" drove grok into a 21-minute silence loop) and never the exact token `done` (grok-4.6 fixated and looped on it).
   The turn still ends on the model's natural stop; the instruction just requires some brief output.
   `FIRSTMATE_OPERATIONAL_THINKING_LEVEL` (`low`) is the Pi-native effort Pi actually sends on openai-responses / xAI; `FIRSTMATE_MAX_OUTPUT_TOKENS` still clamps `model.maxTokens` but xAI does not apply `max_output_tokens` to reasoning (Pi gap).
-  `PI_PROVIDER_TIMEOUT_MS` is Pi's `retry.provider.timeoutMs`; a continuously streaming thinking loop can ignore it, so `FIRSTMATE_REQUEST_TIMEOUT_MS` aborts one uninterrupted inference internally (not a user-facing `inf:firstmate:abort`; `FIRSTMATE_TURN_TIMEOUT_MS` is only a loose last-resort backstop).
+  `PI_PROVIDER_TIMEOUT_MS` is Pi's `retry.provider.timeoutMs`;
+  a continuously streaming thinking loop can ignore it,
+  so `FIRSTMATE_REQUEST_TIMEOUT_MS` aborts one uninterrupted inference internally (not the person's interrupt,
+  "The person's stop";
+  `FIRSTMATE_TURN_TIMEOUT_MS` is only a loose last-resort backstop).
   Error-turn thinking is stripped from live session state so it cannot poison the next prompt.
   Repeated `max_time_limit` / token-generation failures refuse the next idle turn until Retry; they do not change the captain's chosen flagship.
   The supervisor's shared tick still watchdogs through `checkQuiet` (feed line at 10 quiet minutes, informational card at 20).

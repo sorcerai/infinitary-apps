@@ -27,6 +27,7 @@ import type { Parts } from "../turnParts";
 import { carriedOnNote, closingNoteOf } from "./closingNote";
 import { deliveryViewOf } from "./deliveryView";
 import { standingDependencyWaits } from "./dependencyWaits";
+import { reportSecretMarks } from "./hiddenSecrets";
 import { openWorkUnderFinished, settlePartsStatus } from "./partsStatus";
 import { type ConcernedEventView, condenseActivity } from "./recordActivity";
 import { gateFacts, liveGate, liveGates } from "./taskHolds";
@@ -251,6 +252,8 @@ export function* taskDetailParts(
     ? yield* options.timeline.historyParts(id, evidence, { own: timeline, concerning })
     : undefined;
   yield;
+  const hiddenInReports = reportSecretMarks(timeline);
+  yield;
   const activityLog = condenseActivity(events, modelLabel, {
     cardTitle,
     concerned,
@@ -306,6 +309,7 @@ export function* taskDetailParts(
     ...(reasoning ? { reasoning } : {}),
     cards,
     events,
+    ...(hiddenInReports.length > 0 ? { hiddenInReports } : {}),
     ...(history ? { timeline: history } : {}),
     ...clocks,
     activityLog,

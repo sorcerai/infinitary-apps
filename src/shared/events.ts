@@ -765,6 +765,8 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     words: z.string().optional(),
     /** Taken back before any turn read it (src/shared/lastTurn.ts). */
     withdrawn: z.literal(true).optional(),
+    /** Its turn was interrupted, and it waits for Try again (src/shared/lastTurn.ts). */
+    interrupted: z.literal(true).optional(),
     /**
      * The message the line stands beside: the newest, or one the captain
      * took back, whose undo the turn did or no turn read (docs/task-capture.md,

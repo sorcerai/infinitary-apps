@@ -201,7 +201,7 @@
     {
       "name": "environments",
       "path": "src/core/environments",
-      "about": "Starts a worker environments driver and holds it to the standard's rules; no crew command uses it yet",
+      "about": "The containers of this computer's tasks, each opened through a driver held to the standard's rules",
       "group": "A crewmate's reach"
     },
     {
@@ -1453,6 +1453,11 @@
       "why": "finds skill folders"
     },
     {
+      "from": "runbooks",
+      "to": "pi",
+      "why": "reads a skill's own line as a crew session reads it"
+    },
+    {
       "from": "secrets",
       "to": "integrations",
       "why": "hands a kept secret to a connection's program or to an integration's key field"
@@ -1895,7 +1900,7 @@
     {
       "from": "claude",
       "to": "workspace",
-      "why": "reads staged skills within the folder read limit"
+      "why": "reads staged skills within the folder read limit and hands the client the git settings the app keeps for a task's clone"
     },
     {
       "from": "sharing",
@@ -3426,6 +3431,71 @@
       "from": "tailscale",
       "to": "the system",
       "why": "runs the bundled helper program"
+    },
+    {
+      "from": "homeMove",
+      "to": "environments",
+      "why": "destroys the containers a computer's work service opened, once the first mate took over its work"
+    },
+    {
+      "from": "browser",
+      "to": "environments",
+      "why": "opens a page on a container's own loopback"
+    },
+    {
+      "from": "environments",
+      "to": "axi",
+      "why": "gives a contained crewmate the app's commands as one tool"
+    },
+    {
+      "from": "environments",
+      "to": "browser",
+      "why": "answers whether a port inside is listening"
+    },
+    {
+      "from": "environments",
+      "to": "forge",
+      "why": "adds the task's git key outside the container"
+    },
+    {
+      "from": "environments",
+      "to": "placed",
+      "why": "counts a container once in the line of heavy runs"
+    },
+    {
+      "from": "environments",
+      "to": "session",
+      "why": "sends a conversation's shell and tools into its container"
+    },
+    {
+      "from": "environments",
+      "to": "shared",
+      "why": "reads the runtimes' names and says a refusal"
+    },
+    {
+      "from": "environments",
+      "to": "tasks",
+      "why": "runs a closing task's stops inside"
+    },
+    {
+      "from": "environments",
+      "to": "workspace",
+      "why": "brings a clone's commits home before an app command"
+    },
+    {
+      "from": "helper",
+      "to": "environments",
+      "why": "opens a task's container on a computer that runs work"
+    },
+    {
+      "from": "orchestrator",
+      "to": "environments",
+      "why": "opens a task's container, and refuses a start without one"
+    },
+    {
+      "from": "placed",
+      "to": "environments",
+      "why": "asks a computer which container runtimes are ready"
     }
   ],
   "machines": [
@@ -3800,7 +3870,7 @@
         {
           "from": "pending",
           "to": "held",
-          "why": "the turn failed or paused",
+          "why": "the turn failed, paused or was interrupted",
           "by": "orchestrator"
         },
         {

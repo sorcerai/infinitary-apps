@@ -140,7 +140,11 @@ Every row from before migration 62 is `legacy` and never checked; every row from
 
 The check runs at the turn's end, after reply capture and the first mate's close-out, so the normal output is saved first:
 
-1. A failed or paused turn judges nothing: its messages are `held`, the failure keeps its card and its honest retry, and the turn that serves the words again judges them (parked rows carry the message id in their `captain-turn` facts).
+1. A failed,
+   paused or interrupted turn judges nothing:
+   its messages are `held`,
+   a failure keeps its card and its honest retry,
+   and the turn that serves the words again judges them (parked rows carry the message id in their `captain-turn` facts).
 2. A followed message is `covered` while its own work runs, while a request asked for it waits for its answer ("Waiting for an answer" above), while a card that can answer it is up, or once its answer is accepted; a message with none of these is missing its answer.
 3. A missing answer gets one retry: the typed `answer-missing` wake (`docs/inbox.md`), once-name `answer-repair:<askId>`, served alone at the captain thinking level.
    For a reply under the first mate's own card whose card was not refused, the wake names one place, that card's thread, with the card's id and the captain's message number, and says to change the card only when the answer changes what it says (INF-5202): a wake naming two places had one answer written in both.

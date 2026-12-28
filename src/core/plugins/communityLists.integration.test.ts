@@ -158,6 +158,106 @@ describe("Community's lists", () => {
     }
   });
 
+  // The approved plan for an item's page: "each skill with its line and its text, its card parts
+  // and panels, the built-in it turns off", read "from the listed commit", as adding it serves them.
+  it("says what a runbook holds from its files at the listed commit, as adding it then serves", async () => {
+    const { desk, h, lists } = await community();
+    try {
+      const replaced = h.books.builtins().find(({ id }) => h.books.isOn(id));
+      if (!replaced) throw new Error("no built-in runbook is on");
+      const skill = "---\ndescription: Asks three questions.\n---\n\nAsk, then wait.\n";
+      const commit = desk.commit("standup-notes", {
+        "runbook.json": JSON.stringify({
+          id: "standup-notes",
+          name: "Standup notes",
+          description: "Holds forty skills and no panels.",
+          author: "Ana",
+          version: "1.0.0",
+          firstmate: "guide.md",
+          firstmateWhen: "When someone asks for a note",
+          crew: { file: "crew.md", when: { kind: ["review"] } },
+          skills: "skills",
+          parts: "parts",
+          panels: ["panels/clock"],
+          replaces: replaced.id,
+        }),
+        "guide.md": "Gather yesterday.\n",
+        "crew.md": "End each report with a line for the notes.\n",
+        "skills/quiz/SKILL.md": skill,
+        "parts/receipt.html": "<p>Receipt</p>",
+        ...Object.fromEntries(
+          Object.entries(itemFiles("panel", "clock", "1.0.0", "x")).map(([name, text]) => [
+            `panels/clock/${name}`,
+            text,
+          ]),
+        ),
+      });
+      h.list(listed("runbook", "standup-notes", [["1.0.0", commit]]));
+      const look = await lists.look("standup-notes");
+      if (look.state !== "runbook" || !look.inside) throw new Error(JSON.stringify(look));
+      expect(look.inside).toMatchObject({
+        guide: "When someone asks for a note",
+        crew: { sections: [[{ by: "kind", values: ["review"] }]] },
+        skills: [{ name: "quiz", file: "skills/quiz/SKILL.md", line: "Asks three questions." }],
+        parts: ["parts/receipt.html"],
+        turnsOff: { id: replaced.id, name: replaced.name },
+      });
+      expect(look.files.find(({ name }) => name === "skills/quiz/SKILL.md")?.text).toBe(skill);
+
+      expect(h.books.isOn(replaced.id)).toBe(true);
+      await lists.add("standup-notes");
+      h.supervisor.cardActions.act(consentCardId("standup-notes"), "add");
+      await h.settled();
+      expect(h.books.isOn(replaced.id)).toBe(false);
+      const added = h.books.list().find(({ id }) => id === "standup-notes");
+      expect(added?.panels?.map(({ title }) => title)).toEqual(look.inside.panels);
+      expect(look.inside.panels).toHaveLength(1);
+    } finally {
+      h.personal.dispose();
+    }
+  });
+
+  // The same plan: "Both show versions with their days, the license, the clickable repository
+  // address ... and more by the same person", and a withdrawn item's page.
+  it("says what the list knows of an item, whether or not its files can be shown", async () => {
+    const { desk, h, lists } = await community();
+    try {
+      const clock = desk.commit("tokyo-clock", itemFiles("panel", "tokyo-clock", "1.1.0", "x"));
+      const day = (version: string, listedOn: string) => ({ version, commit: clock, listedOn });
+      const other = (id: string, listedOn: string, change = {}) =>
+        listed("panel", id, [], { versions: [day("1.0.0", listedOn)], ...change });
+      h.list(
+        listed("panel", "tokyo-clock", [], {
+          versions: [day("1.0.0", "2026-11-02"), day("1.1.0", "2026-12-20")],
+        }),
+        other("early-clock", "2026-10-01"),
+        other("late-clock", "2026-12-01", { author: "Ana-R" }),
+        other("sams-clock", "2026-12-02", { author: "sam-r" }),
+        other("bad-clock", "2026-12-03", { withdrawn: { reason: "harmful" } }),
+      );
+      const { state, about } = await lists.look("tokyo-clock");
+      expect(state).toBe("panel");
+      expect(about).toMatchObject({
+        row: { id: "tokyo-clock", version: "1.1.0", license: "MIT", repository: DESK },
+        versions: [
+          { version: "1.1.0", listedOn: "2026-12-20" },
+          { version: "1.0.0", listedOn: "2026-11-02" },
+        ],
+      });
+      expect(about?.withdrawn).toBeUndefined();
+      expect(about?.more.map(({ id }) => id)).toEqual(["late-clock", "early-clock"]);
+      expect(await lists.look("bad-clock")).toMatchObject({
+        state: "refused",
+        why: "withdrawn",
+        about: { row: { id: "bad-clock" }, withdrawn: { reason: "harmful" } },
+      });
+      expect(h.state.fetched).toHaveLength(1);
+      expect((await lists.look("no-such-clock")).about).toBeUndefined();
+    } finally {
+      h.personal.dispose();
+    }
+  });
+
   it("marks what the organization blocks, and never fetches it to look or to add", async () => {
     const policy = { now: installSources(["git:github.com/sam-r"]) };
     const { desk, h, lists } = await community(policy);
@@ -173,7 +273,11 @@ describe("Community's lists", () => {
         "sams-clock": {},
         "tokyo-clock": { blocked: true },
       });
-      expect(await lists.look("tokyo-clock")).toEqual({ state: "refused", why: "blocked" });
+      expect(await lists.look("tokyo-clock")).toMatchObject({
+        state: "refused",
+        why: "blocked",
+        about: { row: { id: "tokyo-clock", blocked: true } },
+      });
       expect(await lists.add("tokyo-clock")).toEqual({ state: "refused", why: "blocked" });
       expect(h.state.fetched).toEqual([]);
       policy.now = UNMANAGED;
@@ -214,7 +318,10 @@ describe("Community's lists", () => {
     const { desk, h, lists } = await community();
     try {
       const clock = desk.commit("tokyo-clock", itemFiles("panel", "tokyo-clock", "1.0.0", "x"));
-      const both = async (id: string) => [await lists.look(id), await lists.add(id)];
+      const both = async (id: string) => {
+        const { about: _, ...look } = await lists.look(id);
+        return [look, await lists.add(id)];
+      };
       const why = (reason: string) => [
         { state: "refused", why: reason },
         { state: "refused", why: reason },

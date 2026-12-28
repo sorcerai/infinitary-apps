@@ -1292,9 +1292,24 @@ The line and its batch are the home's own record, so a batch waits while the app
 How the app forms, combines, holds and merges a batch is `docs/forge.md`'s.
 
 What this project adds is the batch's checks, `.github/workflows/batch-checks.yml`, which `batch-pull-request.yml` calls on the batch pull request's version.
-Its first job, `Merge batch · Regenerate the phone files`, runs the phone's generators on the batch's version (`scripts/batch-regenerate.ts`, the captain's pick in a daily velocity review: "Have each batch regenerate the phone's generated files itself, as its own commit, before its checks run"), since each change regenerated them from its own base and two changes together can leave one out of step.
-It runs the message compiler first, `node scripts/generate-messages.ts --phone`, which writes both phones' message files from the combined catalog and the desktop's compiled messages the other generators read, and lays out no catalog or glossary, since those are each change's own and not marked generated: a change built on an older compiler carries only the message files that compiler wrote, such as the iPhone's without the Android app's.
-It runs the app parts list's generator next, `scripts/generate-runbook-parts.ts`, since the phone's card bundle carries the app's parts (INF-6259's weekly audit, the captain's pick: "it would also rebuild the app parts list").
+Its first job,
+`Merge batch · Regenerate the phone files`,
+writes the committed generated files again on the batch's version (`scripts/batch-regenerate.ts`,
+the captain's pick in a daily velocity review,
+which also covered the phone's files while git held them),
+since each change regenerated them from its own base and two changes together can leave one out of step.
+It runs the message compiler first,
+`node scripts/generate-messages.ts --phone`,
+which writes the desktop's compiled messages the other generators read and lays out no catalog or glossary,
+since those are each change's own and not marked generated.
+It runs the app parts list's generator next,
+`scripts/generate-runbook-parts.ts`,
+since the phone's card bundle carries the app's parts (INF-6259's weekly audit,
+the captain's pick:
+"it would also rebuild the app parts list"),
+and after the contract's the phone card generator,
+`scripts/generate-phone-cards.ts`,
+for its committed record of the hosts' modules.
 It then runs the published contract's generator, `scripts/generate-contract.ts`, so a batch no longer waits for a repair crewmate to regenerate `docs/contract.json` when two changes together left it stale (the captain's pick in the daily velocity review: "Have the batch's first job regenerate the published contract file too"); `pnpm check` and `src/shared/publishedContract.test.ts` still read the committed file against its source on the regenerated version.
 It runs the seats' call templates generator,
 `scripts/generate-seat-templates.ts`,
@@ -1312,12 +1327,15 @@ the Keyboard page check,
 the docs site's languages check and the review records check on the regenerated files (`scripts/languages-check.sh`,
 the captain's pick in the daily velocity review of 2026-12-08:
 "check languages and messages in the batch's first job"),
-so a batch whose changes together leave a word,
-a page or a phone message file out of step in some language fails a few minutes in and every other job skips,
+so a batch whose changes together leave a word or a page out of step in some language fails a few minutes in and every other job skips,
 rather than failing in the code checks while every lane runs on until the stop;
 `pnpm check` runs them again in the code checks.
 The release notes check counts that commit as no change of its own (`docs/release-notes.md`).
-The path reader skips the desktop sweep, the critical path, the Linux startup fixtures and their retries and confirms when the combined batch changes only Android or iPhone files and their release-note entries or exclusions.
+The path reader,
+the `desktop-paths` job with no install of its own,
+skips the desktop sweep,
+the critical path,
+the Linux startup fixtures and their retries and confirms when the combined batch changes only Android or iPhone files and their release-note entries or exclusions.
 It uses the phone exclusions from `main.yml`: the shared iPhone font notice still needs the desktop sweep, as does any non-phone file outside the release-note ledger.
 A batch with no phone changes or an unreadable diff keeps the desktop sweep.
 The sweep is `verify.yml` with every journey and without the phone check, the whole check an alpha reuses: an alpha from a merge it checked runs no lane itself (the captain on INF-2508: "Keep every journey in the batch, and let an alpha reuse them").
@@ -1342,7 +1360,7 @@ and the flag,
 which that check skips.
 The `windows` job builds the Windows installer and checks it on a fresh Windows 11 virtual machine, `windows.yml`, when `scripts/windows-paths.ts` finds the batch touches Windows-relevant files (the captain's pick on the Windows plan; `docs/windows.md`, "The checks").
 The `android-paths` job reads whether the batch changes `android/`, a phone generator or the Android check's own files (`node scripts/affected-android.ts --batch`), and when it does the `android` job runs `android.yml`'s build, JVM tests and pictures on the batch's version on hosted Ubuntu, with no emulator journey ("The Android check on request").
-For a change that edits only `android/`, the batch runs that Android job; for one that edits only `ios/`, it skips it unless regeneration or another change in the batch selects it.
+For a change that edits only `android/`, the batch runs that Android job; for one that edits only `ios/`, it skips it unless another change in the batch selects it.
 Neither starts simulator or emulator journeys in the batch.
 The branch requests the affected checks.
 When the batch runs the desktop sweep, it includes both native parity tests.
@@ -1639,7 +1657,7 @@ An outside contributor's pull request runs on GitHub's machines whatever the var
 A pull request no longer starts `phone.yml` (INF-2139, captain: "let's pull journeys and phone checks off PRs now"): a crewmate whose change selects the gate requests it on its branch ("The phone check on request").
 INF-2539 removed its pull request selection; an affected request chooses parts, and the phone release runs every part ("Main's desktop release check").
 An affected request selects the device gates for `ios/`, the phone-card generator, the phone-contract generator with its shape guard, and the gate's own setup (`scripts/affected-phone.ts`).
-A change to the generated phone contract that touches only its `public static let version` line, a first-number change included, does not select it; `pnpm check` still verifies the file is current on every pull request.
+A change to the generated phone contract that touches only its `public static let version` line, a first-number change included, does not select it.
 The setup inputs are `phone.yml`, the launcher `scripts/test-phone.ts` and every module it loads short of the app's own code and the test home `tests/helpers/phoneHome.ts`: among them `tests/helpers/phoneKeyboard.ts`, the Photos wait `tests/helpers/phonePhotos.ts`, the failure timers and load clock `tests/helpers/budgets.ts`, the scratch folders `tests/helpers/scratchDirs.ts`, the activity writer `scripts/phone-activity.ts`, the leftover sweep `scripts/phone-leftovers.ts`, the check runner `scripts/phone-checks.ts`, the command deadlines `scripts/phone-deadlines.ts`, the shared build `scripts/phone-build.ts`, the simulator selector `scripts/phone-simulator.ts`, the Duo's hinge helper `scripts/phone-hinge.ts` and the test plan helper `scripts/phone-test-plan.ts`.
 The test home is an input itself, and so are the helpers chosen for it one by one, such as the Google stand-in `tests/helpers/phoneGoogle.ts` and the journey stand-in `tests/e2e/mockProvider.ts`.
 `tests/phone-ci.test.ts` walks the launcher's imports, stopping at the app's code under `src/` and at the test home, and fails when a module it reaches is not an input (INF-1242).
@@ -1647,9 +1665,13 @@ What the launcher reads is an input too: the simulator pin `scripts/phone-pin.js
 The runner's diagnostic inputs also select it: `scripts/phone-guest-observer.ts` and `tests/helpers/phoneWebStacks.ts`, `phoneGuestLaunches.ts`, `phoneLauncherLog.ts`, `phoneLookupWait.ts` and `phoneProxyLaunches.ts`.
 Setup the device gates never run does not select it: the chooser itself, the local test home `scripts/phone-test-home.ts`, and the virtual Mac scripts `scripts/virtual-mac/phone.sh`, `phone-job.sh` and `vm.sh`.
 Changes to general shared modules, connection/device code, packages or the lockfile alone do not select the native gate.
-The chooser runs in the Linux `request` job before a phone Mac is reserved; it reads the comparison of the request's branch with its base, and an unreadable comparison selects the gate rather than silently skipping it.
+The chooser runs in the Linux `request` job before a phone Mac is reserved,
+after that job has installed what the phone generators run on,
+and writes the version's phone files itself;
+it reads the comparison of the request's branch with its base,
+and an unreadable comparison selects the gate rather than silently skipping it.
 That job publishes the selection, keeps `phone-placement` and deals the selection's passes into jobs, creating only jobs with passes to run.
-When the chooser selects no gate, as for a change only to the generated contract's version line, the job ends before it installs anything.
+When the chooser selects no gate, as for a change only to the generated contract's version line, no phone Mac is taken.
 A manual request that chooses its parts runs one `native-phone` job for each job the chooser dealt, each on its own phone Mac at once (INF-5387's plan, piece 2, after the captain's "how can we make them last <30m at max").
 The chooser builds the passes the request's devices run (`requestPasses` in `scripts/affected-phone.ts`), each a device, a part, a round and any named tests, and deals them into jobs of at most 20 recorded minutes (`dealPhonePasses` in `scripts/phone-test-plan.ts`, `PHONE_JOB_BUDGET_MS` in `scripts/phone-deadlines.ts`).
 A job's minutes are its passes' recorded minutes and 3 for each device past its first (`PHONE_DEVICE_START_MS`, `phoneJobMs`), since a phone Mac with one simulator starts each device after the last one's parts end and waits for its wallpaper prewarm before its first part (INF-5546, INF-6058).
@@ -1774,7 +1796,7 @@ The file still counts for nothing when either version's lines, in the order git 
 An edit that only reorders the change's own lines counts, since the pass never checked that order.
 The readers then read such a file's diff over the whole change, leaving out each hunk the change already held at that version as it stands now (`sinceDiff`); a hunk mixing such an edit with a newer one is kept whole.
 A hunk whose lines only stand in another order is kept too, whatever else in its file is newer; one git only draws from another line is left out, as above.
-When hunks traded places, each of them and any hunk between them is kept.
+When hunks traded places, each of them and any hunk between them stays in that diff; a host only merged code changed counts for nothing (`docs/testing/worked-out-phone-values.md`).
 The `request` job fetches that version by its id when bringing the branch up to date left it on no branch; a version it cannot read leaves the whole change compared, as before, and the summary and `phone-placement` (`since`, `ownEdits`) name the version and the files counted.
 This selection reuses `PART_OWNERS` and the Swift declaration reach reader, without a timing budget.
 Shared production inputs select the core set; unreadable comparisons or test changes retain conservative full coverage.
@@ -1852,7 +1874,11 @@ The emulator's network can drop under a control's ask, so an ask whose connectio
 The shell user is outside Doze's network block, as adbd's `adb reverse` was, so the `push-doze` part's idle phone still reaches its home.
 A part marked `secondHome`, such as `homes`, has that home start its second computer (`tests/helpers/phoneSecondHome.ts`) first, so its ports are carried too; a part marked `standby`, such as `take-over`, has the bridge read `standby-state` (`tests/helpers/phoneTakeOver.ts`) each half second and carry each port it lists, and a part marked `reach`, such as `move-reach`, does the same with `reach-listens`.
 A part marked `kit`, such as `weak-link`, is a JVM test of the phone's kit that drives no screen: the runner gives its class a test home's control address in `PHONE_TEST_HOME` and fails the part if a test skipped, and the `checks` job's own JVM tests, which have no home, skip it.
-The `request` job chooses the parts with `scripts/affected-android.ts`: every part by default, the named `parts`, or with `affected` the parts the change reaches since it left `base`.
+The `request` job chooses the parts with `scripts/affected-android.ts`,
+which writes the phone files of the version and of its base to compare them:
+every part by default,
+the named `parts`,
+or with `affected` the parts the change reaches since it left `base`.
 A part's own test file reaches that part, a path in a part's `owns` reaches its owners, any other JVM test reaches none, and any other change the check reads, an unreadable one included, reaches every part.
 The regenerated words files,
 the kit's `PhoneMessages.generated.kt` and `PhoneMessageFills.generated.tsv`,
@@ -2075,7 +2101,9 @@ which `skip_project_mac_group` leaves to the batch ("E2E scheduling and launch d
 `project_mac_runner` still names `macos-15`,
 so that group could not reach the project's Mac even if it ran.
 Its `startup` job runs the Linux startup fixtures, and the branch check runs the critical path and the release notes check.
-Its `paths` job reads the merge commit against its base parent: the journey files it edits, `scripts/windows-paths.ts` and the Android reading.
+Its `paths` job reads the merge commit against its base parent for the journey files it edits and `scripts/windows-paths.ts`,
+and its `android-paths` job, which installs the phone generators' packages,
+does the Android reading.
 A contributor cannot request a run, so its `journeys` job requests for them what a task branch requests for its own edited journeys ("What a task branch requests"): `journeys.yml` with `hosted: true`, the edited files and the base parent, which runs each three rounds and then by itself on hosted Ubuntu, and once on hosted `macos-15` (`mac_once`).
 When the change reaches the Windows installer, `windows.yml` with `hosted: true` builds it on hosted `windows-2025` and skips the fresh Windows 11 check.
 When it changes what the Android check reads, as the swept batch's `android-paths` job reads it, its `android` job runs `android.yml` with every emulator journey, since a contributor cannot request one.
@@ -2238,7 +2266,7 @@ the last job,
 their conditions and those permissions,
 and `tests/journey-hold-proof.test.ts` holds when the last job skips.
 
-A phone request after a pass checks against the passed version, which it finds itself or a request names as `last_pass` ("The phone check on request"), so it checks only the parts the change's own edits since that version reach, and one after only bringing the branch up to date checks none, and takes no phone Mac, unless a file the change regenerates came out different (INF-4071, the captain's "Only the change's own edits").
+After a pass, a phone request runs only the parts the change's own edits since then reach, and none when none do ("The phone check on request", `docs/testing/worked-out-phone-values.md`; INF-4071).
 The change's phone proof is then the earlier pass and the narrower run together, and a Careful change's validation record cites both runs; a request after a failed one that kept its passes cites the failed run the same way ("A retry after a failed phone request").
 A clash between the change and main's newer phone edits shows at the next phone release, which checks every part on every device its row names.
 The phone pictures a release note or a card needs come from that one run's `phone-pictures` artifact, never from a run of their own.
@@ -2481,7 +2509,7 @@ The fallback table beside the existing selector unions these files into its resu
 Rows marked `request` also run on a task branch's request;
 these name journeys that broke in the swept batch through a flow no import,
 hook or word rule reaches (two more are in `docs/testing/late-break-links.md`),
-or that would lose their request when their file was split (`docs/testing/browser-sign-in-journey.md`):
+or that would lose their request when their file was split (`docs/testing/browser-sign-in-journey.md`, `docs/testing/sign-in-computer-journeys.md`):
 
 | Changed path | Requested files under `tests/e2e/` |
 | --- | --- |

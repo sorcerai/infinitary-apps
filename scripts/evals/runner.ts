@@ -33,6 +33,7 @@ import type {
   SessionBinding,
   SessionFactory,
   SessionImage,
+  SessionSpec,
 } from "../../src/core/session/session.ts";
 import type { BoundTool, ToolOutput } from "../../src/core/session/tools.ts";
 import { readSession } from "../../src/core/storage/sessionReader.ts";
@@ -192,6 +193,8 @@ export type WorkspaceHost = EvalHost & {
    * `FOLLOW_UPS` times, each on the same session, as a running crewmate takes them.
    */
   followUp?: () => Promise<string | undefined>;
+  /** The whole spec as the app opens it, its shell and task channel laid in, such as into a task's container. */
+  enclose?: (spec: SessionSpec) => Promise<SessionSpec>;
 };
 /** How many follow-up messages one case's session may take after its first turn. */
 export const FOLLOW_UPS = 3;
@@ -1289,7 +1292,7 @@ export async function runEvaluation(
                 }).run({ command, argv, cwd });
                 return { exitCode: exitCode ?? 1, stdout: text };
               });
-            session = await watcher.factory(connect.factory).open({
+            const opening: SessionSpec = {
               ...host.spec,
               ...(channel ? { shell: withCaseShell(host.spec.shell, channel.shell) } : {}),
               // Claude's client keeps its own scratch, which it never removes, in
@@ -1319,7 +1322,10 @@ export async function runEvaluation(
                   retries: LIMITS.retries,
                 },
               },
-            });
+            };
+            session = await watcher
+              .factory(connect.factory)
+              .open((await (host as WorkspaceHost).enclose?.(opening)) ?? opening);
             // A whole task waits for its builder's background work as a paired trial does.
             if (comparison || workspace) background = new BackgroundWork(session);
             const observe = host.observe;

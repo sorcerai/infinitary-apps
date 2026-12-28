@@ -195,8 +195,10 @@ Không hành động nào trả lời thẻ hay thay đổi công việc của b
 ## Cài đặt trên điện thoại {#settings-on-the-phone}
 
 Cài đặt của điện thoại có hai phía, chọn ở trên cùng.
-**Thuyền phó** chứa cài đặt của máy tính bạn: hàng của máy, rồi **Dự án**, **Trí tuệ**, **Quy trình**, **Sử dụng**, **Tự động hóa** và **Tích hợp**, bằng chính ngôn từ của máy tính.
+**Thuyền phó** chứa cài đặt của máy tính bạn: hàng của máy, rồi **Dự án**, **Trí tuệ**, **Quy trình**, **Sử dụng**, **Tự động hóa**, **Tích hợp** và **Cộng đồng**, bằng chính ngôn từ của máy tính.
 Trang của máy tính bạn còn cho biết điện thoại này làm được gì ở đó, hiển thị Infinitary trên máy tính đó và chứa **Tailscale trong ứng dụng này**.
+**Cộng đồng** hiện các quy trình và bảng mọi người chia sẻ, và **Thêm** ở đó mở cùng một thẻ như trên máy tính của bạn.
+Để cập nhật hoặc gỡ một quy trình đã thêm, hãy mở **Quy trình** tại đây; với bảng, hãy dùng Cài đặt trên máy tính hoặc nhờ thuyền phó.
 **Điện thoại này** (**iPad này** trên iPad) chứa cài đặt của chính thiết bị: **Thông báo**, **Giao diện**, **Quyền duyệt Bí mật** và **Giới thiệu**, kèm phiên bản của ứng dụng và chính sách quyền riêng tư của chúng tôi.
 Khi điện thoại đã tham gia một máy tính, chính lời của điện thoại gọi máy tính đó bằng tên, như "Không kết nối được Studio Mac mini", thay vì nói "máy tính của bạn".
 Khi máy tính của bạn có bản cập nhật sẵn sàng, điện thoại có thể bắt đầu cập nhật, sau khi hỏi bạn trước.

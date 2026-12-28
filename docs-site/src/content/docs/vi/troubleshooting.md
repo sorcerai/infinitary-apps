@@ -9,6 +9,7 @@ Mỗi sự cố dưới đây bắt đầu bằng những chữ Infinitary hiể
 
 Hãy chờ nếu các bước vẫn thay đổi. Sau 30 giây ở một bước hoặc tổng cộng 3 phút, hãy thử khởi động lại. Nếu không được, hãy thử khởi động tại đây.
 Nếu cửa sổ báo kết nối cục bộ bị từ chối sau khi khởi động, hãy kiểm tra xem phần mềm bảo mật có cho phép Infinitary kết nối cục bộ không.
+Trên máy Mac, nếu cửa sổ này báo thuyền phó của bạn không thể tiếp tục chạy nền, hãy nhấn Khởi động tại đây để chạy trong cửa sổ này. Sau đó mở Cài đặt hệ thống › Cài đặt chung › Mục đăng nhập và bật Infinitary nếu đang tắt. Ứng dụng có thể hiện dưới tên Infinitary Labs, Inc.
 
 Sao chép chi tiết lấy tối đa 50 dòng từ run.log. Báo cáo vấn đề này mở bản nháp để bạn xem lại và gửi bằng tài khoản GitHub.
 Kiểm tra thông tin riêng tư trong nhật ký đã sao chép trước khi chia sẻ. Bản nháp báo cáo công khai trên GitHub không chứa nhật ký.

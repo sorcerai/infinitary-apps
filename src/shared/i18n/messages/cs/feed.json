@@ -178,6 +178,7 @@
   "feedFirstMateRenewedInstructions": "Pokyny vašeho prvního důstojníka se změnily, takže pokračuje v nové konverzaci u poskytovatele {provider} ({model}).",
   "feedFirstMateSaid": "První důstojník: {text}",
   "feedFirstMateSet": "První důstojník · {text}",
+  "feedFirstmateInterrupted": "Přerušili jste svého prvního důstojníka.",
   "feedFirstmateStepFiled": "Zařazeno pro vašeho prvního důstojníka po sloučení změny {change}, jak uváděla její karta sloučení",
   "feedFirstmateStepFiledWhy": "Zařazeno pro vašeho prvního důstojníka po sloučení změny {change}, jak uváděla její karta sloučení: {why}",
   "feedFirstmateWaitedOnCommand": "váš první důstojník to zkusí znovu sám – příkaz aplikace {command} neodpověděl včas",

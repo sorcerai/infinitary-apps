@@ -45,6 +45,7 @@ import {
 } from "./captainWakes";
 import { COMMAND_WORDS, type CommandAnsweredFacts } from "./commandWakes";
 import { DELIVERY_WORDS, type DeliveryFacts } from "./deliveryWakes";
+import type { InterruptedRun } from "./firstmateInterrupt";
 import {
   briefedFilesLine,
   briefedPicturesLine,
@@ -158,6 +159,8 @@ type CarrierFacts =
       place?: CaptainInputPlace;
       /** Spoken on a call with the first mate (docs/live-voice.md). */
       spoken?: true;
+      /** The captain interrupted the turn it was in, so its set-aside row waits for their Try again. */
+      interrupted?: InterruptedRun;
     }
   | {
       /** Guidance whose pictures a legacy durable copy could not keep, and says so. */

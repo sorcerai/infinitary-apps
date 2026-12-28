@@ -26,6 +26,7 @@ import { verifyHandoverFiles } from "../tasks/handoverFiles";
 import { TaskService } from "../tasks/taskService";
 import type { ReportDeclaration } from "../tasks/taskTurns";
 import { installSaid } from "../workspace/installText";
+import { syncTaskClone } from "../workspace/taskClone";
 import type { DependencyInstall } from "../workspace/workspaceService";
 import { AccountRefusals } from "./accountRefusals";
 import { takeAppReport } from "./appTakenReports";
@@ -303,7 +304,14 @@ export class CrewTurns {
         task.heldReview.conversation === task.session?.sessionId
           ? task.heldReview.review
           : undefined;
-      const current = await this.core.refreshReview(task, ids, heldReview);
+      // A turn that leaves the task as it was moves no reviewer to its builder's newest
+      // commit, finished or not; only a new conversation, which read no assignment, takes one.
+      const keepsAssignment =
+        isQuietTurn(task) &&
+        !ids.some((id) => this.core.options.inbox.get(id)?.facts?.kind === "conversation-restart");
+      const current = keepsAssignment
+        ? undefined
+        : await this.core.refreshReview(task, ids, heldReview);
       const assignment =
         current?.text &&
         servesDirections(task.heldAssignment, task.session?.sessionId, current.text, foldsHeard)
@@ -627,6 +635,50 @@ export class CrewTurns {
     return this.recordReportBody(task, text, summary, declared);
   }
 
+  /**
+   * A report a command's effect records (`reportFromStory`). A command that
+   * became a background job can finish between turns, where no model run
+   * follows to end the turn the report opens: that turn ends here, for a
+   * refused report too, so the job's own end reaches the crewmate.
+   */
+  async recordReportFromCommand(
+    task: TaskRuntime,
+    text: string,
+    summary?: string,
+    declared?: ReportDeclaration,
+  ): Promise<string> {
+    const betweenTurns = !task.turn.busy;
+    try {
+      return await this.recordReportFromSession(task, text, summary, declared);
+    } finally {
+      if (betweenTurns && task.session && !task.session.isStreaming()) this.endAutonomousTurn(task);
+    }
+  }
+
+  /**
+   * Marks the turn still to come for the end of a command that made a story
+   * the report. A client's own background work ends with no row, so which job
+   * a turn heard cannot be read afterwards: only a command that is the task's
+   * one job, with no other job's end still to be told, marks it.
+   */
+  storyReportedByCommand(task: TaskRuntime): void {
+    if (task.turn.busy) return;
+    const { inbox, runningJobCount } = this.core.options;
+    const running = (runningJobCount?.(task.id) ?? 0) + (task.clientJobs ?? 0);
+    if (running === 1 && !inbox.allFor(task.id).some(({ facts }) => facts?.kind === "job-exit"))
+      task.storyReported = true;
+  }
+
+  /**
+   * Whether the turn heard nothing but that command's end. Any other row it
+   * read may ask for an answer, so its closing words stay a report.
+   */
+  private heardStoryReported(task: TaskRuntime, read: number[]): boolean {
+    const due = task.storyReported === true;
+    task.storyReported = undefined;
+    return due && read.every((id) => this.core.options.inbox.get(id)?.facts?.kind === "job-exit");
+  }
+
   /** A report whose handed files, if any, are already checked. */
   private recordReportBody(
     task: TaskRuntime,
@@ -877,12 +929,16 @@ export class CrewTurns {
     // A quiet turn that read a row which moves the task moved it.
     const lookRow = task.quietLook;
     const read = task.turn.rows.filter((id) => !unread.has(id));
-    if (!this.movesNothing(read)) this.endQuietTurn(task, read);
+    const onlyRead = this.movesNothing(read);
+    if (!onlyRead) this.endQuietTurn(task, read);
+    const lookOnly =
+      onlyRead && read.some((id) => this.core.options.inbox.get(id)?.facts?.kind === "quiet-look");
     // A turn still quiet leaves nothing: its closing words are no report.
     const quiet = isQuietTurn(task);
     task.quietLook = undefined;
     task.priorityTurn = undefined;
-    const { text: finalText, headline } = closingWords(this.core.options.tasks.get(task.id), task);
+    const { text: closing, headline } = closingWords(this.core.options.tasks.get(task.id), task);
+    const finalText = this.heardStoryReported(task, read) ? undefined : closing;
     // A paused turn's last words are where it stopped, never its report.
     const candidate =
       quiet || providerError || cut
@@ -1409,6 +1465,7 @@ export class CrewTurns {
         result: declared?.result,
         review: turnReview,
         filed,
+        answersLook: lookOnly && !declared?.needsFirstmate,
       })
     ) {
       // Its own owner acts on it, with no sort.
@@ -1435,6 +1492,21 @@ export class CrewTurns {
     const task = this.core.tasks.get(taskId);
     if (task) task.turnEndedAt = this.core.now();
     this.core.options.browsers?.turn?.(taskId, false);
+    // A clone's commits are read in the project's repository once its crewmate rests.
+    void syncTaskClone(this.core.options.tasks.get(taskId)?.worktreeDir ?? "")
+      .then((apart) => {
+        if (task && apart && task.branchApartAt !== apart.tip) {
+          this.core.options.tasks.note(
+            taskId,
+            said("crewmateCloneBranchApart", { branch: apart.branch }),
+            { news: true },
+          );
+        }
+        if (task) task.branchApartAt = apart?.tip;
+      })
+      .catch((caught) =>
+        console.warn(`[crew] the commits of ${taskId}'s clone did not come home:`, caught),
+      );
   }
 
   /** Every idle boundary hands off its deferred work through this one exit. */

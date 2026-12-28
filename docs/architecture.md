@@ -205,12 +205,19 @@ A purge also removes both transcript directories, `firstmate/sessions/` and `fir
 A session emits the normalized `FmEvent`s plus the contract's owner-only events (`turn_closed {text?}` carrying a model turn's closing words, `request_started`, `continuation_started`, `continuation_ended`, `model_served` naming the model that answers and the fallback that moved it, if any), which never reach the feed; each backend translates its own events inside its seam, so the agent, decision capture, the kind classifier's adapter and the replay's one fake `SessionFactory` read no backend's event shape.
 Since the flip (W1 S12, rev-9) the Claude factory serves the seat too (`docs/claude-client.md`), so a Claude login is as eligible as any account (§16).
 
-**The first mate's turns are steer-only.**
+**A message steers the first mate's turn; only the person's interrupt ends one.**
 `inf:converse` accepts a turn immediately (the invoke returns before the model finishes).
 If the orchestrator is already streaming or running, that user text is always `session.steer` - never abort.
-There is no first-mate-turn cancel surface and no `inf:firstmate:abort`.
+`FirstmateStop.interrupt` ends the running turn,
+or a conversation still opening,
+within about 5 seconds,
+even one that ignores its stop,
+and the same conversation goes on from its saved id (`docs/firstmate-runaway-hardening.md`,
+"The person's stop").
+No surface offers it yet: there is no `inf:firstmate:abort`.
 Crewmate task abort exists (`inf:task:abort` → supervisor cancel; the first mate also has `interrupt_crewmate`).
-The captain kept this (2026-08-14 architecture review): the user can redirect a live first mate turn, not stop it.
+The captain chose the interrupt on 2026-12-27, which replaces their 2026-08-14 choice that a live first mate turn could be redirected and not stopped.
+Nothing the app does by itself ends a turn that ignores its limit (their answer the same day).
 A message the captain takes back mid-turn stops nothing either: the running turn is told, and the tools refuse what that message would cause (`docs/task-capture.md`, "Taking back a message").
 
 **Cards are captain-action-only.**
@@ -252,6 +259,7 @@ such as another program that keeps a git lock through it,
 a required project filter that fails on the old files too,
 or a git older than 2.38, which cannot say what a merge commit was writing.
 The refusal then says the folder was not put back and where copies of the replaced ignored files are.
+Any other failure that leaves no unmerged paths, such as a project filter that fails on the change's files, is refused with git's own reason and never as a conflict.
 A merge commit is signed when the project's own `commit.gpgsign` asks for it,
 which every other git command the app runs leaves off (`MergeSigner` in `src/core/workspace/signedMerge.ts`).
 It is signed before the folder or the branch changes,
@@ -429,6 +437,35 @@ A Pi-served session - the seat, a crewmate or a question - is a Pi `AgentSession
   Pin the Pi minor; upgrade deliberately behind those tests.
   The Claude backend implements the same contract (§16.1).
 - **Auth failure UX**: dead refresh token → credential cleared → re-connect decision card.
+
+### Pictures in an open conversation
+
+A made or read picture is megabytes of base64, and a conversation carries every one until its next summary.
+Once a session file holds an entry,
+each of its pictures of 16 KB or more is left there:
+the block's `data` becomes a property that reads those bytes back whenever something asks for them,
+and a symbol names the file,
+offset and length (`src/core/storage/savedPictures.ts`).
+The entry stays the same object and still serializes to the line that was saved.
+Loading a session does the same line by line, so opening long conversations after a restart holds none of their pictures.
+A picture whose place no longer holds it, since its file was written again, throws when read and never answers other bytes.
+
+Three readers hold a conversation, and each passes a picture along unread:
+
+- **The open Pi session** hears of each saved entry through `onSavedEntry`,
+  which `patches/@earendil-works__pi-coding-agent@1.10.0.patch` adds;
+  the same patch keeps the copy of the messages that Pi's extensions take before every request from reading the pictures.
+- **The last Codex request**,
+  which the socket keeps so the next one sends only what is new:
+  `patches/@earendil-works__pi-ai@1.10.0.patch` makes the request's picture part read its bytes only when the request is written,
+  and compares two requests part by part without writing either out.
+- **The session reader** (`SessionFollower`), for a task's page: it takes a file in 8 MB slices, and `CrewTranscripts.picture` reads the one picture a page asks for.
+
+A new connection sends the whole conversation as one text, and the engine's longest text holds about 160 made pictures.
+A conversation past it fails worded as an overflow, so Pi summarizes it and sends it again.
+A session of an older format version is written again when it opens, so its pictures stay in memory until it is opened next.
+Spreading or cloning a picture block copies its bytes into memory; pass the block itself, or `withPictureOf` for a new one.
+`src/core/pi/openPictures.test.ts` holds that memory at rest does not grow by a picture's size.
 
 ## 6. Quota and routing
 
@@ -927,7 +964,7 @@ The Contribution switch (redacted `decided` records, the corpus export's shapes)
 | rev-2 | Runtime = embedded Pi (not vendor CLIs) · Voice = local Whisper on WebGPU · Release machinery = Homebrew cask distribution. **Amended 2026-12 (the captain's approval of the voice call plan, with the answer "Hosted: a live voice model on my own provider account")**: dictation stays local Whisper; a call with the first mate talks through a hosted live voice model on the person's own provider account (a Grok subscription, a Gemini or OpenAI key, Amazon Bedrock or OpenRouter), off until they pick one and accept its approval screen (`docs/live-voice.md`) |
 | rev-3 | Signing = **properly signed + notarized** (supersedes ad-hoc signing) |
 | rev-4 | The orchestrator loop (2026-08-14, from the captain-reviewed `firstmate-3000-orchestrator-loop-s1` report): a persistent first mate agent decides answer/ask/steer/spawn; cards are captain-action-only with FYI in the feed; `emit_card` is the only card channel; Q1 jailed read-only tools, Q2 fixed firstmate model with subscription-derived default, Q3 crewmate cards stay direct, Q4 one rolling compacted session, Q5 forge-agnostic local land action; no workspace picker - repo inferred from intent |
-| rev-5 | Architecture-review KEEP calls (2026-08-14): crewmate isolation stays social (prompt + git worktree, stock Pi tools including bash) - not a filesystem jail; the first mate's turns stay steer-only (no `inf:firstmate:abort`) |
+| rev-5 | Architecture-review KEEP calls (2026-08-14): crewmate isolation stays social (prompt + git worktree, stock Pi tools including bash) - not a filesystem jail; the first mate's turns stay steer-only (no `inf:firstmate:abort`), which the captain replaced on 2026-12-27 with an interrupt of their own (§4) |
 | rev-6 | Anthropic/Claude is not offered (2026-08-17): subscription OAuth is refused at Anthropic's API for third-party harnesses. Re-add later as a `key`-tier provider when API-key support lands. Leftover stored auth must not crash the app. |
 | rev-8 | The task system (2026-09-08, captain-approved design `fm-homes/mini-default/data/fm3000-task-system-design-s1/report.md`, built P0-P5; see §19): a task is a record with a key, project, parent, kind and a five-value status, never deleted by success (D2 amends D-13); every captain ask lands in a task (D1, attach first); one writer, one transaction, one event; the board is one minimal right-rail panel and a read-only record card (D3, D4 and the two panel notes); one project per managed repo plus Scratch (D5); `PROJECT-seq` keys (D6) |
 | rev-7 | The central account broker (2026-08-17, captain-approved over the Lavish plan review; see §16): N accounts per provider in an account-keyed store matrix; per-account quota, selection, and usage; spawn-time direct injection only (no proxy, no token-tap); Pi-only flagship main agent rebindable at attachment points; Claude Max (phase 7) and Cursor (phase 8) land later as crewmate-only backends. Standing product principle: Infinitary aggressively hides this machinery - the user touches only the first mate agent and a few settings, and the sign-in flow never says "harness". |
@@ -1354,6 +1391,55 @@ Without it the file stays at the longest the log ever was, through a crash and a
 The cut is at the limit, not at 1,000 pages: an ordinary log passes 1,000 before its fold, and a file cut there grows again under the next saves, which then wait for the disk.
 A truncating checkpoint is not used: it holds saves off while it waits for every reader, and a standby copy's reading takes the emptied log for changes lost.
 While copies are kept on other computers, their stream decides when each log is folded, on the same thread (`docs/devices.md`, "One numbered stream").
+Every fold empties the drive's own cache on a Mac too (`syncFoldsFully`,
+SQLite's `checkpoint_fullfsync`),
+since the log then starts over and is written over:
+with the plain sync,
+a power cut left a record whose newest pages were in neither file,
+and it no longer opened.
+SQLite uses the setting for each new log's header as well,
+so the first save after a whole fold waits for one full sync:
+6 ms at the middle on a Mac at rest,
+and on a busy one 10 ms at the middle and 59 at most.
+
+**An answer waits for the disk** (`src/core/storage/onDisk.ts`):
+SQLite answers a commit once its pages are with the system,
+which can keep them in memory for many seconds,
+so a crash of the app loses none of them and a power cut all of them.
+Whatever answers a change as saved therefore waits, off the main thread, until the logs of the record and of Knowledge are synced:
+
+- the window's and the phones' changes (`src/core/dispatcher/onceOnDisk.ts`),
+  where a disk that refuses leaves the change made and answered,
+  and the window or the phone says that a power cut could undo it (`docs/composer.md`,
+  "Recall and a failed send");
+- a project added or changed,
+  or a setting changed,
+  by the work a card's press starts and does not wait for (`pressed` in `src/core/index.ts`),
+  and where a fork's project sends its changes (`note` in `src/core/homeProjects.ts`),
+  before the app says it is made;
+- each tool of the first mate and of a crewmate on this computer (`src/core/session/onceOnDisk.ts`), and each task command (`AxiChannel`);
+- a callback from a computer that runs work, before its answer is kept, and the home's place in that computer's events, before it says they are kept (`docs/helper/place-the-home-lost.md`).
+
+One sync of a log runs at a time, and every answer waiting when it begins shares it, so an answer waits for two at most.
+A read, a refusal and a running turn's events wait for none,
+except a read by a task command that is no app tool: it waits with the rest, since `AxiChannel` does not know which of those commands save.
+A refused use of a secret waits too, since the notice that the use ended goes to its task through the record;
+the refusal itself is kept in the journal of Secrets, which syncs on its own (`src/core/secrets/journal.ts`).
+A save that begins while a sync writes the log's pages out waits for that part,
+as it does under a fold,
+though not for the longer part that empties the drive's cache.
+On a disk that kept up,
+where no replayed save was held 50 ms without the syncs,
+1 of 4,845 was with them, for 58 ms.
+The slowest hundredth of the main thread's turns there went from 10 to 18 ms at rest,
+and from 13 to 32 ms while two other programs saved heavily.
+On an overloaded one,
+128 of about 31,000 saves were held 50 ms,
+against 68 without the syncs,
+and holds of a second or longer were as rare as without them.
+Syncing each commit in SQLite instead (`synchronous = FULL` with `fullfsync`) was measured and refused: it held the main thread 8 ms at a middling turn and 45 ms at the slowest hundredth.
+Work nothing was answered about, such as a turn's own words as they stream, is on the disk with the next answer or fold.
+Files beside the databases keep their own rules (`src/core/storage/appendLog.ts`, `awayFile.ts`).
 
 **The rest clock** (`src/core/restClock.ts`): the background repeats a few looks every few seconds whatever else runs, and each wake of the process costs about the same however little runs on it, so those looks share one interval of five seconds instead of a timer each.
 A look repeats every whole number of its steps and runs on every such step,
@@ -1452,8 +1538,8 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   Cursor was removed (on 2026-09-24, under the 2026-09-24 standing product principle in `docs/principles.md`): a stored account for a retired id is skipped on load (`isRetiredProvider`), its files stay, and a task that ran on Cursor is never resumed into another transport (`CrewSessions.retiredProviderOf`).
   A backend is a catalog entry plus a registration in `src/core/session/homeSessionFactories.ts` - see `docs/architecture.md` section 16.1.
 - Crewmate isolation is social (system prompt + git worktree), not a filesystem jail.
-  The first mate's turns are steer-only (`inf:converse` steers when busy; no `inf:firstmate:abort`).
-  Both are captain KEEP calls; see `docs/architecture.md` §4 and §2.
+  A message to a busy first mate steers its turn (`inf:converse`); only the person's interrupt ends one (`FirstmateStop.interrupt`).
+  Both are the captain's calls; see `docs/architecture.md` §4 and §2.
 - Every child the core starts - crewmate shell jobs, pnpm installs, host git, and Claude's client (and the shells it runs) - gets its environment from ONE place, `hostEnv()` (`src/core/hostEnv.ts`, `docs/architecture.md` §17): a Dock- or Finder-launched app inherits only `/usr/bin:/bin:/usr/sbin:/sbin`, so the core asks `$SHELL -ilc` once at boot (nvm lives in `.zshrc`; `-lc` is the fallback, then the process path) and merges the answer behind anything the launcher planted on PATH, so a test's stand-in still wins.
   Never spawn with `process.env` or re-ask the shell per spawn.
   `resolveClaudeExecutable` searches that path, then the installer directories, then its own bounded login-shell rung.

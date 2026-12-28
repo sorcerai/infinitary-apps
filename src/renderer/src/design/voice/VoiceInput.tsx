@@ -699,7 +699,7 @@ export function VoiceInput({
     // Clear over the window material (docs/translucent-window.md): the
     // hairline is the shell, the tint behind it the surface.
     background: "transparent",
-    border: `1px solid ${drop.over ? "var(--accent)" : recording || onCall || focus ? "var(--line-2)" : "var(--line-1)"}`,
+    border: `1px solid ${drop.over ? "var(--accent)" : recording || onCall || focus ? "var(--field-line, var(--line-2))" : "var(--field-line, var(--line-1))"}`,
     boxShadow:
       recording || onCall || drop.over
         ? "var(--glow-accent)"

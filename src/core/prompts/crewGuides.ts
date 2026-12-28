@@ -126,7 +126,7 @@ export function crewGuideText(name: CrewGuideName, reader: CrewGuideReader = {})
 // i18n-exempt: served only to crewmate models
 const MOMENTS: Record<CrewGuideName, (command: string) => string> = {
   cards: (command) =>
-    `CARD AUTHORING Before you write your first card or change story, and again after your conversation was folded into a summary, run \`${command}\` and follow it: how a card is worded, asked, drawn and pictured, and what a finished-work card opens with.`,
+    `CARD AUTHORING Before you write your first card, or a change story with pictures or in its full form, and again after your conversation was folded into a summary, run \`${command}\` and follow it: how a card is worded, asked, drawn and pictured, and what a finished-work card opens with.`,
   demos: (command) =>
     `Before you record a demo or a sound clip, or when a change shows only over time, run \`${command}\` for the formats and markup a card takes.`,
   evidence: (command) =>

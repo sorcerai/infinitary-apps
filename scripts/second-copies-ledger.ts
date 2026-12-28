@@ -409,6 +409,7 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/starts.ts": [
       stands("owns", "a task on a computer that runs work has its working copy made there, so a flag set from where it runs steers each step of its start", 10),
       stands("link", "only a computer that runs work waits for its own person's yes, so only a start placed there goes back in line for it", 1),
+      stands("owns", "a container runtime is read on the computer whose container it opens, which refuses its own start as it makes the working copy", 1),
     ],
     "src/core/orchestrator/taskMoves.ts": [stands("link", MOVES, 3)],
     "src/core/orchestrator/taskPlacement.ts": [
@@ -553,9 +554,10 @@ export const LEDGER: Ledger = {
         "src/core/orchestrator/checkedOutHead.ts": [stands("one record", FOLDER_RECORD, 4)],
         "src/core/orchestrator/computerMoveEligibility.ts": [stands("one record", FOLDER_RECORD, 2)],
         "src/core/orchestrator/computerMoves.ts": [merges("copy-shape", 5)],
-        "src/core/orchestrator/crewBrief.ts": [stands("one record", FOLDER_RECORD, 1)],
+        "src/core/orchestrator/crewBrief.ts": [stands("one record", FOLDER_RECORD, 2)],
         "src/core/orchestrator/crewSessions.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/orchestrator/crewSupervisor.ts": [stands("one record", FOLDER_RECORD, 2)],
+        "src/core/orchestrator/crewTurns.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/orchestrator/crewWatch.ts": [merges("copy-shape", 3)],
         "src/core/orchestrator/crewmateCards.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/orchestrator/doneClose.ts": [merges("copy-shape", 1)],

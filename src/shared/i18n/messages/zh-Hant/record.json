@@ -406,6 +406,7 @@
   "recordMovedTo": "已換到 {to}。",
   "recordMovedToProject": "已移到 {project}，編號為 {key}（原為 {was}）",
   "recordMovedUnder": "現在位於「{title}」（{key}）之下",
+  "recordNotOnDisk": "這項變更已完成，但磁碟未確認已儲存。停電可能會讓它復原。",
   "recordNoteCrewAnotherComputer": "另一台電腦",
   "recordNoteCrewAnsweredAskAgain": "已替船員以「再問一次」回應 {tool}：它已 {waited} 沒有答覆",
   "recordNoteCrewAnsweringAgain": {
@@ -553,6 +554,7 @@
   "recordNoteMergeBatchLeftOut": "這項變更被排除在批次之外，原因：{reason}。請把分支更新到最新並提出新版本；其他變更已繼續進行。",
   "recordNoteMergeBatchLeftOutAhead": "這項變更被排除在批次之外，原因：{reason}。目前還無法處理，因為目標分支尚未包含那項變更：等那個批次合併或那項變更離開後，它的合併就會繼續。",
   "recordNoteMergeBatchRebuild": "這項變更與開啟中的批次衝突：{reason}。已告訴它的船員現在就在批次的版本 {head} 上重建它，讓它排在那個批次的變更和已在等待的變更後方。",
+  "recordNoteMergeBatchRebuildEarly": "這項變更自己的檢查仍在執行，但出現問題：{reason}。已告訴它的船員現在就在 {head} 上重建它，不必等這些檢查結束。",
   "recordNoteMergeBatchRebuildMain": "這項變更正在排隊等下一個批次，但出現問題：{reason}。已告訴它的船員現在就依目標分支在 {head} 的版本把它更新到最新。",
   "recordNoteMergeBatchRebuildWaiting": "這項變更正在排隊等下一個批次，但出現問題：{reason}。已告訴它的船員現在就在 {head}（下一個批次的演練版本）上重建它，讓它排在屆時等待的所有變更後方。",
   "recordNoteMergeBatchSentBack": {

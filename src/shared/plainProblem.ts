@@ -208,6 +208,11 @@ const GIT_RULES: readonly WordedRule[] = [
   },
   {
     test: (error) =>
+      /^Git could not merge \S+ into \S+, and nothing of the merge is left in .+: /m.test(error),
+    line: saidPart("settleProblemLocalMergeFailed"),
+  },
+  {
+    test: (error) =>
       /^\S+ is checked out at .+; switch that folder to another branch first\./m.test(error),
     line: saidPart("settleBranchOpenElsewhere"),
   },

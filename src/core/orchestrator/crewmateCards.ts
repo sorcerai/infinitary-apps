@@ -26,7 +26,6 @@ import { hostedPresentation } from "@shared/presentationDestination";
 import { opensPullRequest, type RepoDelivery } from "@shared/repos";
 import type { Rigor } from "@shared/rigor";
 import type { RiskAssessment } from "@shared/risk";
-import { mergeQuestionDecides, startSetDirection } from "@shared/taskPolicies";
 import {
   failedChecksMergeWords,
   MERGE_NOT_NOW_WORDS,
@@ -88,7 +87,7 @@ import {
   keptApprovalLine,
   mergeHold,
 } from "./mergeAuthorization";
-import { type MergeCardWalk, mergeCardAnswer } from "./mergeCardSteps";
+import { type MergeCardShown, type MergeCardWalk, mergeCardShown } from "./mergeCardSteps";
 import { mergeAnswerWords, SupersededMergeOffer } from "./mergeDirections";
 import { keepPlanShown, withPlanCritique } from "./planCritiques";
 import { planCardBody } from "./planPartsStrip";
@@ -319,14 +318,14 @@ export class CrewmateCards {
     task: TaskRuntime,
     walk: MergeCardWalk,
     request: MergeCardRequest,
-  ): Promise<string> {
-    if (walk.stop || !walk.ready) return mergeCardAnswer(walk);
+  ): Promise<MergeCardShown> {
+    if (walk.stop || !walk.ready) return mergeCardShown(walk);
     const { did } = walk;
     const stop = (
       step: "checks" | "waits" | "card",
       missing: string,
       by: "checks" | "first-mate" | "crewmate",
-    ) => mergeCardAnswer({ did, stop: { step, missing, by } });
+    ) => mergeCardShown({ did, stop: { step, missing, by } });
     // Checks still running are a step not yet true, whose finish wakes the
     // crewmate. Failed checks, an empty reading, an unreadable change or a
     // review gate are the crewmate's, with the refusal's whole guidance,
@@ -339,7 +338,7 @@ export class CrewmateCards {
     // A version the captain's approval already covers takes no new card
     // (INF-4018): the answer says so, and nothing is recorded as refused.
     const covered = this.coveredMergeRefusal(task.id, undefined, walk.ready.head);
-    if (covered) return mergeCardAnswer(walk, covered);
+    if (covered) return mergeCardShown(walk, covered);
     let stableId: string;
     try {
       stableId = parseStableCardId(request.id) ?? "";
@@ -422,7 +421,7 @@ export class CrewmateCards {
         ...(request.sinceSeen?.trim() ? { sinceSeen: request.sinceSeen.trim() } : {}),
       });
       const said = ownCardShown(shown);
-      return mergeCardAnswer(
+      return mergeCardShown(
         walk,
         `Showed the merge card from story revision ${walk.ready.revision}${said ? ` (${said})` : ""}.`,
       );
@@ -870,7 +869,7 @@ export class CrewmateCards {
       const waiting = this.options.tasks.graph.blockerRefusal(task.id);
       if (waiting) {
         throw new Error(
-          `Card refused: this task still waits on open work, so the merge would be refused. ${waiting.text} Report under the five headings with report instead; the first mate clears the wait and tells you when to emit the merge card. ${softHoldWords("waits", "crewmate")}`,
+          `Card refused: this task still waits on open work, so the merge would be refused. ${waiting.text} Report that wait with report instead; the first mate clears the wait and tells you when to emit the merge card. ${softHoldWords("waits", "crewmate")}`,
         );
       }
     }
@@ -1190,6 +1189,7 @@ export class CrewmateCards {
         ) {
           this.merges.showMerging(task.id, shownCard, grant);
         }
+        if (!appMerges) this.merges.mergeOnceHeard(task.id, declaredMerge);
       } else
         stepsWords = stepsAnswerWords(
           card.requiredActions ?? [],
@@ -1246,10 +1246,7 @@ export class CrewmateCards {
         !current ||
         !declaredMerge ||
         !owner ||
-        !(
-          mergeQuestionDecides(this.options.tasks.policiesOf(current), owner.enabled()) ||
-          startSetDirection(this.options.tasks.policiesOf(current), owner.enabled())
-        ) ||
+        !owner.decides(current) ||
         declaredMerge.asksFirst ||
         (!declaredMerge.review && mergeHandoff(current.delivery)) ||
         mergeHold(current.delivery) ||
@@ -1280,8 +1277,8 @@ export class CrewmateCards {
   }
 
   /** The cards the app merges from itself once a task merges on its own (`CrewmateCardMerges`). */
-  mergeOpenCards(taskId: string): string[] {
-    return this.merges.mergeOpenCards(taskId);
+  mergeOpenCards(taskId: string): void {
+    this.merges.mergeOpenCards(taskId);
   }
 
   /**

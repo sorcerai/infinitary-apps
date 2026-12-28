@@ -1,10 +1,13 @@
+import { RISK_DIMENSIONS } from "@shared/cards";
 import {
   type ChangePresentationDraft,
   changePresentationDraftSchema,
   openChangeInputSchema,
   type PresentationRecovery,
   presentationRecoverySchema,
+  type ShortStory,
   type StoryAround,
+  shortStorySchema,
   storyAroundSchema,
 } from "@shared/changePresentation";
 import {
@@ -227,6 +230,22 @@ export function prepareChangeToolFor(mode?: AppToolWordsMode) {
 
 export const PREPARE_CHANGE_TOOL = prepareChangeToolFor("tools");
 
+/**
+ * The short story of show_merge_card, its own parameter so a refusal names
+ * the fields of the form given. A session on tools holds every schema, so it
+ * reads the fields in words and the parse before staging checks them.
+ */
+function shortStoryParameter(mode: AppToolWordsMode | undefined) {
+  // i18n-exempt: served only to crewmate models
+  const use = `The six fields that end an ordinary change, in place of story; the app reads its versions and branch itself. Work that needs more takes story.`;
+  if ((mode ?? appToolWordsMode()) === "commands")
+    return zodParameter<ShortStory>(shortStorySchema, { dropPatterns: true, description: use });
+  return Type.Unsafe<ShortStory>({
+    type: "object",
+    description: `${use} {title, why, changed, checked: [{check, result}], risk: {${RISK_DIMENSIONS.join(", ")}}, open}, and views for a changed screen.`,
+  });
+}
+
 export function openChangeToolFor(mode?: AppToolWordsMode) {
   return crewmateTool({
     name: OPEN_CHANGE_TOOL_NAME,
@@ -335,6 +354,7 @@ export function showMergeCardToolFor(mode?: AppToolWordsMode) {
               description: `A change story in ${appTool("prepare_change", mode)}'s story shape and rules.`,
             }),
       ),
+      short_story: Type.Optional(shortStoryParameter(mode)),
       reply: Type.Optional(
         Type.String({
           description: `As ${appTool("emit_card", mode)}'s reply, when the card answers the captain's words.`,
@@ -373,10 +393,24 @@ export function showMergeCardToolFor(mode?: AppToolWordsMode) {
       return (
         show &&
         (async (
-          { id, story, reply, interim, answers_message, after, asks_first, since_seen },
+          {
+            id,
+            story: whole,
+            short_story: short,
+            reply,
+            interim,
+            answers_message,
+            after,
+            asks_first,
+            since_seen,
+          },
           signal,
         ) => {
           let staged: Awaited<ReturnType<typeof stageChangePresentation>> | undefined;
+          if (whole && short)
+            // i18n-exempt: refusal served only to the crewmate
+            throw new Error("Give story or short_story, not both. Nothing was saved.");
+          const story = whole ?? short;
           if (story) {
             const root = cardPictureRoot(delegate);
             if (!root) throw new Error("This task has no retained-evidence folder.");

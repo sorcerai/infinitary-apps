@@ -45,6 +45,7 @@ import {
   PERSONAL_HOOKS,
   POLICY_SKILL_SWITCHES,
   PROJECT_RUNBOOKS,
+  PROJECT_RUNS_IN,
   providerSpeedThere,
   type ReopenProgress,
   readyPlacedPrompt,
@@ -126,6 +127,12 @@ export class PlacedOpens {
         `${this.reach.nameOf(deviceId)} must be updated before it can hold an unsafe data reader's fenced conversation.`,
         deviceId,
         FENCED_READER,
+      );
+    if (spec.runsIn && !this.reach.listsChange(deviceId, PROJECT_RUNS_IN))
+      throw new ComputerBehindError(
+        `${this.reach.nameOf(deviceId)} must be updated before it can run this task's commands in a container.`,
+        deviceId,
+        PROJECT_RUNS_IN,
       );
     if (spec.runbookSkills?.length && !this.options.devices.takesCurrentWork(deviceId))
       throw new Error(

@@ -1246,6 +1246,7 @@ export class CrewWatch {
       laneHeld: (taskId) => this.core.facts.laneHeld(taskId),
       rests: (taskId) => this.core.facts.laneRest(taskId)?.rest.rests === true,
       bypassesSupervision: (taskId) => this.core.bypassesSupervision(taskId),
+      builderWait: (review) => this.core.reviews.builderWait(review),
       steer: (taskId, wake) => this.core.steer.steerInternal(taskId, wake, SUPERVISOR_STEER),
     });
   }

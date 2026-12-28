@@ -186,6 +186,7 @@
   "feedFirstMateRenewedInstructions": "تغيّرت تعليمات نائب القبطان، فهو يتابع في محادثة جديدة على {provider} ({model}).",
   "feedFirstMateSaid": "نائب القبطان: {text}",
   "feedFirstMateSet": "نائب القبطان · {text}",
+  "feedFirstmateInterrupted": "لقد قاطعت نائب القبطان.",
   "feedFirstmateStepFiled": "سُجّلت لنائب القبطان عند دمج {change}، كما ذكرت بطاقة الدمج",
   "feedFirstmateStepFiledWhy": "سُجّلت لنائب القبطان عند دمج {change}، كما ذكرت بطاقة الدمج: {why}",
   "feedFirstmateWaitedOnCommand": "سيعيد نائب القبطان المحاولة من تلقاء نفسه - لم يُجب أمر التطبيق {command} في الوقت المحدد",

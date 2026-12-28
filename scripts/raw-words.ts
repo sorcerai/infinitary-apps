@@ -991,6 +991,8 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/workspace/artifacts.ts": 1,
   "src/core/workspace/git.ts": 3,
   "src/core/workspace/installText.ts": 3,
+  // Split out of workspaceService.ts with the words it held.
+  "src/core/workspace/keptSave.ts": 6,
   "src/core/workspace/projectChanges.ts": 31,
   "src/core/workspace/projectContributions.ts": 9,
   "src/core/workspace/projectLocator.ts": 9,
@@ -1001,7 +1003,7 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/workspace/taskBranches.ts": 11,
   "src/core/workspace/workMove.ts": 12,
   "src/core/workspace/workspaceRefs.ts": 4,
-  "src/core/workspace/workspaceService.ts": 12,
+  "src/core/workspace/workspaceService.ts": 6,
   "src/core/workspace/worktreePool.ts": 1,
   "src/main/frames/frameMounts.ts": 2,
   "src/main/frames/frameProtocol.ts": 4,

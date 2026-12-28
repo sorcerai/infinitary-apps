@@ -434,6 +434,7 @@
   "recordMovedTo": "Passage à {to}.",
   "recordMovedToProject": "déplacée vers {project} sous {key} (auparavant {was})",
   "recordMovedUnder": "fait désormais partie de « {title} » ({key})",
+  "recordNotOnDisk": "Cette modification est faite, mais le disque n’a pas confirmé son enregistrement. Une coupure de courant pourrait l’annuler.",
   "recordNoteCrewAnotherComputer": "un autre ordinateur",
   "recordNoteCrewAnsweredAskAgain": "a répondu « redemander » à {tool} pour l’équipier : l’appel restait sans réponse depuis {waited}",
   "recordNoteCrewAnsweringAgain": {
@@ -591,6 +592,7 @@
   "recordNoteMergeBatchLeftOut": "Cette modification a été écartée de son lot, car {reason}. Mettez la branche à jour et présentez une nouvelle version ; les autres modifications ont continué.",
   "recordNoteMergeBatchLeftOutAhead": "Cette modification a été écartée de son lot, car {reason}. Rien n’est encore possible, puisque la branche cible ne contient pas cette modification : sa fusion reprend dès que ce lot fusionne ou que cette modification le quitte.",
   "recordNoteMergeBatchRebuild": "Cette modification ne s’accorde pas avec le lot ouvert : {reason}. Son équipier a reçu l’instruction de la reconstruire maintenant sur la version {head} du lot, pour qu’elle se place dans la file derrière les modifications de ce lot et celles qui attendent déjà.",
+  "recordNoteMergeBatchRebuildEarly": "Les vérifications propres à cette modification sont encore en cours, mais {reason}. Son équipier a reçu l’instruction de la reconstruire maintenant sur {head}, sans attendre ces vérifications.",
   "recordNoteMergeBatchRebuildMain": "Cette modification attend dans la file le prochain lot, mais {reason}. Son équipier a reçu l’instruction de la mettre à jour maintenant avec la branche cible, à {head}.",
   "recordNoteMergeBatchRebuildWaiting": "Cette modification attend dans la file le prochain lot, mais {reason}. Son équipier a reçu l’instruction de la reconstruire maintenant sur {head}, une version d’essai du prochain lot, pour qu’elle se place dans la file derrière toutes les modifications qui attendront alors.",
   "recordNoteMergeBatchSentBack": {

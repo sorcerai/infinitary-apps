@@ -174,6 +174,7 @@
   "feedFirstMateRenewedInstructions": "Las instrucciones de tu primer oficial cambiaron, así que sigue en una nueva conversación en {provider} ({model}).",
   "feedFirstMateSaid": "Primer oficial: {text}",
   "feedFirstMateSet": "Primer oficial · {text}",
+  "feedFirstmateInterrupted": "Interrumpiste a tu primer oficial.",
   "feedFirstmateStepFiled": "Registrada para tu primer oficial cuando se fusionó {change}, como indicaba su tarjeta de fusión",
   "feedFirstmateStepFiledWhy": "Registrada para tu primer oficial cuando se fusionó {change}, como indicaba su tarjeta de fusión: {why}",
   "feedFirstmateWaitedOnCommand": "tu primer oficial lo reintentará por su cuenta: el comando de la app {command} no respondió a tiempo",

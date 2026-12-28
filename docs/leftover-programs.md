@@ -17,6 +17,15 @@ On a Mac, close checks the birth of each recorded disk-paused writer, sends an e
 A writer that cannot be verified or survives is reported with the other leftovers.
 The active pause record is removed only after the process is gone; any unsent notice stays queued.
 
+A stop registered by a task whose commands run in a container carries that mark (`inside`).
+The close runs those stops in the container first,
+and then the app destroys it,
+which ends every program in it (`docs/worker-environments.md`,
+"Its life");
+a task that leaves a computer while still open does the same there (`LeftoverPrograms.leave`).
+Such a stop never runs on the computer: with its container gone it counts as failed.
+The task's other stops, such as those another task handed it, run on the computer as at any close.
+
 ## Registering a stop
 
 `infinitary-stops-axi` is in every crewmate's shell that has a task channel (`docs/axi-commands.md`, "The stops command").
@@ -187,6 +196,7 @@ and it is refused for a job whose remove did not fail.
 
 A task closed as carried on by a successor (`carriedOnClose`), or as the earlier attempt of a stronger-model retry, hands its stops and keeps to that task, after the successor's own, and runs none of them: what it registered belongs to the work that goes on (`openSuccessor`).
 A handed keep keeps its kept folder, and the successor's own close decides it.
+A stop registered inside a container is not handed on: it runs there as that container goes with this close.
 Its working copy and temporary folder still go, so the programs holding them are ended as at any other close, here and on a computer that runs work (the captain's answer on the review of INF-3447's piece 1).
 A successor that is already closed would never run them, so they run at this close instead; one that closes later, even before it started, runs them at its own close.
 The line says how many stops and kept jobs went to which task.

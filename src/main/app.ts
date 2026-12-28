@@ -690,10 +690,11 @@ export async function startApp(
     // first mate finishes starting (`read`, below).
     const readers: (() => void)[] = [];
     // Start it here over a run that did not answer ended that run alone and asked its service
-    // manager nothing, so its job may start the run again (`stopRunAgent`'s force). Now that this
+    // manager nothing (`stopRunAgent`'s force), and over a background start that did not last its
+    // service manager may have refused to let the job go: either job may start a run again. Now that this
     // window holds the folder, whatever that job runs is a start the folder refuses, so the job is
     // let go and stops starting one; the agent stays in place for the next login.
-    // Only after a force stop of the agent's own run, and only on the folder's own lock: never during
+    // Only after that force stop or that refusal, and only on the folder's own lock: never during
     // a folder move, whose lock is a throwaway profile's. A job that refuses to let go is reported;
     // the window goes on as this computer's first mate either way.
     // Only once the folder was accepted, saved data included, which a refused launch opens nothing

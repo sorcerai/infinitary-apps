@@ -379,6 +379,11 @@ export type HostBrowserOpen = HostPageEvents & {
    */
   headers?: (url: string) => readonly { name: string; value: string }[];
   proxy: HostBrowserProxy;
+  /**
+   * Its connections to loopback go through `proxy` too: the browser of a task
+   * whose commands run in a container, where its own pages are served.
+   */
+  guardsLoopback?: true;
   onRefused: (refusal: HostBrowserRefusal) => void;
   /**
    * One of the browser's pages started a download (docs/task-browser.md,

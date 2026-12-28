@@ -20,6 +20,7 @@ import { runbookPanelSlice } from "@shared/runbooks";
 import { errorText } from "../personal/errorText";
 import { panelAddedLine, panelUpdatedLine } from "../personal/panelLines";
 import type { PersonalStore } from "../personal/personalStore";
+import { runbookOutline } from "../runbooks/outline";
 import { checkRunbookFiles } from "../runbooks/runbookFiles";
 import type { Runbooks } from "../runbooks/runbooks";
 import { runbookAddedLine, runbookConsentTitle, runbookRemovedLine } from "../runbooks/words";
@@ -215,9 +216,19 @@ export class PluginInstaller {
     }
   }
 
+  /** The built-in runbook that adding runbook `id` turns off, undefined when none. */
+  private turnsOff(
+    id: string,
+    replaces: string | undefined,
+  ): { id: string; name: string } | undefined {
+    const books = this.options.runbooks;
+    if (!books?.addingTurnsOff(id, replaces)) return undefined;
+    return books.builtins().find((book) => book.id === replaces);
+  }
+
   /**
-   * What a listed item's own files say, for its details in Community: a
-   * runbook's files as text, a panel's reach. They are fetched and checked as
+   * What a listed item's own files say, for its page in Community: a
+   * runbook's files as text and what they hold, a panel's reach. They are fetched and checked as
    * an add's are, at the listed commit, then removed: nothing is staged,
    * recorded or asked, so it needs no place in the queue.
    */
@@ -240,9 +251,17 @@ export class PluginInstaller {
       });
       if (!("kind" in verdict) || notAsListed(request.listed, itemOf(verdict)))
         return no("unusable");
-      return verdict.kind === "panel"
-        ? { state: "panel", reach: consentSummary(verdict.checked.capabilities) }
-        : { state: "runbook", files: await readableFiles(fetched.dir) };
+      if (verdict.kind === "panel")
+        return { state: "panel", reach: consentSummary(verdict.checked.capabilities) };
+      const off = this.turnsOff(verdict.manifest.id, verdict.manifest.replaces);
+      return {
+        state: "runbook",
+        files: await readableFiles(fetched.dir),
+        inside: {
+          ...(await runbookOutline(fetched.dir, verdict.manifest)),
+          ...(off ? { turnsOff: { id: off.id, name: off.name } } : {}),
+        },
+      };
     } finally {
       await rm(workDir, { recursive: true, force: true });
     }
@@ -642,9 +661,7 @@ export class PluginInstaller {
       await rm(dir, { recursive: true, force: true });
       await rename(fetched.dir, dir);
       this.options.records.stage(id, staged);
-      const replacement = books.addingTurnsOff(id, manifest.replaces)
-        ? books.builtins().find((book) => book.id === manifest.replaces)?.name
-        : undefined;
+      const replacement = this.turnsOff(id, manifest.replaces)?.name;
       this.options.cards.raise({
         id: consentCardId(id),
         title: words ? savedWords(words.title) : runbookConsentTitle(manifest.name),
@@ -779,9 +796,7 @@ export class PluginInstaller {
         await this.options.refresh();
         return;
       }
-      const replacement = this.options.runbooks?.addingTurnsOff(id, manifest.replaces)
-        ? this.options.runbooks.builtins().find((book) => book.id === manifest.replaces)?.name
-        : undefined;
+      const replacement = this.turnsOff(id, manifest.replaces)?.name;
       this.options.broadcast({
         type: "personalized",
         text: runbookAddedLine(staged.title, staged.name ?? UNNAMED_AUTHOR, replacement),

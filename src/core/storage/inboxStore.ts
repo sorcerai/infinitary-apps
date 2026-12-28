@@ -1422,6 +1422,14 @@ export class InboxStore {
     this.db.prepare("UPDATE inbox SET escalated_at = ? WHERE id = ?").run(this.now(), id);
   }
 
+  /** Set aside for the captain's own go (`putBack`), carrying `body` and with its attempt given back. */
+  holdBack(id: number, body: WakeBody): void {
+    this.reparkUndelivered([id]);
+    // i18n-exempt: SQL, never shown to a person
+    this.db.prepare("UPDATE inbox SET payload = ? WHERE id = ?").run(encodeWake(body), id);
+    this.markEscalated(id);
+  }
+
   /** Every not-in-flight row for a recipient (pending + escalated), oldest first. */
   allFor(recipient: string): InboxRow[] {
     const rows = prepared(

@@ -5,6 +5,7 @@ import {
   reviewAdviceOf,
   withReviewAdvice,
 } from "@core/orchestrator/reviewAdvices";
+import type { EmittedAction } from "@core/session/tools";
 import { seedTask } from "@core/tasks/seedTask";
 import { textOf } from "@shared/cardHeadings";
 import { ADVICE_LINE, CRITIQUE_LINE } from "@shared/quietRevision";
@@ -464,10 +465,136 @@ function swipePlanCritique(core: Core): { critique: string | null; line: string 
   };
 }
 
+const minutes = (count: number) => count * 60_000;
+
+/** The checks a merge card's strip reads: passed, `finished` minutes ago, read just now. */
+const readChecks = (core: Core, taskId: string, finished: number) => {
+  const now = Date.now();
+  core.services.tasks.delivery.recordChangeEvidence(taskId, {
+    ci: "green",
+    ciAt: now,
+    ciStartedAt: now - minutes(finished + 15),
+    ciFinishedAt: now - minutes(finished),
+  });
+};
+
+/** The merge card whose checks line the last fixture seeded, and when `rewriteSwipeStrip` sent its rewrite. */
+const stripCards = new WeakMap<Core, { taskId: string; cardId: string; sentAt?: number }>();
+
+/** A merge card on a finished task whose fact strip, checks line included, the computer's own code draws. */
+function raiseMergeCard(
+  core: Core,
+  card: {
+    task: { id: string; title: string };
+    id: string;
+    title: string;
+    body: string;
+    other: EmittedAction;
+  },
+): string {
+  const task = seedTask(core.services.tasks, { ...card.task, status: "idle" });
+  readChecks(core, task.id, 5);
+  const cards = core.services.supervisor.cards;
+  const cardId = cards.emitCrewmateCard(
+    task.id,
+    {
+      id: card.id,
+      title: card.title,
+      body: card.body,
+      actions: [
+        card.other,
+        {
+          id: "merge",
+          label: "Merge the branch",
+          default: true,
+          effect: { kind: "merge", after: "close" },
+        },
+      ],
+    },
+    task.title,
+  );
+  cards.closeOut({ kind: "crewmate", taskId: task.id }, "idle");
+  // The merge takes the record's own words now, so a later refresh rewrites the strip alone.
+  cards.refreshSettleFacts([task.id]);
+  stripCards.set(core, { taskId: task.id, cardId });
+  return cardId;
+}
+
+const strip = {
+  id: "strip-merge",
+  title: "The chart shows the harbour light",
+  behind: "Paint the channel marker",
+  arrival: "Lend the harbour radio",
+};
+
+/**
+ * The captain: "the first time i swiped it, it came back by itself after a few seconds". A merge card with a checks line
+ * and a harmless other choice, so no throw starts a merge, and the card that comes up behind it.
+ */
+async function seedSwipeStripFixture(core: Core): Promise<Record<string, string>> {
+  await clearPhoneCards(core);
+  const id = raiseMergeCard(core, {
+    task: { id: "light-chart", title: "Mark the harbour light on the chart" },
+    id: strip.id,
+    title: strip.title,
+    body: "<p>The chart marks the light at the end of the pier.</p>",
+    other: { id: "not-now", label: "Not now", declines: true },
+  });
+  const cards = core.services.supervisor;
+  cards.addFirstmateCard({
+    id: "strip-behind",
+    title: strip.behind,
+    body: "<p>The marker's paint is fading.</p>",
+    actions: [{ id: "paint", label: "Paint it", default: true }],
+  });
+  seededCardIds.set(core, new Map([[strip.id, id]]));
+  cards.cards.closeOut({ kind: "firstmate" }, "turn-end");
+  cards.cards.flushBroadcast();
+  return { title: strip.title, behind: strip.behind };
+}
+
+/**
+ * The computer reads the seeded merge card's checks again a minute on, which rewrites its strip alone, and a new card
+ * arrives in the same push. That card's count shows the phone has the rewrite, except while Undo stands in the count's
+ * place: there `swipe-decide-state`'s `stripLeadMs` says how long before the choice the rewrite was sent. Refuses a
+ * rewrite that left the body as it was, changed anything else a phone compares, or came after the card was answered,
+ * since a journey would then prove nothing.
+ */
+function rewriteSwipeStrip(core: Core): Record<string, string> {
+  const seeded = stripCards.get(core);
+  if (!seeded) throw new Error("Seed a merge card with a checks line first");
+  const cards = core.services.supervisor;
+  const compared = () => {
+    const card = cards.cards.snapshot().find((open) => open.id === seeded.cardId);
+    if (!card) throw new Error("The merge card was answered before its strip was rewritten");
+    const { offerId, lifecycleId, currentUpdateId, actions } = card;
+    return {
+      body: card.body,
+      same: JSON.stringify([offerId, lifecycleId, currentUpdateId, actions]),
+    };
+  };
+  const before = compared();
+  readChecks(core, seeded.taskId, 6);
+  const after = compared();
+  if (before.body === after.body) throw new Error("The checks line did not change");
+  if (before.same !== after.same) throw new Error("More than the checks line changed");
+  cards.addFirstmateCard({
+    id: "strip-arrival",
+    title: strip.arrival,
+    body: "<p>The rowing club asks for the radio on Sunday.</p>",
+    actions: [{ id: "lend", label: "Lend it", default: true }],
+  });
+  cards.cards.closeOut({ kind: "firstmate" }, "turn-end");
+  cards.cards.flushBroadcast();
+  seeded.sentAt = Date.now();
+  return { arrival: strip.arrival };
+}
+
 /**
  * Handles `POST swipe-decide-fixture`, `POST swipe-deck-order-fixture`, `POST swipe-held-deck-fixture`,
  * `POST swipe-held-arrival`, `POST swipe-held-change`, `POST swipe-plan-fixture`, `GET swipe-plan-critique`,
  * `POST swipe-finding-fixture`, `GET swipe-finding-advice`,
+ * `POST swipe-discard-fixture`, `POST swipe-strip-fixture`, `POST swipe-strip-rewrite`,
  * `POST swipe-stopped-note-fixture` and `GET swipe-decide-state` for the `cards-swipe` journey part.
  */
 export async function phoneSwipeCommand(core: Core, route: string): Promise<unknown> {
@@ -484,42 +611,26 @@ export async function phoneSwipeCommand(core: Core, route: string): Promise<unkn
   if (route === "POST swipe-held-change") return changeHeldDeckFirst(core);
   if (route === "POST swipe-discard-fixture") {
     await clearPhoneCards(core);
-    const task = seedTask(core.services.tasks, {
-      id: "buoy-chart",
-      title: "Mark the buoy on the chart",
-      status: "idle",
-    });
-    const cards = core.services.supervisor.cards;
     const title = "The chart shows the buoy";
-    const id = cards.emitCrewmateCard(
-      task.id,
-      {
-        id: "buoy-merge",
-        title,
-        body: "<p>The chart marks the test buoy outside the channel.</p>",
-        actions: [
-          {
-            id: "discard",
-            label: "Discard",
-            danger: true,
-            confirmDiscard: true,
-            effect: { kind: "settle", mode: "discard" },
-          },
-          {
-            id: "merge",
-            label: "Merge the branch",
-            default: true,
-            effect: { kind: "merge", after: "close" },
-          },
-        ],
+    const id = raiseMergeCard(core, {
+      task: { id: "buoy-chart", title: "Mark the buoy on the chart" },
+      id: "buoy-merge",
+      title,
+      body: "<p>The chart marks the test buoy outside the channel.</p>",
+      other: {
+        id: "discard",
+        label: "Discard",
+        danger: true,
+        confirmDiscard: true,
+        effect: { kind: "settle", mode: "discard" },
       },
-      task.title,
-    );
+    });
     seededCardIds.set(core, new Map([["buoy-merge", id]]));
-    cards.closeOut({ kind: "crewmate", taskId: task.id }, "idle");
-    cards.flushBroadcast();
+    core.services.supervisor.cards.flushBroadcast();
     return { title };
   }
+  if (route === "POST swipe-strip-fixture") return await seedSwipeStripFixture(core);
+  if (route === "POST swipe-strip-rewrite") return rewriteSwipeStrip(core);
   if (route === "POST swipe-plan-fixture") return await seedSwipePlanFixture(core);
   if (route === "POST swipe-stopped-note-fixture") return await seedSwipeStoppedNoteFixture(core);
   if (route === "GET swipe-plan-critique") return swipePlanCritique(core);
@@ -543,7 +654,10 @@ export async function phoneSwipeCommand(core: Core, route: string): Promise<unkn
         };
       }
     }
-    return { openIds, minimizedIds, pastActions };
+    const stripCard = stripCards.get(core);
+    const answeredAt = stripCard && cards.past(stripCard.cardId)?.ending.at;
+    const stripLeadMs = stripCard?.sentAt && answeredAt ? answeredAt - stripCard.sentAt : null;
+    return { openIds, minimizedIds, pastActions, stripLeadMs };
   }
   return undefined;
 }

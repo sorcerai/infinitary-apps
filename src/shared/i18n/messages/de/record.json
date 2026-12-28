@@ -420,6 +420,7 @@
   "recordMovedTo": "Zu {to} gewechselt.",
   "recordMovedToProject": "als {key} in {project} verschoben (vorher {was})",
   "recordMovedUnder": "jetzt unter „{title}“ ({key})",
+  "recordNotOnDisk": "Diese Änderung ist gemacht, aber der Datenträger hat das Speichern nicht bestätigt. Ein Stromausfall könnte sie rückgängig machen.",
   "recordNoteCrewAnotherComputer": "einem anderen Computer",
   "recordNoteCrewAnsweredAskAgain": "{tool} für das Crewmitglied mit „erneut fragen“ beantwortet: seit {waited} ohne Antwort",
   "recordNoteCrewAnsweringAgain": {
@@ -572,6 +573,7 @@
   "recordNoteMergeBatchLeftOut": "Diese Änderung wurde aus ihrem Bündel herausgenommen: {reason}. Bring den Branch auf den neuesten Stand und zeig eine neue Version; die anderen Änderungen sind weitergegangen.",
   "recordNoteMergeBatchLeftOutAhead": "Diese Änderung wurde aus ihrem Bündel herausgenommen: {reason}. Noch lässt sich nichts tun, da der Ziel-Branch jene Änderung noch nicht enthält: Ihr Zusammenführen geht weiter, sobald jenes Bündel zusammengeführt ist oder jene Änderung es verlässt.",
   "recordNoteMergeBatchRebuild": "Diese Änderung kollidiert mit dem offenen Bündel: {reason}. Ihr Crewmitglied wurde angewiesen, sie jetzt auf der Version {head} des Bündels neu zu bauen, damit sie sich hinter den Änderungen dieses Bündels und den bereits wartenden einreiht.",
+  "recordNoteMergeBatchRebuildEarly": "Die eigenen Prüfungen dieser Änderung laufen noch, aber {reason}. Ihr Crewmitglied wurde angewiesen, sie jetzt auf {head} neu zu bauen statt erst nach diesen Prüfungen.",
   "recordNoteMergeBatchRebuildMain": "Diese Änderung wartet in der Reihe auf das nächste Bündel, aber {reason}. Ihr Crewmitglied wurde angewiesen, sie jetzt mit dem Ziel-Branch bei {head} auf den neuesten Stand zu bringen.",
   "recordNoteMergeBatchRebuildWaiting": "Diese Änderung wartet in der Reihe auf das nächste Bündel, aber {reason}. Ihr Crewmitglied wurde angewiesen, sie jetzt auf {head} neu zu bauen, einer Probeversion des nächsten Bündels, damit sie sich hinter allen dann wartenden Änderungen einreiht.",
   "recordNoteMergeBatchSentBack": {

@@ -272,7 +272,7 @@ export const APP_READS = {
   "theme.own-theme": {
     // i18n-exempt: served to the first mate, a model, never shown
     about:
-      "One of the person's own color themes, whole, by its name or id, as the own-theme line's current value names them: its name and six colors, as asked. Read it before saving it changed.",
+      "One of the person's own color themes, whole, by its name or id, as the own-theme line's current value names them: its name, six colors and look, as asked. Read it before saving it changed.",
     args: ownStyleArgs,
     run: async (dispatch, args) => {
       const { name } = ownStyleArgs.parse(args);

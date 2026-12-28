@@ -188,7 +188,10 @@ What each message command does is `docs/composer.md` ("Keys", "Shell keys").
 
 These keys are not commands and keep their own owners:
 
-- Enter on a control holding a hidden personal detail, and Escape while a shown one is still drawn, which the window and each page take before any other owner while details are hidden (`docs/private-details.md`, "Showing a detail");
+- Enter on a control holding a hidden personal detail or a hidden secret,
+  and Escape while a shown one is still drawn,
+  which the window and each page take before any other owner (`docs/private-details.md`,
+  "Showing a detail" and "Hidden secrets");
 - Enter, which `enterAction` decides and which has no setting (`docs/composer.md`);
 - ⌘Z and ⇧⌘Z in a message field, which `historyKey` reads and the field answers from its own undo history, with no setting (`docs/composer.md`, "Undo");
 - Tab and Shift+Tab, which move focus the platform's way;
@@ -453,7 +456,13 @@ The main process's own commands, the size keys, are never refused by the page.
   "The star ask").
   Under the field, All, Runbooks and Panels are one Tab stop the arrows move through, once a list is long enough to have them.
   Show all puts focus on the kind it opens, and Show more on the first row it adds.
-  Escape empties the search field first; in an item's open details it closes them, back on the item's row (`docs/personal-panels.md`, "In Community").
+  Escape empties the search field first.
+  Enter on an item in Find,
+  or on its name in Added and Mine,
+  opens its page with focus on Back;
+  Escape there goes back to that item,
+  once the file reader is closed (`docs/personal-panels.md`,
+  "An item's page").
 - `settings.usage`, Open Usage, opens Settings at its Usage tab with focus on the unit switch; it works from Settings too (`docs/usage.md`).
 - `settings.panels`, Arrange panels, opens Settings at its Panels tab with focus on its rows' stop ("Lists and Settings"); it works from Settings too, and on a Mac that controls another it arranges that Mac's own layout (`docs/view.md`, "Settings on a view").
 - `settings.automation`, Open Automation, opens Settings at its Automation tab with focus on New automation; it works from Settings too (`docs/automation.md`).
@@ -1167,6 +1176,7 @@ A key that works only when not typing reads "when not typing" beside it, as Q do
 `useCommandKeys` marks each control with its command while the command has a key (`data-key-command`), and one listener in the window (`KeyReminder`) hears the click.
 Only a pointer's click shows it: Enter or Space on a button, a command's own key, command search and a script's click show nothing, and neither does a control marked off.
 Any key or another press takes it away at once, and a click on another control with a key shows that one instead.
+It gives way to the line that says the disk did not confirm a change (`docs/composer.md`, "Recall and a failed send"), which the same click can bring to the same place.
 It takes no pointer and no focus, nothing moves for it, and a screen reader skips it, since the control already names its key.
 It shows on home and in Settings alike, and for a control inside a panel's own page, such as the task board's Backlog, Done · 7d, Dropped and a tile's ⋯.
 The window does not hear a click inside a panel's frame, so each of the page's keys (`PanelProps.keys`) carries the same mark under the command's id in its manifest, and the page's runtime (`followKeyClicks`, `src/renderer/src/frameRealm/keyClicks.ts`) tells the window of a mouse click on a marked control by one panel action, `keys.clicked`.

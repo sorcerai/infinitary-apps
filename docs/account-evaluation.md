@@ -1407,6 +1407,22 @@ The sheet's ceilings are 360 requests and 36 million input tokens, and a case th
 `tests/antigravity-crew-eval.test.ts` proves, with no model and no program, that the sheet's ceilings, the served tools and working copy, the host's click and reply follow-ups and the tap hold, and that the scorer tells a passing case from a failing one on the state a real turn would leave.
 It also runs a live case through the production Antigravity session over the program's stand-in, whose own shell runs its commands for real, from a shell that carries a running app's task channel and door: neither is reached in either arm, and in the commands arm each task command on a line reaches the case's host as its own recorded call.
 
+### Crewmate in a container
+
+`scripts/evals/containedCrew.ts` runs five of those six kinds, three times each, with the crewmate's commands in a real container (`docs/worker-environments.md`, "In the app").
+Select it with `--module scripts/evals/containedCrew.ts --arm commands` and a Claude or Pi builder; Antigravity's crewmates cannot enter a container, and the largest tool's kind is its own.
+`INFINITARY_CONTAINER_RUNTIME` names the runtime (`docker` when unset), which must be running and holds the default image before the run.
+Each case opens its session through the app's own `containedOpen`:
+its shell runs in a container of its own,
+its app commands ride `app_command` over the case's task channel,
+and the case's end destroys the container.
+The git endpoint it opens with refuses every request, since no case has a remote.
+A computer that only runs work has no accounts in its own profile:
+`seedCrewLogin` (`scripts/bench/crewLogin.ts`) gives an empty folder the one login the crewmate's client already runs on,
+for `--user-data` to name.
+A sheet's ceilings are 300 requests and 30 million input tokens, within each case's own limits above.
+`node scripts/evals/antigravity-crew-score.ts RUN_DIR` scores it; its `largest-tool` row reads no runs.
+
 ## Accepted plan pieces
 
 INF-87's `scripts/evals/acceptedPlan.ts` module uses INF-86's original six-piece report, offer and non-default answer, with only the parent/successor identifiers mapped to disposable records (`tests/fixtures/accepted-plan/README.md`).

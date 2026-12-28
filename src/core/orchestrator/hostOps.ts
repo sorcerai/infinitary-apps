@@ -1246,13 +1246,26 @@ export class HostOps {
   /**
    * After a quit, the wake rows on the Firstmate's lane are the saved copy of
    * each pending Start: the task shows Starting again, and a Start whose row
-   * is gone begins as it is. Run on the shared tick.
+   * is gone begins as it is. So does one asked just before the first mate
+   * could no longer answer, whose row no turn has: it would otherwise wait
+   * for the pause to end. Run on the shared tick.
    */
   resumePendingStarts(): void {
     this.restoreSavedStarts();
+    const { inbox, tasks } = this.core.options;
+    const cannot = this.core.hooks().firstmateCannotAnswer?.();
     for (const [taskId, pending] of [...this.pendingStarts]) {
-      if (this.core.options.inbox.get(pending.rowId)) continue;
-      this.startPendingAsIs(taskId, saidPart("recordNoteCrewWhyFirstmateRequestLost"));
+      const row = inbox.get(pending.rowId);
+      if (!row) {
+        this.startPendingAsIs(taskId, saidPart("recordNoteCrewWhyFirstmateRequestLost"));
+        continue;
+      }
+      if (!cannot || row.deliveredAt !== null) continue;
+      const record = tasks.get(taskId);
+      // A saved plan's build never starts whole, as `askFirstmateFirst` says.
+      if (record && !pending.ready && this.unfiledPlanOf(record)) continue;
+      inbox.ack([pending.rowId]);
+      this.startPendingAsIs(taskId, cannot);
     }
   }
 

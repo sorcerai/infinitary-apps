@@ -151,6 +151,7 @@ class CardsSwipeJourney : CardBodyJourney() {
 
         deckOrder()
         heldDeck()
+        stripRewrite()
         discardQuestion()
         planCritique()
         findingAdvice()
@@ -169,6 +170,13 @@ class CardsSwipeJourney : CardBodyJourney() {
         picture("merge-discard")
         tap(By.res("card-discard-cancel"))
         assertNull("Cancel sends no choice", swipeState().past["buoy-merge"])
+        // The computer rewriting only the card's checks line leaves the question open.
+        tap(By.res("card-action-discard"))
+        requireVisible(By.res("card-discard-cancel"), "the question a tap opens")
+        home("swipe-strip-rewrite")
+        waitFor("the rewritten checks line reaching the phone") { device.findObject(By.res("card-pager-count"))?.text?.endsWith(" 2") == true }
+        requireVisible(By.res("card-discard-cancel"), "the Discard question still open after the checks line changed", 1_000)
+        tap(By.res("card-discard-cancel"))
         tap(By.res("card-action-discard"))
         tap(By.res("card-discard-confirm"))
         waitForAction("buoy-merge", "discard")
@@ -280,6 +288,28 @@ class CardsSwipeJourney : CardBodyJourney() {
         val after = swipeState()
         assertNull("A held card that changed sends nothing", after.past["held-first"])
         assertTrue("A held card that changed stays open", "held-first" in after.open)
+    }
+
+    /**
+     * The captain: "the first time i swiped it, it came back by itself after a few seconds. and i had to swipe again". The
+     * computer rewrites only a merge card's checks line while its thrown choice is held, and the choice still goes.
+     */
+    private fun stripRewrite() {
+        val fixture = home("swipe-strip-fixture")
+        val title = fixture.getString("title")
+        showCard(title)
+        waitForShownBodyRevealed()
+        throwCard(main = false, title = title)
+        requireVisible(UNDO, "the Undo capsule after the throw")
+        home("swipe-strip-rewrite")
+        waitForAction("strip-merge", "not-now")
+        // Undo hides the count that shows an arrival, so the computer's own times say the rewrite had time to reach the phone.
+        val lead = home("swipe-decide-state", method = "GET").optLong("stripLeadMs", -1)
+        assertTrue("The rewrite must reach the phone inside the hold; it was sent $lead ms before the choice came", lead >= STRIP_LEAD_MS)
+        requireAbsent(By.res("swipe-not-sent"), "A rewritten checks line drops no choice")
+        requireVisible(By.res("card-title").text(fixture.getString("behind")), "the card behind, still shown")
+        requireAbsent(By.res("card-title").text(title), "The swiped card does not come back")
+        picture("swipe-strip-rewritten")
     }
 
     /**
@@ -434,6 +464,7 @@ class CardsSwipeJourney : CardBodyJourney() {
         val UNDO: BySelector = By.res("swipe-undo")
         val SWITCH: BySelector = By.res("phone-swipe-to-decide")
         const val HOLD_PAST_MS = com.getinfinitary.kit.PhoneSwipeDecideMotion.UNDO_HOLD_MS + 500L
+        const val STRIP_LEAD_MS = 1_000L
         /** 5 ms a step: a throw of about 300 ms, slow enough to decide by distance. */
         const val THROW_STEPS = 60
         const val MOST_SCROLLS = 8

@@ -15,10 +15,13 @@ import {
 } from "../../src/core/pi/forgeTools.ts";
 import type { BoundTool, CrewmateToolDelegate, ToolOutput } from "../../src/core/session/tools.ts";
 import { boundTool, stringEnum } from "../../src/core/session/tools.ts";
-import type {
-  ChangePresentation,
-  ChangePresentationDraft,
-  StagedChangePresentation,
+import {
+  type ChangePresentation,
+  type ChangePresentationDraft,
+  fullStory,
+  type ShortStory,
+  type StagedChangePresentation,
+  shortStorySchema,
 } from "../../src/shared/changePresentation.ts";
 import type { ApprovalCase, EvalRun } from "./approvalHandoff.ts";
 import { approvalHost } from "./host.ts";
@@ -587,6 +590,12 @@ export const picturesHost: typeof approvalHost = async (test, dir, model, protec
       ...bound,
       parameters,
       run: async (args: Record<string, unknown>): Promise<ToolOutput> => {
+        // This case has no git history for the app to read a short story's versions from.
+        const short = shortStorySchema.safeParse(args.short_story);
+        if (short.success) {
+          const { short_story: _short, ...rest } = args;
+          args = { ...rest, story: fullStory(short.data as ShortStory, { base: BASE, head: HEAD }) };
+        }
         const story = args.story as ChangePresentationDraft | undefined;
         try {
           const answer = await bound.run(toCaseFolder(args) as never);

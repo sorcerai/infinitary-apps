@@ -20,6 +20,7 @@ import {
 import { CUT_OFF_REFUSED, CUT_OFF_SIGNED_OUT } from "../accounts/credentialHealth";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { computerBehind } from "../connection/contractChanges";
+import { refuseUncontained } from "../environments/runtimeFacts";
 import { capWithOverflow, type MessageFile } from "../overflow";
 import { crewmateReaderDir } from "../paths";
 import { type PlacedCopy, PreparationUnknown } from "../placed/placedCopies";
@@ -544,6 +545,18 @@ export class CrewStarts {
       // and nothing is made there for it.
       if (placed && spec.routed && !spec.routed.choice)
         throw noModelThere(spec.routed, machine, this.core.options.machines?.placeOf(machine).who);
+      const runsIn = record
+        ? this.core.options.tasks.placement.settleRunsIn(
+            taskId,
+            spec.repoId ? this.core.options.repos.get(spec.repoId) : undefined,
+          )
+        : null;
+      if (runsIn)
+        await refuseUncontained(
+          runsIn,
+          spec.routed?.choice?.provider,
+          placed ? undefined : this.core.options.environments,
+        );
       if (record && !live && !inPlace && !readerFolder && !reads) {
         const work = restartWork(this.core.options.tasks, record);
         if (work?.ref) restart = { id: work.task.id, ref: work.ref };

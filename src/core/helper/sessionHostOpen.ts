@@ -10,6 +10,7 @@ import { appToolWordsFor, servedAsTools, splitAppCommands } from "../axi/appTool
 import { withAppToolWords } from "../axi/appToolWords";
 import { heldCommandTool, READER_RECORD_REFUSALS } from "../axi/crewCommandTool";
 import { contractChange, listsChange } from "../connection/contractChanges";
+import { containedOpen } from "../environments/containedOpen";
 import { withTaskGitKey } from "../hostEnv";
 import { crewmateBuild, crewmateContractStamp, crewmateResume } from "../orchestrator/crewSession";
 import { crewmateToolsFor } from "../pi/crewmateTaskTools";
@@ -383,6 +384,7 @@ export class SessionHostOpen {
         builtins: "coding",
         // The fence this computer's own factories build, as the home's (`fenced-reader.md`).
         ...(spec.fenced ? { fenced: true as const } : {}),
+        ...(spec.runsIn ? { runsIn: spec.runsIn } : {}),
         tools,
         ...(hosted.providerSearch !== undefined ? { providerSearch: hosted.providerSearch } : {}),
         ...(commitName
@@ -416,7 +418,14 @@ export class SessionHostOpen {
       held.skippedProjectFiles = undefined;
       let session: ModelSession;
       try {
-        session = await factory.open(sessionSpec);
+        session = await factory.open(
+          await containedOpen(this.options.environments, sessionSpec, [
+            folders.evidence,
+            folders.temp,
+            folders.cardBodies,
+            folders.sourceCards,
+          ]),
+        );
       } catch (caught) {
         personal?.release();
         throw caught;

@@ -739,8 +739,8 @@ export function forgeSignInCard(
 }
 
 /**
- * The Firstmate's own quiet card (P4 extension): informational only - the
- * orchestrator is steer-only, so there is no interrupt to offer.
+ * The Firstmate's own quiet card (P4 extension): informational only,
+ * since it holds no control that interrupts the turn.
  */
 export function firstmateQuietCard(body: string): HostCard {
   return hostCard(

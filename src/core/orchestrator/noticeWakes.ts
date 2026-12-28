@@ -1026,6 +1026,8 @@ function renderSeatMovedHead(facts: Extract<WakeFacts, { kind: "seat-moved" }>):
       turn.tools.length > 0 ? `you used ${turn.tools.join(", ")}` : "you used no tool",
       ...(turn.said ? [`you said "${turn.said}"`] : []),
       ...(turn.failed ? ["the turn failed"] : []),
+      // i18n-exempt: a wake served to the first mate, not shown to a person
+      ...(turn.interrupted ? ["the captain interrupted the turn"] : []),
     ];
     return `- ${parts.join("; ")}`;
   });

@@ -595,6 +595,42 @@ describe("a held batch's early run with its declared fix", () => {
     },
   );
 
+  // Intent: the captain's approved plan for the outside request #1080 (INF-19800): a new title
+  // alone writes no new commit, so the early run stands, and the newest titles are the ones its
+  // pull request shows and its batch merges with.
+  it("keeps the run through new titles of a held member and of the fix, and merges its commit under them", async () => {
+    const { home, held } = await heldWithFix();
+    await confirm(home, FIX);
+    const run = repairTrialOf(home.record())?.head;
+    const pushes = home.heard.pushes.length;
+    const exportNow = { title: "Export reports as CSV", squashSubject: EXPORT.title };
+    const fixNow = { title: "Read exported dates correctly", squashSubject: FIX.title };
+
+    const { at: _exported, ...exporting } = EXPORT;
+    const { at: _fixed, ...fixing } = FIX;
+    expect(await home.batches.revise(REPO, { ...exporting, ...exportNow })).toEqual({});
+    expect(await home.batches.revise(REPO, { ...fixing, ...fixNow })).toEqual({});
+    await home.pass();
+
+    expect(repairTrialOf(home.record())?.head).toBe(run);
+    expect(home.open()).toMatchObject({ head: held.head, hold: { head: held.head } });
+    const body = home.host.pulls.get(31)?.body;
+    expect(body).toContain(`- ${PARSER.title}\n- ${exportNow.title}\n- ${fixNow.title}`);
+    expect(body).toContain(BATCH_DESCRIPTION_WORDS.trial(fixNow.title));
+
+    home.host.report([passed("build"), passed("unit-tests")]);
+    await home.approve({ ...FIX, ...fixNow });
+    await home.pass();
+
+    expect(home.open().head).toBe(run);
+    expect(home.open().members.map((member) => member.title)).toEqual([
+      PARSER.title,
+      exportNow.title,
+      fixNow.title,
+    ]);
+    expect(home.heard.pushes).toHaveLength(pushes);
+  });
+
   // Intent: a bug being fixed: a send-back beside the fix during its early run dropped the run
   // and pushed the held version back on the branch, so the batch ran checks it had already
   // failed. The fix's story stays confirmed, so the batch owes it a run without the change sent

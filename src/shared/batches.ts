@@ -574,8 +574,9 @@ export type FinishedBatch = z.infer<typeof finishedBatchSchema>;
 
 /**
  * One crewmate told to rebuild its change (`BatchRecord.rebuilds`): on an
- * open batch's version, or, while it waited in line, on a practice version
- * of the next batch or the default branch (`practice`).
+ * open batch's version, or, while it waited in line or its own checks still
+ * ran, on a practice version of the next batch or the default branch
+ * (`practice`).
  */
 export const batchRebuildSchema = z.object({
   taskId: z.string(),
@@ -590,8 +591,8 @@ export const batchRebuildSchema = z.object({
   members: z.array(z.object({ taskId: z.string(), head: z.string() })),
   at: z.number(),
   /**
-   * Told while the change waited in line, on a practice version of the next
-   * batch (docs/forge.md, "A change rebuilt while it waits"): `on` is the
+   * Told while the change waited in line, or its own checks still ran before
+   * it was in line, on a practice version of the next batch (docs/forge.md, "A change rebuilt while it waits"): `on` is the
    * practice version carrying every waiting change that fits, published at
    * the ref `branch`, which is no branch of the project
    * (`BatchRecord.practiced`), and `members` the changes it carries, the

@@ -649,6 +649,11 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
                                      panelsReadable: shown == .panels && !wideBar && (horizontalSize == .compact || phoneOnItsSide(verticalSize)),
                                      viewport: viewport))
         .onChange(of: messageContext.restoring) { _, id in if id != nil { selection = .home } }
+        .onChange(of: session.raisedCardID) { _, id in
+            guard let id else { return }
+            session.raisedCardID = nil
+            messageContext.restoring = id
+        }
         .onChange(of: messageContext.showOnHome) { _, id in if id != nil { selection = .home } }
         // A panel's draft starts the message on Home, whose message box takes the words once it shows.
         .onChange(of: messageContext.draft) { _, draft in if draft != nil { selection = .home } }

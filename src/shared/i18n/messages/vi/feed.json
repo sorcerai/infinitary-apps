@@ -166,6 +166,7 @@
   "feedFirstMateRenewedInstructions": "Hướng dẫn của thuyền phó đã thay đổi, nên nó tiếp tục trong một cuộc trò chuyện mới trên {provider} ({model}).",
   "feedFirstMateSaid": "Thuyền phó: {text}",
   "feedFirstMateSet": "Thuyền phó · {text}",
+  "feedFirstmateInterrupted": "Bạn đã ngắt thuyền phó của mình.",
   "feedFirstmateStepFiled": "Đã chuyển cho thuyền phó của bạn khi {change} được gộp, đúng như thẻ gộp đã liệt kê",
   "feedFirstmateStepFiledWhy": "Đã chuyển cho thuyền phó của bạn khi {change} được gộp, đúng như thẻ gộp đã liệt kê: {why}",
   "feedFirstmateWaitedOnCommand": "thuyền phó của bạn sẽ tự thử lại - lệnh {command} của ứng dụng không trả lời kịp",

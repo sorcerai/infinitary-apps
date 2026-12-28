@@ -1,5 +1,6 @@
 import type { MineItem, MineStands, ShareItem } from "@shared/listingShare";
-import { type Listing, newestListed } from "@shared/listings";
+import { type Listing, sameLogin } from "@shared/listings";
+import { newestListed } from "@shared/newestListed";
 import type { TaskService } from "../tasks/taskService";
 import type { ShareHost } from "./shareCommand";
 import { shareMarker, TAKE_BACK_MARKER } from "./shareFromApp";
@@ -15,8 +16,7 @@ const sameItem = (listing: Listing, item: ShareItem): boolean =>
 
 /**
  * The listing that is the person's own `item`: its kind and id are the item's
- * and its author is `login`, their github.com sign-in. GitHub reads a login in
- * any letter case, as the registry's own rules do (scripts/registry/rules.mjs).
+ * and its author is `login`, their github.com sign-in.
  */
 export function ownListing(
   listings: readonly Listing[],
@@ -26,8 +26,6 @@ export function ownListing(
   if (!login) return undefined;
   return listings.find((one) => sameItem(one, item) && sameLogin(one.author, login));
 }
-
-export const sameLogin = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 
 const WITHDRAWN = { author: "taken-back", harmful: "harmful", gone: "gone" } as const;
 

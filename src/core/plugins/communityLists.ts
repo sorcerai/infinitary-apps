@@ -1,18 +1,19 @@
-import type {
-  ListedAddAnswer,
-  ListedAsk,
-  ListedFound,
-  ListedLook,
-  ListedRow,
-  Listing,
-  ListingsView,
+import {
+  type ListedAddAnswer,
+  type ListedAsk,
+  type ListedFound,
+  type ListedLook,
+  type ListedRow,
+  type Listing,
+  type ListingsView,
+  sameLogin,
 } from "@shared/listings";
 import type { ManagedPolicy } from "@shared/managedPolicy";
-import { ownListing, sameLogin } from "../listings/madeItems";
+import { ownListing } from "../listings/madeItems";
 import type { ShareHost } from "../listings/shareCommand";
 import { gitSourceOf, judgeSource, limitsSources } from "./installSources";
 import type { ListingIndex } from "./listingIndex";
-import { listedRow, searchListed } from "./listingSearch";
+import { listedHistory, listedRow, moreBy, searchListed } from "./listingSearch";
 import type { PluginInstaller } from "./pluginInstaller";
 import type { PluginRecords } from "./pluginRecords";
 
@@ -91,7 +92,15 @@ export function communityLists({
       return { state, readAt, ...found, rows: await rowsOf(page) };
     },
     held: () => listings.held(),
-    look: (id) => installer.lookListed(id),
+    async look(id) {
+      const look = await installer.lookListed(id);
+      // Read after the look, which asked for the list again.
+      const all = (await listings.held()) ?? [];
+      const listing = all.find((one) => one.id === id);
+      if (!listing) return look;
+      const [row, ...more] = await rowsOf([listing, ...moreBy(all, listing)]);
+      return row ? { ...look, about: { row, more, ...listedHistory(listing) } } : look;
+    },
     add: (id) => installer.addListed(id),
   };
 }

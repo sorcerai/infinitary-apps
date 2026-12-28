@@ -240,6 +240,11 @@ An older work computer keeps the installation note and receives no install order
 The sign-in runs there and is drawn by the same sign-in step under the row or foot that started it, headed "Sign in to Codex on Mac mini": a code to read with Copy code and Copy code and open, and Get a new code once it runs out, a code to paste back, the address the browser ends on, or a key, with "It goes to Mac mini once.
 This computer keeps no copy." under a box that takes typing.
 Claude signs each account in into a folder of its own there, the first included, and on Sign in again after Anthropic refused it, so the step is a code to paste back: Claude Code's sign-in link opens here, and the code its page shows goes there once.
+Wherever that step offers Open the link,
+it shows the link's address with Copy address,
+and says when no browser opened here;
+`SignInAddress` in `SignInStep.tsx` draws both for every sign-in step,
+this computer's own included.
 A browser sign-in whose link sends the browser back to the Mac it opens on (Codex, OpenRouter) asks for the address of the page the browser ends on, which cannot be reached from another Mac; running as another user on this Mac, it says that user finishes the sign-in itself when the browser comes back.
 A computer older than `FORGE_SIGN_INS_SINCE` still ends a Claude sign-in with no login there as "Claude Code signs in on Mac mini itself", and the step says to log in there once.
 A Claude row shows the allowance that computer read with its own login, or, when macOS there would have to ask first, why it is not read there, with no Retry: that computer never asks on a screen nobody may be at (`docs/helper.md`, "Claude's allowance, never asking").
@@ -251,7 +256,9 @@ A card asking to sign in to an account there lands on its row and starts it ther
 A newer window connected to a home without that view keeps each computer's accounts, allowance, Disconnect and saved Custom API connections.
 Only provider sign-in starts, including Sign in again and a pending card's start, are disabled, with an update message beside the controls.
 Custom API connection management stays available under its own existing capability checks; Projects likewise keeps each computer's host rows and Sign out while disabling only sign-in starts.
-`settings/DeviceSignIns.test.tsx` owns the step's words there and the Claude row's, and `tests/e2e/device-sign-ins.spec.ts` the journey.
+`settings/DeviceSignIns.test.tsx` owns the step's words there and the Claude row's,
+`tests/browser/sign-in-address.test.tsx` its address and no-browser alert,
+and `tests/e2e/device-sign-ins.spec.ts` the journey.
 
 ## Custom API connections
 

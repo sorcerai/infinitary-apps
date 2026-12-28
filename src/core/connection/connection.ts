@@ -105,7 +105,7 @@ import {
 import { CONTRACT_CHANGES, changeLists, contractChange, listsChange } from "./contractChanges";
 import * as controlOff from "./controlOff";
 import { bindConnectionListener } from "./deviceListener";
-import { answerRequest, type RequestAnswerSeams } from "./deviceRequest";
+import { answerOutcome, answerRequest, type RequestAnswerSeams } from "./deviceRequest";
 import { readsCallBetweenParts, readsFrameParts } from "./frameParts";
 import { beat, newHeartbeat } from "./heartbeat";
 import { heldAsks } from "./heldAsks";
@@ -152,6 +152,7 @@ const SECRETS_PAGE: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>(
 const LOCAL_DOOR_NAME = "Infinitary local door";
 
 import { encodedOnce, type FrameAbout, Outbox, PHONE_PART_BYTES } from "./outbox";
+import { RequestOutcomes } from "./requestOutcomes";
 import { holdStaged } from "./stagedText";
 import { actionReadsFor } from "./taskAllow";
 import {
@@ -248,6 +249,8 @@ function askerOf(
     (phone || !listsChange(changes, SECRETS_FROM_A_VIEW))
   )
     return null;
+  // A phone and a paired browser draw no bar to press, so neither is told a hidden secret (docs/private-details.md, "Showing a secret").
+  if (phone && channel === "inf:tasks:secret") return null;
   if (role === "view")
     return isViewInvokeChannel(channel)
       ? {
@@ -513,6 +516,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     let journal = new EventJournal(options.journal ?? DEFAULT_JOURNAL_LIMITS);
     // The bytes of the newest answer to each read a view's reload makes first.
     const reloadWeights = new Map<string, number>();
+    const outcomes = new RequestOutcomes();
     // A phone's reload reads the board without its closed rows, which on a long
     // record weighs a fraction of the whole board, so it is weighed apart; a
     // whole board pushed never sets it. A computer's window keeps `reloadWeights`.
@@ -979,6 +983,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       weigh,
       viewerOf,
       homeName,
+      outcomes,
     };
     const answer = (client: Client, asked: Extract<ClientFrame, { t: "invoke" }>) =>
       answerRequest(client, asked, requestSeams);
@@ -1147,6 +1152,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         else if (frame.t === "leave") leave(client);
         else if (frame.t === "shown") client.catchUp?.shown(frame.ms);
         else if (frame.t === "stage") holdStaged(client, client.role === "view", frame);
+        else if (frame.t === "outcome") answerOutcome(client, frame, requestSeams);
         else if (frame.t === "result") {
           // The answer to something the home asked; one it did not ask is ignored.
           const waiting = client.asked.get(Number(frame.id));

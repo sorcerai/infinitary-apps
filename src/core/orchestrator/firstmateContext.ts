@@ -76,7 +76,7 @@ import {
 import { ContextReadAhead, type OpenAskRows } from "./contextReadAhead";
 import { ContextRecovery } from "./contextRecovery";
 import type { FirstmateAgentOptions } from "./firstmateAgent";
-import type { FirstmateSeatHost } from "./firstmateSeat";
+import type { FirstmateSeatHost } from "./firstmateSeatHost";
 import { askLine, asksInTurn, cardLine, IN_TURN, lineText, openWorkHost } from "./openWork";
 import type { ProjectFilter } from "./projectFilter";
 import {

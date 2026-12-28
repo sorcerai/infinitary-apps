@@ -170,6 +170,7 @@
   "feedFirstMateRenewedInstructions": "Die Anweisungen deines ersten Offiziers haben sich geändert, daher macht er in einer neuen Unterhaltung auf {provider} ({model}) weiter.",
   "feedFirstMateSaid": "Erster Offizier: {text}",
   "feedFirstMateSet": "Erster Offizier · {text}",
+  "feedFirstmateInterrupted": "Du hast deinen ersten Offizier unterbrochen.",
   "feedFirstmateStepFiled": "Für deinen ersten Offizier angelegt, als {change} zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte",
   "feedFirstmateStepFiledWhy": "Für deinen ersten Offizier angelegt, als {change} zusammengeführt wurde, wie seine Karte zum Zusammenführen es aufführte: {why}",
   "feedFirstmateWaitedOnCommand": "dein erster Offizier versucht es von selbst erneut – der App-Befehl {command} hat nicht rechtzeitig geantwortet",

@@ -387,6 +387,74 @@ const CASES: WordsCases<OwnBatchWakeKind> = {
         "Your change at 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c waits in line for this project's next batch of approved changes, but it no longer combines with the default branch as it is now. Bring it up to date with the branch work goes into now rather than waiting to be left out of that batch: git fetch origin main, then bring only your own commits onto 2b8d4f6a0c1e3a5c7e9b1d3f5a7c9e1b3d5f7a9c, resolve the clash, run what your project's rules ask of a change rebuilt or brought up to date like this, which can be nothing before the push, or your validation again if no rule covers it, and push. Declare that push with check_change conflictRepair, giving 2b8d4f6a0c1e3a5c7e9b1d3f5a7c9e1b3d5f7a9c as newBase. The captain's merge approval is kept and covers 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c: impact none keeps it, with no new card. Once its own checks pass, the new version goes in line behind every change then waiting.",
     },
     {
+      // INF-19268's approved plan, "Fit before checks": a clash is told while the change's own checks run.
+      name: "an approved change whose own checks still run that clashes with a change in line",
+      wake: {
+        facts: {
+          kind: "batch-rebuild",
+          head: "7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c",
+          reason:
+            'it clashes with "feat(meter): show the weekly window", an approved change that goes ahead of it in the next batch',
+          waiting: "line",
+          early: true,
+          branch: "refs/infinitary/practice/3f9a0c1d",
+          on: "9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e",
+          members: [
+            { task: "MTR-12", title: "fix(meter): read the reset date" },
+            { task: "MTR-14", title: "feat(meter): show the weekly window" },
+          ],
+          approval:
+            "The captain's merge approval is kept and covers 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c: impact none keeps it, with no new card.",
+        },
+      },
+      words:
+        'Your change at 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c is approved and its own checks still run, and a practice combine of this project\'s next batch of approved changes found a clash: it clashes with "feat(meter): show the weekly window", an approved change that goes ahead of it in the next batch. Rebuild it now rather than waiting for those checks: git fetch origin refs/infinitary/practice/3f9a0c1d, then bring only your own commits onto 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e, a practice version of the next batch, resolve the clash, run what your project\'s rules ask of a change rebuilt or brought up to date like this, which can be nothing before the push, or your validation again if no rule covers it, and push. That version carries, in order: MTR-12 "fix(meter): read the reset date", MTR-14 "feat(meter): show the weekly window". Declare that push with check_change conflictRepair, giving 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e as newBase. The captain\'s merge approval is kept and covers 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c: impact none keeps it, with no new card. Once its own checks pass, the rebuilt version goes in line behind every change then waiting and joins the batch that carries them as one commit of its own difference from 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e; if that batch forms before then, it goes in the next one. If one of those changes that yours clashes with leaves the line or changes before then, you are told once to rebuild again; another of them moving, or one of them merging, is no such change, so keep rebuilding on 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e.',
+    },
+    {
+      // INF-19268's approved plan, "Fit before checks", with the default branch.
+      name: "an approved change whose own checks still run that no longer combines with the default branch",
+      wake: {
+        facts: {
+          kind: "batch-rebuild",
+          head: "7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c",
+          reason: "it no longer combines with the default branch as it is now",
+          waiting: "main",
+          early: true,
+          branch: "main",
+          on: "2b8d4f6a0c1e3a5c7e9b1d3f5a7c9e1b3d5f7a9c",
+          members: [],
+          approval:
+            "The captain's merge approval is kept and covers 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c: impact none keeps it, with no new card.",
+        },
+      },
+      words:
+        "Your change at 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c is approved and its own checks still run, but it no longer combines with the default branch as it is now. Bring it up to date with the branch work goes into now rather than waiting for those checks: git fetch origin main, then bring only your own commits onto 2b8d4f6a0c1e3a5c7e9b1d3f5a7c9e1b3d5f7a9c, resolve the clash, run what your project's rules ask of a change rebuilt or brought up to date like this, which can be nothing before the push, or your validation again if no rule covers it, and push. Declare that push with check_change conflictRepair, giving 2b8d4f6a0c1e3a5c7e9b1d3f5a7c9e1b3d5f7a9c as newBase. The captain's merge approval is kept and covers 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c: impact none keeps it, with no new card. Once its own checks pass, the new version goes in line behind every change then waiting.",
+    },
+    {
+      // INF-19268's approved plan, "Fit before checks", with the open batch.
+      name: "an approved change whose own checks still run that clashes with the open batch",
+      wake: {
+        facts: {
+          kind: "batch-rebuild",
+          head: "7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c",
+          reason: "it no longer combines with the changes in the open batch",
+          early: true,
+          change: "#34",
+          url: "https://github.com/acme/meter/pull/34",
+          branch: "infinitary-batch/3f9a0c1d",
+          on: "9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e",
+          members: [
+            { task: "MTR-12", title: "fix(meter): read the reset date" },
+            { task: "MTR-14", title: "feat(meter): show the weekly window" },
+          ],
+          approval:
+            "The captain's merge approval is kept and covers 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c: impact none keeps it, with no new card.",
+        },
+      },
+      words:
+        "Your change at 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c is approved and its own checks still run, and it clashes with this project's open batch of approved changes, #34 (https://github.com/acme/meter/pull/34): it no longer combines with the changes in the open batch. Rebuild it on that batch's version now rather than waiting for those checks or for the batch to merge: git fetch origin infinitary-batch/3f9a0c1d, then bring only your own commits onto 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e, resolve the clash, run what your project's rules ask of a change rebuilt or brought up to date like this, which can be nothing before the push, or your validation again if no rule covers it, and push. That version carries, in order: MTR-12 \"fix(meter): read the reset date\", MTR-14 \"feat(meter): show the weekly window\". Declare that push with check_change conflictRepair, giving 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e as newBase. The captain's merge approval is kept and covers 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c: impact none keeps it, with no new card. Once its own checks pass, the rebuilt version waits behind that batch's changes and those already in line, joins it if the batch is combined again before it ever holds, and goes in the next batch as one commit of its own difference from 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e. If the batch merges first with those changes, this instruction still stands: a version rebuilt on 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e goes in the next batch as one commit of its own difference from 9a1e4c7b2d8f0a3e6c5b1d9f7a2e4c8b0d6f3a1e, and you are told again only if that difference clashes. If the batch changes before it merges, follow the next instruction: it can replace the target or stop an obsolete rebuild.",
+    },
+    {
       // INF-6854: a merged batch's rebuild left the change at its version with no approval
       // covering it, so no repair can be declared and a new merge card follows.
       name: "a change still at its version when the batch it was told to rebuild on merged, unapproved",

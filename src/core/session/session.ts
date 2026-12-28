@@ -4,6 +4,7 @@ import type { CutOff } from "@shared/authFailure";
 import type { CrewSpeed, SpeedSelection } from "@shared/crewSpeed";
 import type { FmEvent } from "@shared/events";
 import type { PersistentSelection, persistentAskSchema, Reasoning } from "@shared/reasoning";
+import type { ContainerRuntime } from "@shared/runsIn";
 import type { SourceIdentity } from "@shared/selfSource";
 import type { SkippedProjectFile } from "@shared/skippedProjectFiles";
 import type { ToolObservation } from "@shared/toolCompletion";
@@ -38,7 +39,7 @@ export type SessionBackend = "pi" | "claude" | "antigravity";
 /**
  * What a backend can honestly deliver on the control plane. Steer is the
  * axis that splits the field: the Firstmate role requires native mid-turn
- * steer (steer-only turns, captain rev-5); crewmates tolerate an explicit
+ * steer (a message never cuts its turn, captain rev-5); crewmates tolerate an explicit
  * followup-queue emulation (deliver as the next turn, surfaced honestly).
  * `steer: "none"` is deliberately not representable - it is never built.
  * A role states what it needs on its spec (`needs`), and a factory refuses
@@ -239,7 +240,16 @@ export type SessionBounds = {
 };
 
 /** Variables, and folders to put first on the search path, that a session's shell carries. */
-export type TaskShell = { env: Readonly<Record<string, string>>; path: readonly string[] };
+export type TaskShell = {
+  env: Readonly<Record<string, string>>;
+  path: readonly string[];
+  /**
+   * The program that stands in for `bash` when the task's commands run in an
+   * environment of its own: `enter -c <command>` (`TaskEnvironments`). With
+   * it, no command of the session starts on the computer itself.
+   */
+  enter?: string;
+};
 
 /**
  * `maxContextTokens` is a ceiling; `belowPriceStep` summarizes before a
@@ -303,6 +313,12 @@ export type SessionSpec = {
    * build it; a computer that runs work refuses it.
    */
   fenced?: true;
+  /**
+   * The container runtime the session's commands run in, on the computer that
+   * runs it (docs/worker-environments.md, "In the app"): that computer opens
+   * the container before the session and refuses the open where it cannot.
+   */
+  runsIn?: ContainerRuntime;
   /**
    * The provider's own web search with the coding set (Claude's client
    * WebSearch, the Pi factory's Codex `web_search`): false takes it away, as
@@ -674,6 +690,22 @@ export type ModelSession = {
    * that summarizes before sending implements it.
    */
   cutSummary?(failure: string): boolean;
+  /**
+   * A person's stop: the open turn, or the client's own, ends within
+   * `END_TURN_WAIT_MS` even when the backend ignores its stop, with no
+   * `turn_failed` for it. A backend that had to be let go of stays let go,
+   * so the owner opens the conversation again from its saved id. The bounds'
+   * watcher answers it for every backend (`BoundsWatcher`), so no backend
+   * implements it; an owner of an unwatched session has only `abort`.
+   */
+  endTurn?(): Promise<void>;
+  /**
+   * Lets go at once, for a turn that ignored its stop: nothing more is
+   * written to the saved conversation, `closed` resolves without waiting for
+   * what ignored the stop, and the open prompt may never settle. A backend
+   * whose `dispose` already does that leaves it out.
+   */
+  letGoNow?(): void;
   /**
    * Stops the running turn where nothing it did is lost, for an update
    * (docs/alpha.md, "Saving work before an update"): once asked, no tool call starts and none is

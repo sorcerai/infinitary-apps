@@ -406,6 +406,7 @@
   "recordMovedTo": "{to}(으)로 바꿨어요.",
   "recordMovedToProject": "{project} 프로젝트로 옮김, 이제 {key} (이전 {was})",
   "recordMovedUnder": "이제 \"{title}\" ({key}) 아래에 있음",
+  "recordNotOnDisk": "이 변경은 적용됐지만, 디스크가 저장을 확인하지 않았어요. 정전이 되면 변경이 취소될 수 있어요.",
   "recordNoteCrewAnotherComputer": "다른 컴퓨터",
   "recordNoteCrewAnsweredAskAgain": "{waited} 동안 답이 없어 선원 대신 {tool}에 \"다시 요청\"으로 답했어요",
   "recordNoteCrewAnsweringAgain": {
@@ -553,6 +554,7 @@
   "recordNoteMergeBatchLeftOut": "이 변경은 일괄 끌어오기 요청에서 빠졌어요. 이유: {reason}. 분기를 최신 상태로 맞추고 새 버전을 보여 주세요. 다른 변경은 그대로 진행됐어요.",
   "recordNoteMergeBatchLeftOutAhead": "이 변경은 일괄 끌어오기 요청에서 빠졌어요. 이유: {reason}. 대상 분기에 그 변경이 아직 없어서 지금은 할 수 있는 일이 없어요. 그 일괄 끌어오기 요청이 병합되거나 그 변경이 빠지면 병합이 진행돼요.",
   "recordNoteMergeBatchRebuild": "이 변경이 열린 일괄 끌어오기 요청과 충돌해요: {reason}. 선원에게 지금 일괄 버전 {head} 위에서 재구성하라고 했어요. 그러면 그 일괄 끌어오기 요청의 변경과 이미 기다리는 변경 뒤에 줄을 서요.",
+  "recordNoteMergeBatchRebuildEarly": "이 변경 자체의 검사가 아직 실행 중이지만 다음 문제가 있어요: {reason}. 선원에게 검사가 끝나길 기다리지 말고 지금 {head} 위에서 재구성하라고 했어요.",
   "recordNoteMergeBatchRebuildMain": "이 변경은 다음 일괄 끌어오기 요청을 위해 줄 서서 기다리지만 다음 문제가 있어요: {reason}. 선원에게 지금 {head} 시점의 대상 분기에 맞춰 최신 상태로 맞추라고 했어요.",
   "recordNoteMergeBatchRebuildWaiting": "이 변경은 다음 일괄 끌어오기 요청을 위해 줄 서서 기다리지만 다음 문제가 있어요: {reason}. 선원에게 지금 다음 일괄 끌어오기 요청의 연습 버전인 {head} 위에서 재구성하라고 했어요. 그러면 그때 기다리는 모든 변경 뒤에 줄을 서요.",
   "recordNoteMergeBatchSentBack": {

@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import { type Listing, type ListingsView, newestListed, readListingIndex } from "@shared/listings";
+import { type Listing, type ListingsView, readListingIndex } from "@shared/listings";
+import { newestListed } from "@shared/newestListed";
 import { STAR_PROJECT } from "@shared/releaseTracking";
 import { z } from "zod";
 

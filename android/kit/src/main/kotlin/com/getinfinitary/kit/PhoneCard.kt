@@ -82,6 +82,12 @@ class PhoneCard private constructor(val value: JsonObject, internal val worded: 
         return board?.tasks?.any { it.awayCardId == id } == true
     }
     val offerId: String? get() = value["offerId"].text
+    /**
+     * The card's face, as the iPhone's `PhoneCard.faceID`: its offer, or its body when it has none, and the author's own
+     * story the computer folds into someone else's merge card, which can join or change under the same offer. The fact
+     * strip's own changes are not one.
+     */
+    val faceId: String get() = (offerId ?: body).let { offer -> value["theirs"]["story"].text?.let { "$offer:$it" } ?: offer }
     val lifecycleId: String? get() = value["lifecycleId"].text
     val currentUpdateId: String? get() = value["currentUpdateId"].text
     val currentUpdateSeen: Boolean get() = value["currentUpdateSeen"].flag

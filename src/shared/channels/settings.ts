@@ -480,8 +480,8 @@ export const settingsChannels = {
   /**
    * The whole public list of shared panels and runbooks as the home keeps it
    * (docs/personal-panels.md, "Adding a listed one"); true asks for it again
-   * first, else it is asked for only when a day old. For windows and phones
-   * from before `inf:settings:listings:find`, which answers a page.
+   * first, else it is asked for only when a day old. For the phone apps,
+   * and windows from before `inf:settings:listings:find`, which answers a page.
    */
   "inf:settings:listings:get": {
     effect: "read",

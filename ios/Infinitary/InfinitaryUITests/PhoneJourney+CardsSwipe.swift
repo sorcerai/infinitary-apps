@@ -186,6 +186,7 @@ extension PhoneJourney {
 
         try await verifySwipeDeckOrder()
         try await verifySwipeHeldDeck()
+        try await verifyStripRewriteKeepsTheChoice()
         try await verifyDiscardQuestion()
         try await verifyPlanCritiqueTap()
         try await verifyFindingAdviseTap()
@@ -209,6 +210,15 @@ extension PhoneJourney {
         tapOnPhone(cancel)
         let unchanged = try await swipeHomeState()
         XCTAssertTrue(unchanged.openIds.contains("buoy-merge"))
+        // The computer rewriting only the card's checks line leaves the question open.
+        tapOnPhone(app.buttons["card-action-discard"].firstMatch)
+        XCTAssertTrue(cancel.waitForPresence(timeout: 10), app.debugDescription)
+        _ = try await home("swipe-strip-rewrite")
+        let pager = app.descendants(matching: .any).matching(identifier: "card-pager").firstMatch
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label ENDSWITH ' of 2'"), object: pager, timeout: 10),
+                       .completed, "The rewritten checks line must reach the phone while the question is open: \(pager.label)")
+        XCTAssertTrue(cancel.exists, "A rewritten checks line must leave the Discard question open: \(app.debugDescription)")
+        tapOnPhone(cancel)
         tapOnPhone(app.buttons["card-action-discard"].firstMatch)
         let confirm = app.buttons["card-discard-confirm"].firstMatch
         XCTAssertTrue(confirm.waitForPresence(timeout: 10), app.debugDescription)
@@ -345,6 +355,27 @@ extension PhoneJourney {
         let afterChange = try await swipeHomeState()
         XCTAssertNil(afterChange.pastActions["held-first"], "A held card that changed must send nothing")
         XCTAssertTrue(afterChange.openIds.contains("held-first"), "A held card that changed must stay open on the home")
+    }
+
+    /// The captain: "the first time i swiped it, it came back by itself after a few seconds. and i had to swipe again". The
+    /// computer rewrites only a merge card's checks line while its thrown choice is held, and the choice still goes.
+    private func verifyStripRewriteKeepsTheChoice() async throws {
+        let fixture = try await home("swipe-strip-fixture")
+        let title = try XCTUnwrap(fixture["title"] as? String)
+        let behind = try XCTUnwrap(fixture["behind"] as? String)
+        showCard(title)
+        waitForShownBodyRevealed()
+        throwCard(right: false, from: cardHeading(title))
+        XCTAssertTrue(app.buttons["swipe-undo"].firstMatch.waitForPresence(timeout: 10), "The throw must enter the Undo hold: \(app.debugDescription)")
+        _ = try await home("swipe-strip-rewrite")
+        try await waitForHomeAction("strip-merge", expectedActionID: "not-now")
+        // Undo hides the count that shows an arrival, so the computer's own times say the rewrite had time to reach the phone.
+        let lead = try await home("swipe-decide-state", method: "GET")["stripLeadMs"] as? Int ?? -1
+        XCTAssertGreaterThanOrEqual(lead, 1_000, "The rewrite must reach the phone inside the hold; it was sent \(lead) ms before the choice came")
+        XCTAssertFalse(app.staticTexts["swipe-not-sent"].exists, "A rewritten checks line must not drop the choice")
+        XCTAssertTrue(cardHeading(behind).exists, "The card behind must stay shown: \(app.debugDescription)")
+        XCTAssertFalse(cardHeading(title).exists, "The swiped card must not come back")
+        picture("swipe-strip-rewritten")
     }
 
     /// #426, "Critique on plan cards": a ready plan card shows Critique beside its default; a tap sends the critique

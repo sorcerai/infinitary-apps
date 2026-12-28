@@ -9,6 +9,7 @@ Jedes Problem unten beginnt mit den Worten, die Infinitary dir zeigt.
 
 Warte, solange der Schritt wechselt. Nach 30 Sekunden beim selben Schritt oder insgesamt 3 Minuten kannst du einen Neustart versuchen. Hilft das nicht, wähle „Hier starten“.
 Wenn das Fenster nach dem Start eine abgelehnte lokale Verbindung meldet, prüfe, ob deine Sicherheitssoftware lokale Verbindungen für Infinitary zulässt.
+Sagt dieses Fenster auf einem Mac, dass dein erster Offizier nicht im Hintergrund weiterlaufen konnte, drück „Hier starten“, um ihn in diesem Fenster auszuführen. Öffne dann Systemeinstellungen › Allgemein › Anmeldeobjekte und schalte Infinitary ein, falls es ausgeschaltet ist. Es kann dort als Infinitary Labs, Inc. stehen.
 
 „Details kopieren“ enthält bis zu 50 Zeilen aus run.log. „Problem melden“ öffnet einen Entwurf, den du mit einem GitHub-Konto prüfen und absenden kannst.
 Prüfe kopierte Protokolle vor dem Teilen auf private Angaben. Der öffentliche GitHub-Entwurf enthält kein Protokoll.

@@ -616,11 +616,16 @@ async function openTaskPage(input: HostBrowserOpen): Promise<HostBrowserPage> {
   });
   // Every connection off this Mac's loopback goes through the browser's own
   // guard, which connects only to a public address it checked; loopback,
-  // which the browser never resolves through a name server, goes direct.
+  // which the browser never resolves through a name server, goes direct,
+  // unless the browser asks for that to go through its guard as well.
   answerSignIns();
   const { port } = input.proxy;
   guardSignIns.set(port, { username: input.proxy.username, password: input.proxy.password });
-  await ses.setProxy({ mode: "fixed_servers", proxyRules: `${input.proxy.host}:${port}` });
+  await ses.setProxy({
+    mode: "fixed_servers",
+    proxyRules: `${input.proxy.host}:${port}`,
+    ...(input.guardsLoopback ? { proxyBypassRules: "<-loopback>" } : {}),
+  });
   await signInToGuard(ses, input.proxy);
   ses.setSpellCheckerEnabled(false);
 

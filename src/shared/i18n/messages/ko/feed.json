@@ -166,6 +166,7 @@
   "feedFirstMateRenewedInstructions": "일등항해사의 지침이 바뀌어 {provider} ({model})에서 새 대화로 이어가요.",
   "feedFirstMateSaid": "일등항해사: {text}",
   "feedFirstMateSet": "일등항해사 · {text}",
+  "feedFirstmateInterrupted": "일등항해사를 중간에 멈췄어요.",
   "feedFirstmateStepFiled": "{change} 병합 때 병합 카드에 적힌 대로 일등항해사의 일로 등록함",
   "feedFirstmateStepFiledWhy": "{change} 병합 때 병합 카드에 적힌 대로 일등항해사의 일로 등록함: {why}",
   "feedFirstmateWaitedOnCommand": "일등항해사가 알아서 다시 시도해요. 앱 명령 {command}이(가) 제때 응답하지 않았어요",

@@ -178,6 +178,7 @@
   "feedFirstMateRenewedInstructions": "Instrukcje twojego pierwszego oficera się zmieniły, więc kontynuuje w nowej rozmowie na {provider} ({model}).",
   "feedFirstMateSaid": "Pierwszy oficer: {text}",
   "feedFirstMateSet": "Pierwszy oficer · {text}",
+  "feedFirstmateInterrupted": "Przerwano pracę twojego pierwszego oficera.",
   "feedFirstmateStepFiled": "Dodano dla twojego pierwszego oficera po scaleniu zmiany {change}, zgodnie z jej kartą scalenia",
   "feedFirstmateStepFiledWhy": "Dodano dla twojego pierwszego oficera po scaleniu zmiany {change}, zgodnie z jej kartą scalenia: {why}",
   "feedFirstmateWaitedOnCommand": "twój pierwszy oficer sam spróbuje ponownie – polecenie aplikacji {command} nie odpowiedziało na czas",

@@ -336,6 +336,13 @@ html[data-phone] body {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* No height of its own: the line it holds stands on its foot, over the page. */
+.phone-save-notice {
+  position: absolute;
+  inset-inline: 0;
+  bottom: env(safe-area-inset-bottom);
+  z-index: 2;
+}
 .phone-changes-off {
   margin: 0;
   color: var(--fg-2);

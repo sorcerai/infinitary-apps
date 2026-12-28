@@ -728,9 +728,13 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           description: "Captain's words only.",
         }),
       ),
-      // The captain's pin (INF-3127), served bare: the name says it, and the
-      // refusal says it goes alone.
-      pinned: Type.Optional(Type.Boolean()),
+      // The captain's pin (INF-3127); the refusal says it goes alone.
+      pinned: Type.Optional(
+        Type.Boolean({
+          description:
+            "Pin a work stream's head, which lists its parts, never each part; pin a part only when the captain names it.",
+        }),
+      ),
       tags: Type.Optional(described(TAGS_PARAM, "As create_task's tags.")),
       markers: Type.Optional(
         Type.Array(Type.String(), {

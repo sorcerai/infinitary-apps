@@ -476,6 +476,7 @@
   "recordMovedTo": "انتقل إلى {to}.",
   "recordMovedToProject": "نُقلت إلى {project} باسم {key} (كانت {was})",
   "recordMovedUnder": "أصبحت تحت «{title}» ({key})",
+  "recordNotOnDisk": "أُجري هذا التغيير، لكن القرص لم يؤكد حفظه. قد يؤدي انقطاع الكهرباء إلى التراجع عنه.",
   "recordNoteCrewAnotherComputer": "حاسوب آخر",
   "recordNoteCrewAnsweredAskAgain": "ردّ التطبيق على {tool} بـ «اسأل مجددًا» نيابةً عن فرد الطاقم: بقي بلا إجابة طوال {waited}",
   "recordNoteCrewAnsweringAgain": {
@@ -648,6 +649,7 @@
   "recordNoteMergeBatchLeftOut": "استُبعد هذا التغيير من دفعته لأن {reason}. المطلوب تحديث الفرع بآخر التغييرات وعرض نسخة جديدة؛ أما التغييرات الأخرى فمضت.",
   "recordNoteMergeBatchLeftOutAhead": "استُبعد هذا التغيير من دفعته لأن {reason}. لا يمكن فعل شيء بعد، لأن الفرع الهدف لا يحوي ذلك التغيير: يمضي دمجه حالما تُدمج تلك الدفعة أو يغادرها ذلك التغيير.",
   "recordNoteMergeBatchRebuild": "يتعارض هذا التغيير مع الدفعة المفتوحة: {reason}. طُلب من فرد طاقمه إعادة بنائه الآن على نسخة الدفعة {head}، ليدخل الصف خلف تغييرات تلك الدفعة والتغييرات المنتظرة بالفعل.",
+  "recordNoteMergeBatchRebuildEarly": "ما زالت فحوصات هذا التغيير نفسه جارية، لكن {reason}. طُلب من فرد طاقمه إعادة بنائه الآن على {head} بدل انتظار انتهاء تلك الفحوصات.",
   "recordNoteMergeBatchRebuildMain": "ينتظر هذا التغيير في الصف الدفعة التالية، لكن {reason}. طُلب من فرد طاقمه تحديثه الآن بآخر التغييرات في الفرع الهدف عند {head}.",
   "recordNoteMergeBatchRebuildWaiting": "ينتظر هذا التغيير في الصف الدفعة التالية، لكن {reason}. طُلب من فرد طاقمه إعادة بنائه الآن على {head}، وهي نسخة تجريبية من الدفعة التالية، ليدخل الصف خلف كل التغييرات المنتظرة حينها.",
   "recordNoteMergeBatchSentBack": {

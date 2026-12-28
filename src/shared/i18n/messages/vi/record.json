@@ -406,6 +406,7 @@
   "recordMovedTo": "Đã chuyển sang {to}.",
   "recordMovedToProject": "đã chuyển sang dự án {project} thành {key} (trước đây là {was})",
   "recordMovedUnder": "giờ nằm dưới “{title}” ({key})",
+  "recordNotOnDisk": "Thay đổi này đã được thực hiện, nhưng ổ đĩa chưa xác nhận là đã lưu. Mất điện có thể làm mất thay đổi này.",
   "recordNoteCrewAnotherComputer": "một máy tính khác",
   "recordNoteCrewAnsweredAskAgain": "đã trả lời {tool} bằng “hỏi lại” thay cho thủy thủ: sau {waited} vẫn chưa có câu trả lời",
   "recordNoteCrewAnsweringAgain": {
@@ -553,6 +554,7 @@
   "recordNoteMergeBatchLeftOut": "Thay đổi này đã bị loại khỏi lô của nó vì {reason}. Hãy cập nhật nhánh và đưa ra một phiên bản mới; các thay đổi khác đã tiếp tục.",
   "recordNoteMergeBatchLeftOutAhead": "Thay đổi này đã bị loại khỏi lô của nó vì {reason}. Chưa thể làm gì, vì nhánh đích chưa chứa thay đổi đó: việc gộp của nó sẽ tiếp tục khi lô đó được gộp hoặc thay đổi đó rời khỏi lô.",
   "recordNoteMergeBatchRebuild": "Thay đổi này xung đột với lô đang mở: {reason}. Thủy thủ của nó đã được yêu cầu xây dựng lại nó trên phiên bản {head} của lô ngay bây giờ, để nó xếp hàng sau các thay đổi của lô đó và những thay đổi đang chờ sẵn.",
+  "recordNoteMergeBatchRebuildEarly": "Các bước kiểm tra riêng của thay đổi này vẫn đang chạy, nhưng {reason}. Thủy thủ của nó đã được yêu cầu xây dựng lại nó trên {head} ngay bây giờ thay vì đợi kiểm tra xong.",
   "recordNoteMergeBatchRebuildMain": "Thay đổi này đang xếp hàng chờ lô tiếp theo, nhưng {reason}. Thủy thủ của nó đã được yêu cầu cập nhật nó theo nhánh đích ở {head} ngay bây giờ.",
   "recordNoteMergeBatchRebuildWaiting": "Thay đổi này đang xếp hàng chờ lô tiếp theo, nhưng {reason}. Thủy thủ của nó đã được yêu cầu xây dựng lại nó ngay bây giờ trên {head}, một phiên bản thử của lô tiếp theo, để nó xếp hàng sau mọi thay đổi đang chờ lúc đó.",
   "recordNoteMergeBatchSentBack": {

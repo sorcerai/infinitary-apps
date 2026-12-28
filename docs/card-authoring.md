@@ -630,9 +630,34 @@ The frame does, and only the frame (`docs/live-prototype-security.md` is the sec
   Several `<img>` inside `<figure class="inf-pictures">` are one group, laid out by the frame stylesheet alone (`FRAME_BASE_STYLE`): the first leads under the plain `img` rule (never past the body's width; over 360 px tall, shrunk to fit 360 px and letterboxed on `--bg-1`, whole), the rest are 88 x 60 thumbnails cropped to their top, five shown and a mono `+N` tile counting the rest, and the author's `<figcaption>` is the group's caption.
   A lone picture is a group of its own; a card holds as many groups as the answer needs.
   Because it is only the stylesheet, a body's own `data:` pictures in the same figure look identical.
+- **Captions.**
+  A `<figcaption>` stands 4 px under its picture,
+  or under its group's strip,
+  and a figure with one keeps 24 px after it unless it comes last,
+  so its words always read as that picture's and never as the next one's.
+  Figures side by side in an `.inf-row` keep the row's own gap.
+- **Pictures offered as options.**
+  Each picture a question offers sits in its own `<figure class="inf-option">` opening with `<figcaption><b>2</b> its words</figcaption>`, numbered as in the question.
+  The frame stylesheet draws the figure as one outlined box:
+  the figcaption is its heading row,
+  the leading `<b>` a neutral square holding the number,
+  the picture centred under them,
+  and 24 px before the next box.
+  The number and words are real text above the picture, so an app version without these styles still shows them in the right order.
+  The figure may hold a group, a Before and After pair, a demo or a drawing instead of one picture.
+  It is guidance, never a refusal: the host does not check that offered pictures use it.
 - **The viewer.**
   A click on any picture in any body opens it large in the picture viewer, host chrome over the whole window (card pictures, phase 3; the design skill's `components/cards/PictureViewer.prompt.md`).
-  The bridge posts one `image` message with the clicked index and every picture of the body a press opens, in reading order (INF-7148) - never one inside a control, a demo's poster or the other theme's copy a `data-inf-theme` mark hides, and past `FRAME_MAX_PICTURES` the window around the pressed one - each with src, alt, natural size and `where`, the words of the header cell above its table column, else of the nearest heading before it, at most 60 characters (`FRAME_PICTURE_WHERE_MAX`).
+  The bridge posts one `image` message with the clicked index and every picture of the body a press opens,
+  in reading order (INF-7148) - never one inside a control,
+  a demo's poster or the other theme's copy a `data-inf-theme` mark hides,
+  and past `FRAME_MAX_PICTURES` the window around the pressed one - each with src,
+  alt,
+  natural size and `where`,
+  the number and words of the option it is offered as,
+  else the words of the header cell above its table column,
+  else of the nearest heading before it,
+  at most 60 characters (`FRAME_PICTURE_WHERE_MAX`).
   The viewer pages that set, so a merge card's Before and After, each alone in its cell, are neighbours; it counts `2 / 4 · After`, captions each picture with its alt, and fits it to the window with a click (or `Z`, `Enter`, `Space`) to 1:1 and a drag or the wheel to move, keeping 1:1 and its place when the next picture is the same size.
   A click on a group's `+N` tile opens the set at the first picture the strip does not show.
   A diagram opens in the same viewer (INF-3107): a click, or `Enter` or `Space` after Tab reaches it, on the outermost inline drawing in a figure, or on one drawn the width of what holds it, posts the same message with one picture - the drawing as it stands, each element's look read off the card and written on it, with the card's faces for the families it uses, at its own size, as an SVG picture with no script or handler.
