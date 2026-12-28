@@ -750,8 +750,8 @@ export function startPlacedHome(options: {
     broadcastEvent: (event) => events.push(event),
     forgeNeeded: (deviceId, host, repo) =>
       supervisor.placement.projectForgeSignInNeeded(deviceId, host, repo),
-    forgeReady: (deviceId, host) =>
-      void supervisor.placement.resumeDeviceForgeSignInTasks(deviceId, host),
+    forgeReady: (deviceId, host, accounts) =>
+      void supervisor.placement.resumeDeviceForgeSignInTasks(deviceId, host, accounts),
   });
   // This home composes no first launch: its Firstmate answers, so no card waits for a subscription.
   setup.readsGate(() => false);

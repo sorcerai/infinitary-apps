@@ -57,7 +57,6 @@ export type FirstmateStopHost = {
   release(): void;
   /** The interrupted turn is closed: what the agent kept of it goes. */
   closed(): void;
-  inWords<T>(work: () => T): T;
   drain(): void;
 };
 
@@ -184,10 +183,10 @@ export class FirstmateStop {
    * not read is served at once. Settles once the turn has ended.
    */
   interrupt(id: string): Promise<InterruptResult> {
-    return this.host.commandWaits.outside(() => this.host.inWords(() => this.interruptInWords(id)));
+    return this.host.commandWaits.outside(() => this.interruptTurn(id));
   }
 
-  private async interruptInWords(id: string): Promise<InterruptResult> {
+  private async interruptTurn(id: string): Promise<InterruptResult> {
     if (this.host.disposed()) return "over";
     const { settings } = this.host.options;
     const now = this.host.now();

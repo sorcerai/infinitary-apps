@@ -140,6 +140,7 @@ That check sends no content of yours and no ID.
 The first check each day, and the first each month, also says that it is the first, so Infinitary Labs can count how many computers use Infinitary.
 This happens whatever the **Diagnostics** switch says, and a copy installed with Homebrew does not send it.
 It downloads a new version only when you choose to update.
+If that download is slow or breaks off, Infinitary may get the same file from GitHub, which then sees the internet address the request comes from, as any website does.
 You can also press **Check for updates** yourself.
 See [Update and remove Infinitary](/update-and-remove/).
 

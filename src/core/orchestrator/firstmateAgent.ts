@@ -18,7 +18,6 @@ import {
 } from "@shared/servedFrame";
 import type { TakeBackResult } from "@shared/takeBack";
 import { AttachmentUnavailableError, keepImages, loadImages } from "../attachments";
-import { withSeatWords } from "../axi/appToolWords";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import type { CoreDispatch } from "../dispatcher";
 import type { MessageFile } from "../overflow";
@@ -50,6 +49,7 @@ import {
   type FirstmateTurn,
   keptTurn,
   type LateTurn,
+  spentConversationWords,
   type TurnEnd,
   turnFailureReason,
   unreadSteerAsks,
@@ -336,13 +336,12 @@ export class FirstmateAgent {
     this.seat = new FirstmateSeat(options, {
       now: () => this.now(),
       running: () => this.engaged(),
-      tools: (answerWhole, writingModel, commands, over) =>
-        buildFirstmateTools(this.toolHost(over), answerWhole, writingModel, commands),
+      tools: (writingModel, over) => buildFirstmateTools(this.toolHost(over), writingModel),
       waitingOn: () => this.commandWaits.waitingOn(),
-      sequences: () => this.inWords(() => this.context.servedSequences()),
+      sequences: () => this.context.servedSequences(),
       ...this.context.conversationHost(() => this.disposed || this.running),
-      onSessionEvent: (event) => this.inWords(() => this.sessionEvent(event)),
-      sessionReleased: () => this.inWords(() => this.ownTurns.released()),
+      onSessionEvent: (event) => this.sessionEvent(event),
+      sessionReleased: () => this.ownTurns.released(),
       drain: () => this.drainInbox(),
     });
     this.decisions = new DecisionCapture(options.tasks);
@@ -482,7 +481,6 @@ export class FirstmateAgent {
         this.events.turnInterrupted();
         this.sourceRead.turnEnded();
       },
-      inWords: (work) => this.inWords(work),
       drain: () => void this.drainInbox(),
     });
     options.supervisor.setFirstmateHooks({
@@ -573,11 +571,7 @@ export class FirstmateAgent {
    * `kept` is the copies of the turn's pictures a reply under a card already
    * made (`CardActions.replyToCard`), never anything a view sent.
    */
-  converse(turn: TurnPayload, kept?: AttachmentRef[]): Promise<void> {
-    return this.inWords(() => this.converseInWords(turn, kept));
-  }
-
-  private async converseInWords(turn: TurnPayload, kept?: AttachmentRef[]): Promise<void> {
+  async converse(turn: TurnPayload, kept?: AttachmentRef[]): Promise<void> {
     const text = typeof turn === "string" ? turn : (turn.text ?? "");
     const images = typeof turn === "string" || !turn.images?.length ? undefined : turn.images;
     const visibleCardId =
@@ -1311,12 +1305,6 @@ export class FirstmateAgent {
     );
   }
 
-  /** Runs `work` so the text it writes names the app's tools as the attached seat holds them. */
-  private inWords<T>(work: () => T): T {
-    return withSeatWords(() => this.seat.commands, work);
-  }
-
-  /** The first mate's turn: its text and its tools' answers name the app's tools as its seat holds them. */
   private runTurn(
     session: ModelSession,
     input: ServedInput,
@@ -1325,11 +1313,11 @@ export class FirstmateAgent {
     inboxRows?: { id: number; attempts: number }[],
   ): Promise<void> {
     return this.commandWaits.outside(() =>
-      this.inWords(() => this.turnInWords(session, input, thinkingLevel, images, inboxRows)),
+      this.servedTurn(session, input, thinkingLevel, images, inboxRows),
     );
   }
 
-  private async turnInWords(
+  private async servedTurn(
     session: ModelSession,
     input: ServedInput,
     thinkingLevel: FirstmateThinkingLevel,
@@ -1612,9 +1600,10 @@ export class FirstmateAgent {
         this.options.settings.setFirstmateAntigravitySession(null);
       } else this.options.settings.setFirstmateSessionFile(null);
       const recent = digestFor(this.options.settings.getFirstmateSeatDigest(), "");
+      const spent = spentConversationWords(end.failure?.replyRefused);
       this.options.inbox.enqueue(
         FIRSTMATE_RECIPIENT,
-        `[fm-op] The previous conversation reached the model's context limit. A fresh conversation starts with this bounded recent-turn digest. Check the task records before repeating any action.\n${JSON.stringify(recent)}`,
+        `[fm-op] ${spent.told} A fresh conversation starts with this bounded recent-turn digest. Check the task records before repeating any action.\n${JSON.stringify(recent)}`,
         "context-recovery",
         "agent",
       );
@@ -1622,7 +1611,9 @@ export class FirstmateAgent {
       this.options.inbox.endOutage(FIRSTMATE_RECIPIENT);
       this.options.broadcastEvent({
         type: "firstmate_note",
-        text: "Your first mate reached the conversation limit and is continuing with recent context in a new conversation.",
+        ...(spent.line ?? {
+          text: "Your first mate reached the conversation limit and is continuing with recent context in a new conversation.",
+        }),
       });
     }
     this.settleTurn(
@@ -1666,7 +1657,9 @@ export class FirstmateAgent {
       failed
         ? plainProblem(
             end.failure?.error,
-            cutOff ? { cutOff, ...(access ? { access } : {}) } : undefined,
+            cutOff
+              ? { cutOff, ...(access ? { access } : {}) }
+              : end.failure?.replyRefused && { replyRefused: end.failure.replyRefused },
           )
         : undefined,
     );

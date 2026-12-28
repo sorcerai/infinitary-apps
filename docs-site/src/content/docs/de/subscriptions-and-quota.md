@@ -55,6 +55,7 @@ Drück auf dem Tab dieses Computers in **Einstellungen → Intelligenz** unter *
 Jedes Konto bewahrt seine Anmeldung dort in einem eigenen Ordner auf, sodass die Claude-Anmeldung, die ein Terminal dort nutzt, bleibt, wie sie ist.
 Um dort ein weiteres Claude-Abo hinzuzufügen, drück **Weiteres Claude-Konto hinzufügen** und melde dich auf dieselbe Weise an.
 Arbeit, die auf diesem Computer läuft, nutzt dessen eigene Claude-Konten, zuerst das Konto, das auf **Für Crew-Arbeit bevorzugen** gesetzt ist, dann das mit dem meisten verbleibenden Kontingent.
+Auch dort gibt ein bevorzugtes Konto mit 10 % oder weniger den Vortritt an ein Konto mit mehr ab.
 Die Arbeit dort nutzt nur die Konten dort, deren **Verwenden für** ihr Projekt enthält.
 Wenn ein Konto dort mitten in einer Aufgabe sein Kontingent aufbraucht, wechseln die Aufgaben darauf von selbst zwischen zwei Zügen zu einem anderen Claude-Konto dort, das noch Kontingent hat und das ihr Projekt nutzen darf, und die Arbeit bleibt auf diesem Computer.
 **Trennen** meldet den Ordner dieses Kontos dort ab.
@@ -169,6 +170,7 @@ Die Zeile des Kontos sagt dann, über welche Adresse seine Anfragen **gesendet**
 Seine Einstellungen stehen oben, jede mit einem Schalter, der zeigt, ob sie an ist; ein Klick schaltet sie um, und das Menü bleibt offen.
 
 - **Für Crew-Arbeit bevorzugen** lässt deine Crew zuerst dieses Konto nutzen.
+  Hat es noch 10 % oder weniger und ein anderes Crew-Konto bei diesem Anbieter mehr, nutzt neue Crew-Arbeit das andere, und die Aktivität sagt das einmal.
   Ein ✱ markiert es.
 - **Pausiert** hält alle Arbeit auf diesem Konto an, solange sein Schalter an ist.
 - **Verwenden für** legt fest, welche Projekte dieses Konto nutzen dürfen: **Alle Projekte**, die Voreinstellung, oder **Ausgewählte Projekte**, die du in einer Liste unter der Zeile ankreuzt.

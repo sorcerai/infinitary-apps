@@ -31,10 +31,10 @@ import {
   RELEASED,
   removeLabel,
   WAITING,
+  WRITERS,
 } from "./intake-labels.mjs";
 
 const MARK = /<!-- infinitary-triage v1 disposition=([a-z-]+)(?: [^>]*)?-->/;
-const WRITERS = new Set(["admin", "write"]);
 
 /**
  * What each disposition does: labels to add, labels to take off beside the

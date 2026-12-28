@@ -41,13 +41,13 @@ export const batch: StopRule;
 export const STOP_CUT: string;
 /** How a cut's upload job's name ends, a publishing run's and a rehearsal's. */
 export const UPLOAD: readonly string[];
-/** How the name of a release's last job ends, which fails a run that published nothing with no job failed. */
+/** How the name of release.yml's `published` job ends, which fails a run that published nothing with no job failed. */
 export const NOTHING_PUBLISHED: string;
 /** How the names of the cut's jobs that no stop enters end, beside the watch, its stops and the upload. */
 export const CUT_UNSTOPPED: readonly string[];
 /** The cut's failed jobs in one reading, the first to end first, by their last name part. */
 export function cutFailures(jobs: readonly (StopJob & { completed_at?: string | null })[]): string[];
-/** Whether every job of a cut before its upload ended: `ended` once the upload or the release's last job is listed. */
+/** Whether every job of a cut before its upload ended: `ended` once the upload or the `published` job is listed. */
 export function cutState(jobs: readonly StopJob[]): "running" | "quiet" | "ended";
 /** An alpha cut's rule, a rehearsal's too: the first job that failed or timed out. */
 export const cut: StopRule;

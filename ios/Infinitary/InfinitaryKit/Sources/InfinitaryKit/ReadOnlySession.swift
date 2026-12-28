@@ -429,7 +429,7 @@ import Observation
 
     @ObservationIgnored private(set) var reaches = 0
     /// When the computer was last heard, on the clock the deadlines use.
-    @ObservationIgnored private var heard: ContinuousClock.Instant?
+    @ObservationIgnored public private(set) var heard: ContinuousClock.Instant?
     /// When the computer last sent a frame or a part of one, which a pong is not.
     @ObservationIgnored private var framed: ContinuousClock.Instant?
     @ObservationIgnored private var reachTimer: Task<Void, Never>?
@@ -1054,7 +1054,7 @@ import Observation
         var hello: [String: Any] = ["t": "hello", "protocolVersion": PhoneContract.version,
             "as": "view", "viewFloor": PhoneContract.viewFloor, "system": "ios", "spellings": ["inf"],
             "changes": [PhoneContract.frameParts, PhoneContract.cardAnnotations, PhoneGoogleWords.signInReturn, PhoneGoogleWords.accounts, PhoneContract.secretsAsk, PhoneContract.secretsBring,
-                        PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts, PhoneContract.settingsCurrent,
+                        PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts, PhoneContract.reviewModelMenu, PhoneContract.settingsCurrent,
                         PhoneContract.choiceAttachments, PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown,
                         PhoneContract.removalNotice,
                         PhoneContract.crewGrouping, PhoneContract.crewGroupingNone, PhoneContract.themeLooks, PhoneContract.automationSeveralTimes, PhoneContract.sentPictures,
@@ -1241,6 +1241,7 @@ import Observation
             homeLeavesClosed = folded || homeChanges.contains(PhoneContract.boardWithoutClosed)
             homeReadsSkips = homeChanges.contains(PhoneContract.cardAnswerSkipped)
             homeKeepsDrafts = homeChanges.contains(PhoneContract.cardDrafts)
+            cardDrafts.takesReviewModels = homeChanges.contains(PhoneContract.reviewModelMenu)
             homeStampsFeed = homeChanges.contains(PhoneContract.feedPushStamp)
             homeTakesChoiceAttachments = homeChanges.contains(PhoneContract.choiceAttachments)
             homeTakesPictureSets = homeChanges.contains(PhoneContract.pictureSets)

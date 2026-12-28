@@ -37,7 +37,7 @@ import { type SaidPart, said } from "@shared/i18n/said";
 import { unknownCloseCardRefusal } from "@shared/refusalList";
 import { SPENT_START_CARD_PREFIX } from "@shared/spentStartAnswer";
 import { shortTaskTitle } from "@shared/taskTitle";
-import { appTool, seatTool, seatWords } from "../axi/appToolWords";
+import { appTool, inSeatCommands, seatTool } from "../axi/appToolWords";
 import { unstepped } from "../freeze/passSteps";
 import { decidedCardWidth } from "../pi/cardWidth";
 import type { WritingModel } from "../session/session";
@@ -70,6 +70,7 @@ import {
 } from "./cardThreads";
 import { costCardId } from "./costLimits";
 import { ENDED_STAYS, EndedCards } from "./endedCards";
+import { questionsEndedWith } from "./endedWithTask";
 import { HostCardStack } from "./hostCardStack";
 import { withHostAnswerer } from "./hostCards";
 import {
@@ -220,7 +221,7 @@ export class CardService {
       staged: (card) => this.stageVersion(card),
       push: () => this.scheduleBroadcast(),
     });
-    this.ended = new EndedCards(host.cardStore, this, this.order);
+    this.ended = new EndedCards(host.cardStore, this, this.order, host);
     this.runs = new RunCards({
       cards: () => this.cards.values(),
       shown: (id) => this.shown(id),
@@ -454,9 +455,10 @@ export class CardService {
     );
   }
 
-  /** When the captain was last offered the card as it stands: its newest offer, else its creation. */
+  /** When the captain was last offered the card as it stands: when it ended, else its newest offer, else its creation. */
   shownAt(card: Card): number {
     return (
+      card.ended?.at ??
       (card.offerId ? this.host.cardStore.offer(card.id, card.offerId)?.at : undefined) ??
       card.createdAt
     );
@@ -762,6 +764,7 @@ export class CardService {
 
   /** Accept only the released update actually drawn, never an old lifecycle or prepared successor. */
   seenUpdate(cardId: string, lifecycleId: string, updateId: string): void {
+    if (this.ended.noteRead(cardId, lifecycleId, updateId)) return;
     const card = this.cards.get(cardId);
     const shown = card && this.onTheStage(card);
     if (
@@ -957,7 +960,7 @@ export class CardService {
       open: (cardId) => this.cards.get(cardId),
       hold: (card) => this.stage.of(card),
       holder: (cardId) => this.runs.showing(cardId),
-      ended: (cardId) => this.ended.has(cardId),
+      ended: (cardId) => this.ended.get(cardId)?.ended,
     });
   }
 
@@ -1064,7 +1067,7 @@ export class CardService {
       if (this.alreadyClosed(id)) return alreadyClosedAnswer(id);
       const open = this.cards.values();
       throw new Error(
-        seatWords(
+        inSeatCommands(
           unknownCloseCardRefusal(id, actor, open, FIRSTMATE_CARD_PREFIX, appTool("tasks")),
         ),
       );
@@ -1100,7 +1103,7 @@ export class CardService {
     }
     const stepRefusal =
       actor.kind === "firstmate" ? this.requiredActions.firstmateCloseRefusal(card) : undefined;
-    if (stepRefusal) throw new Error(seatWords(stepRefusal));
+    if (stepRefusal) throw new Error(inSeatCommands(stepRefusal));
     const why = reason?.trim() || "closed";
     const shown = this.snapshot().find((entry) => entry.id === id);
     let observation: string | undefined;
@@ -1665,10 +1668,11 @@ export class CardService {
    * A settled task's open cards resolve out of the stack; the rows stay. A
    * close that delivered (`keepNotes`) keeps a crewmate's notes and the
    * Firstmate's notes: a fact outlives the task, and only a question the
-   * close made moot comes down (FI3-419, FI3-1581). A host card is the
-   * host's own and still comes down.
+   * close made moot comes down (FI3-419, FI3-1581). A crew question the
+   * captain had seen stays, marked ended (`questionsEndedWith`); a host card leaves.
    */
   retireTaskCards(taskId: string, reason: string, options: { keepNotes?: boolean } = {}): void {
+    const ended = questionsEndedWith(this.host.tasks, taskId, () => this.snapshot());
     for (const [cardId, card] of [...this.cards]) {
       // A reviewer's question outlives its review's close: it is the
       // builder's to answer, and leaves when the builder does (INF-4338).
@@ -1682,11 +1686,13 @@ export class CardService {
         this.stage.release(card, "shown", "aside");
         continue;
       }
-      this.host.cardStore.transaction(() => {
+      const kept = this.host.cardStore.transaction(() => {
         this.host.cardStore.resolve(cardId, reason, undefined, { how: "task-retired", by: "host" });
         this.evidence.noteExit(card, "host", "host", { reason: "task-retired", note: reason });
+        return ended?.keep(this.ended, card, this.host.now());
       });
       this.drop(cardId);
+      if (kept) this.ended.hold(cardId, kept);
     }
     this.releases.writerLeft(taskId);
   }

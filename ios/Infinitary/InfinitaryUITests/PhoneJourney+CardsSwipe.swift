@@ -10,7 +10,8 @@ import XCTest
 /// hold stays open past its end; a card arriving while a throw's menu is parked waits, and a held card changed on the
 /// computer comes back with a not-sent line and sends nothing (INF-11143). A plan card's Critique tap reaches the
 /// computer as a critique and takes the card off the deck unanswered until the critique ends (#426, INF-16580), and a Review finding
-/// card's Advise tap does the same as advice. A note whose body has not drawn takes neither
+/// card's Advise tap does the same as advice; each of the two, and a merge card's Review carefully, reaches the computer
+/// with the model picked on its menu. A note whose body has not drawn takes neither
 /// a tap nor a throw toward its button until the body draws, and one whose body stopped keeps both (INF-14163).
 extension PhoneJourney {
     func testCardsSwipeToDecide() async throws {
@@ -190,6 +191,7 @@ extension PhoneJourney {
         try await verifyDiscardQuestion()
         try await verifyPlanCritiqueTap()
         try await verifyFindingAdviseTap()
+        try await verifyReviewCarefullyPick()
         try await verifyNoteWaitsForItsBody()
     }
 
@@ -396,6 +398,9 @@ extension PhoneJourney {
         XCTAssertTrue(critique.waitForPresence(timeout: 10), "A ready plan card must offer Critique: \(app.debugDescription)")
         XCTAssertTrue(approve.exists, app.debugDescription)
         picture("swipe-plan-critique")
+        try pickReviewModel("critique", from: fixture, picturing: "swipe-plan-critique")
+        XCTAssertEqual(critique.label, "Critique with Mock model", "The button must name the model picked on it")
+        picture("swipe-plan-critique-picked")
         reveal(critique); tapOnPhone(critique)
         try await waitForPlanCritique()
         XCTAssertTrue(cardHeading(behind).waitForPresence(timeout: 10), "A Critique tap must bring up the card behind the plan: \(app.debugDescription)")
@@ -404,6 +409,7 @@ extension PhoneJourney {
         XCTAssertNil(afterTap.pastActions["swipe-plan"], "A Critique tap must not answer the card")
         XCTAssertTrue(afterTap.openIds.contains("swipe-plan"), "A Critique tap must leave the card open on the computer")
         picture("swipe-plan-critique-sent")
+        try await waitForReviewPick("critique", from: fixture)
 
         // 17. Once the critique ends the plan is back, and a throw right presses the plan's default, never Critique. The
         //     throw waits for the last of the press's redraws: each is a new body, which gives a throw no answers until it
@@ -424,6 +430,8 @@ extension PhoneJourney {
         let advise = app.buttons["card-action-advise"].firstMatch
         XCTAssertTrue(advise.waitForPresence(timeout: 10), "A Review finding card must offer Advise: \(app.debugDescription)")
         picture("swipe-finding-advise")
+        try pickReviewModel("advise", from: fixture, opening: .hold)
+        XCTAssertEqual(advise.label, "Advise with Mock model", "The button must name the model picked on it")
         reveal(advise); tapOnPhone(advise)
         let pressed = try await readPhoneUntil(10, read: { try await home("swipe-finding-advice", method: "GET") }) { $0["advice"] as? String != nil }
         XCTAssertNotNil(pressed["advice"] as? String, "The computer must receive the Advise tap as advice on the finding")
@@ -433,6 +441,7 @@ extension PhoneJourney {
         XCTAssertNil(afterTap.pastActions["swipe-finding"], "An Advise tap must not answer the card")
         XCTAssertTrue(afterTap.openIds.contains("swipe-finding"), "An Advise tap must leave the card open on the computer")
         picture("swipe-finding-advise-sent")
+        try await waitForReviewPick("advise", from: fixture)
 
         let ended = try await readPhoneUntil(20, read: { try await home("swipe-finding-advice", method: "GET") }) { ($0["advice"] as? String).map { $0 != "running" } == true }
         guard let state = ended["advice"] as? String, state != "running", let line = ended["line"] as? String else {
@@ -444,6 +453,91 @@ extension PhoneJourney {
         XCTAssertTrue(app.webViews.matching(identifier: "card-body").firstMatch.staticTexts[line].waitForPresence(timeout: 10),
                       "The finding must be back with its Advice line \"\(line)\": \(app.debugDescription)")
         picture("swipe-finding-advise-back")
+    }
+
+    /// The ask, "i want these critique, advise and review carefully button to all have a dropdown that can allow the user to
+    /// specify what model to use", and their question how to remove a pick: Review carefully takes a pick, Auto clears it, and a press
+    /// carries the one picked last.
+    private func verifyReviewCarefullyPick() async throws {
+        let fixture = try await home("swipe-careful-fixture")
+        showCard(try XCTUnwrap(fixture["title"] as? String))
+        waitForShownBodyRevealed()
+        let careful = app.buttons["card-action-review-carefully"].firstMatch
+        XCTAssertTrue(careful.waitForPresence(timeout: 10), app.debugDescription)
+        try pickReviewModel("review-carefully", from: fixture)
+        XCTAssertEqual(careful.label, "Review carefully with Mock model", "The button must name the model picked on it")
+        picture("swipe-careful-picked")
+
+        tapOnPhone(app.buttons["review-model-review-carefully"].firstMatch)
+        let auto = app.buttons["review-model-auto"].firstMatch
+        XCTAssertTrue(waitForPhonePress(auto, timeout: 10), "The menu must offer Auto: \(app.debugDescription)")
+        tapOnPhone(auto)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label == 'Review carefully'"), object: careful, timeout: 10),
+                       .completed, "Auto must clear the pick: \(careful.label)")
+
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            // docs/keyboard.md: "On an iPad ⌥⌘2 opens the model menu of the shown card's Critique, Advise or Review
+            // carefully, where the arrows move, Return picks and Escape closes". Auto is the first row, so Down and Return
+            // clear the pick. The open menu takes these keys only from an attached keyboard (`pressKeyThroughHome`).
+            try pickReviewModel("review-carefully", from: fixture, opening: .keys)
+            app.typeKey("2", modifierFlags: [.command, .option])
+            XCTAssertTrue(waitForPhonePress(auto, timeout: 10), "Option-Command-2 must open the menu again: \(app.debugDescription)")
+            waitForSteadyTarget(auto)
+            try await pressKeyThroughHome("escape")
+            XCTAssertTrue(auto.waitForAbsence(timeout: 10), "Escape must close the menu: \(app.debugDescription)")
+            XCTAssertEqual(careful.label, "Review carefully with Mock model", "Escape must leave the pick as it was")
+            app.typeKey("2", modifierFlags: [.command, .option])
+            XCTAssertTrue(waitForPhonePress(auto, timeout: 10), "Option-Command-2 must open the menu after Escape: \(app.debugDescription)")
+            waitForSteadyTarget(auto)
+            try await pressKeyThroughHome("down")
+            try await pressKeyThroughHome("return")
+            XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label == 'Review carefully'"), object: careful, timeout: 10),
+                           .completed, "Down and Return must pick Auto from the keys: \(app.debugDescription)")
+        }
+
+        try pickReviewModel("review-carefully", from: fixture)
+        reveal(careful); tapOnPhone(careful)
+        try await waitForReviewPick("review-carefully", from: fixture)
+        try await waitForHomeAction("swipe-careful", expectedActionID: "review-carefully")
+    }
+
+    private enum MenuOpening { case chevron, hold, keys }
+
+    /// Picks the computer's model on a review button's menu, opened from its chevron, by holding its words or, on an iPad,
+    /// with Option-Command-2, and waits until the button names it.
+    private func pickReviewModel(_ action: String, from fixture: [String: Any], opening: MenuOpening = .chevron, picturing name: String? = nil) throws {
+        let words = app.buttons["card-action-\(action)"].firstMatch
+        let chevron = app.buttons["review-model-\(action)"].firstMatch
+        XCTAssertTrue(chevron.waitForPresence(timeout: 10), "\(action) must carry a model menu: \(app.debugDescription)")
+        reveal(opening == .hold ? words : chevron)
+        switch opening {
+        case .chevron: tapOnPhone(chevron)
+        case .hold: words.press(forDuration: 1.2)
+        case .keys: app.typeKey("2", modifierFlags: [.command, .option])
+        }
+        let level = app.buttons[try XCTUnwrap(fixture["levelRow"] as? String)].firstMatch
+        XCTAssertTrue(waitForPhonePress(level, timeout: 10), "The menu must list the computer's levels: \(app.debugDescription)")
+        if let name {
+            waitForSteadyTarget(level)
+            picture("\(name)-menu")
+        }
+        tapOnPhone(level)
+        let model = app.buttons[try XCTUnwrap(fixture["modelRow"] as? String)].firstMatch
+        XCTAssertTrue(waitForPhonePress(model, timeout: 10), "The level must list its models: \(app.debugDescription)")
+        if let name {
+            waitForSteadyTarget(model)
+            picture("\(name)-level")
+        }
+        tapOnPhone(model)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label ENDSWITH %@", try XCTUnwrap(fixture["model"] as? String)), object: words, timeout: 10),
+                       .completed, "A pick must show in the button: \(words.label)")
+    }
+
+    /// The computer took the button's press with the model picked on it.
+    private func waitForReviewPick(_ action: String, from fixture: [String: Any]) async throws {
+        let taken = try await readPhoneUntil(10, read: { try await home("swipe-review-presses", method: "GET") }) { $0[action] != nil }
+        XCTAssertEqual((taken[action] as? [String: Any])?["model"] as? String, try XCTUnwrap(fixture["modelKey"] as? String),
+                       "The \(action) press must carry the picked model: \(taken)")
     }
 
     /// Waits until the plan's critique has ended on the computer, which then draws the card no more and puts it back on

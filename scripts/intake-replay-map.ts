@@ -112,6 +112,8 @@ export const SECTION_TO_STEPS: Readonly<Record<string, readonly IntakeStep[]>> =
   "A draft from GitHub": ["proposer"],
   "The picks": ["picks", "wake"],
   "What a round lists": ["list", "proposer", "picks"],
+  // A script decides it; what a round does with the answer is the list's lines.
+  "Whose turn it is": [],
   "What a round reads": ["reader", "proposer"],
   "What a round answers": ["proposer", "picks", "send"],
   "Which ideas to start, welcome or reject": ["proposer", "picks", "send"],

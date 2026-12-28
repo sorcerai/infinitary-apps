@@ -605,7 +605,7 @@
     {
       "from": "orchestrator",
       "to": "axi",
-      "why": "grants a session's bound app tools to the task channel, serves the first mate its command tool, reads each runtime's commands switch and names app tools through the words helper"
+      "why": "grants a session's bound app tools to the task channel, serves the first mate and a crewmate with no task channel their command tool, and names each app tool as its command"
     },
     {
       "from": "storage",
@@ -840,12 +840,12 @@
     {
       "from": "helper",
       "to": "axi",
-      "why": "runs the task channel there and serves a crewmate its bridged app tools as commands when the home asks"
+      "why": "runs the task channel there and serves a crewmate its app tools as commands"
     },
     {
       "from": "placed",
       "to": "axi",
-      "why": "names bridged app tools in the words of the task whose call it answers"
+      "why": "sends a crewmate's app tools as commands, and knows its command tool by name"
     },
     {
       "from": "helper",
@@ -1965,7 +1965,7 @@
     {
       "from": "update",
       "to": "orchestrator",
-      "why": "reads the Pacific day for the active mark"
+      "why": "reads the Pacific day for the active mark and keeps the host's clock"
     },
     {
       "from": "update",
@@ -2266,6 +2266,11 @@
       "from": "update",
       "to": "release feeds",
       "why": "checks for new versions, marking a copy's first check of the day"
+    },
+    {
+      "from": "update",
+      "to": "GitHub, GitLab and Bitbucket",
+      "why": "finishes an update from GitHub's copy when the download host crawls or fails"
     },
     {
       "from": "update",

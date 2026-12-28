@@ -790,7 +790,7 @@ const batchRecordShape = z.object({
   /**
    * The workflows the project's last finished batch reading ran, each by the host's id for
    * it and the event that started it (docs/forge.md, "A batch's own workflows"): a later
-   * batch version stays pending until each has a run there, or `BATCH_WORKFLOWS_WAIT_MS`
+   * batch version stays pending until each has a run there, or `WORKFLOWS_WAIT_MS`
    * after its push. An older app ignores it.
    */
   workflows: z

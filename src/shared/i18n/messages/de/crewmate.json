@@ -160,6 +160,8 @@
   "crewmatePlaceholderIdle": "Sag dem Crewmitglied, was es als Nächstes tun soll",
   "crewmatePlaceholderWorking": "Sag dem Crewmitglied etwas; es hört es bei seinem nächsten Schritt",
   "crewmatePlan": "Plan",
+  "crewmatePreferredPassedOver": "Neue Crew-Arbeit läuft jetzt über {to}: {from}, dein bevorzugtes Konto bei {provider}, hat noch {floor} % oder weniger",
+  "crewmatePreferredPassedOverThere": "Auf {computer} läuft neue Crew-Arbeit jetzt über {to}: {from}, dein bevorzugtes Konto bei {provider}, hat noch {floor} % oder weniger",
   "crewmateProgress": "Fortschritt",
   "crewmateQueued": "eingereiht",
   "crewmateReport": "Bericht",

@@ -59,6 +59,7 @@ Consulta [Tus otras computadoras](/es/your-other-computers/).
 Cerrar sesión en GitHub detiene los clones privados y las solicitudes de incorporación de cambios hasta que vuelvas a iniciar sesión.
 
 Para agregar otra cuenta en el mismo sitio que aloja el código, pulsa **GitHub** otra vez, o el botón de ese sitio, e inicia sesión en su página con la otra cuenta.
+En otra computadora que hace trabajo para ti, pulsa **GitHub** en el grupo de esa computadora una vez que tenga la sesión iniciada, e inicia sesión con la otra cuenta.
 Cada cuenta es una fila propia, con el nombre de su usuario, con su propio **Confirma como** y sus propias reglas y aprobaciones.
 Cada proyecto usa una de ellas; consulta [Proyectos](/es/projects/#several-accounts-on-one-host).
 Al quitar una cuenta que usan algunos proyectos, primero se enumeran: muévelos a otra cuenta o deja sus tareas esperando hasta que esa cuenta vuelva a iniciar sesión.
@@ -297,6 +298,7 @@ Su invitación no pide ajustes de moderación, roles, canales ni del servidor, a
 
 Tu primer oficial y tu tripulación llegan a estas acciones de Discord: ver los servidores y los canales que el bot puede ver, leer mensajes, un mensaje por su enlace, hilos, mensajes fijados y un miembro, buscar en los mensajes de un servidor y guardar un archivo adjunto como archivo, que leen; publicar un mensaje, una respuesta o un mensaje en tus propios mensajes directos, y empezar un hilo, que envían; y añadir una reacción, editar el propio mensaje del bot y eliminarlo, que cambian.
 **Permitir para esta tarea** y **Permitir siempre aquí** en una publicación cubren ese canal, así que publicar en otro canal te vuelve a preguntar.
+Cuando tu tripulación publica dentro de una publicación de un foro, la tarjeta puede preguntar por el foro entero: nombra el foro, y tu sí cubre entonces todas las publicaciones de ese foro y nada fuera de él.
 Eliminar un mensaje te pregunta cada vez.
 Una publicación solo menciona a los miembros que nombra, y nunca a @everyone, @here ni a un rol.
 Tus mensajes directos son los del dueño de la aplicación; cuando un equipo de Discord es dueño de la aplicación, la fila pregunta qué miembro eres tú.
@@ -416,7 +418,7 @@ Una fila abierta los enumera marcados como **avisa**.
 - GitHub, GitLab, Bitbucket, Google y las herramientas de solo lectura de un servidor MCP: **Su respuesta cambia**, para una lectura que nombres, como una ruta de GitHub.
 - X: **Alguien te menciona**, de cualquiera o de un usuario de X que nombres.
 - Slack: **Alguien responde en un hilo**, en un hilo que nombras por su enlace; **Se publica un mensaje en una conversación**, en una que nombras por su ID o enlace; y **Alguien te menciona**, en cualquier lugar o en una conversación, y un mensaje directo para ti cuenta como mención.
-- Discord: **Se publica un mensaje en un canal o un hilo**, en uno que nombras por su ID o enlace; **Se abre un hilo o una publicación del foro**, en un canal de texto, de anuncios o de foro que nombras; **Alguien te menciona a ti o al bot**, en cualquier lugar que lea el bot o en un servidor, y una respuesta a un mensaje del bot cuenta como mención; y **Le envías un mensaje directo al bot**.
+- Discord: **Se publica un mensaje en un canal, un hilo o un foro**, en uno que nombras por su ID o enlace, y un foro abarca cada mensaje de sus publicaciones; **Se abre un hilo o una publicación del foro**, en un canal de texto, de anuncios o de foro que nombras; **Alguien te menciona a ti o al bot**, en cualquier lugar que lea el bot o en un servidor, y una respuesta a un mensaje del bot cuenta como mención; y **Le envías un mensaje directo al bot**.
 
 Una automatización de Slack mira cada dos minutos en un hilo o una conversación y cada cinco en las menciones, y tus propios mensajes nunca la activan, tampoco los que publican tu primer oficial y tu tripulación.
 Para un hilo o una conversación también puedes nombrar a una persona, de modo que solo sus mensajes la activen.

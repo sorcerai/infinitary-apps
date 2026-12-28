@@ -306,6 +306,7 @@ None runs before the home answered this launch as to a Mac on its list,
 with a welcome or by refusing its window for Can control alone,
 which it does only to a Mac it admitted (`ViewBackend.listed`),
 so a Mac removed while its app was closed sets nothing up again and hears it was removed instead.
+Only work this Mac's own update stopped is set up without that answer ("Its work while its app updates" below).
 A refusal sets the work up whatever Can take work says, as a welcome does: with that switch off the run stands idle, and still keeps the copy of a Mac whose Can run your first mate is on.
 One check runs at a time, and one asked meanwhile runs once more after it.
 A window that only controls, or a computer that runs no work, checks nothing; a Windows PC whose window joined runs work and checks it as a Mac does, with Task Scheduler as its background (`docs/helper.md`, "Running").
@@ -739,6 +740,43 @@ Update app on the home's Devices row sends the live frame `inf:devices:update-ap
 The press holds for that catching up and the version it got while that waits, so one that ends short of installing leaves the next one to wait for nobody to use the app.
 The app follows any home that answers its version (`homeAnswersUpdate`), and tells its steps only to a home that lists the change or speaks a later major: a home from before is followed with no step on its row, and an app from before neither follows nor answers the frame.
 A development or end-to-end run stands in its installed version with `INFINITARY_UPDATE_CURRENT_VERSION`, which its connection's hello says too, its update with `INFINITARY_MAC_UPDATE_STAND_IN`, and downloads that stop partway before one finishes with `INFINITARY_MAC_UPDATE_STAND_IN_FAILS`, how many (`tests/e2e/app-follows-home.spec.ts`).
+
+### Its work while its app updates
+
+macOS's installer replaces no app a process still runs from: it waits, or gives up, and the old version opens again.
+A Mac that joined in its window runs its work from the installed app itself,
+so a direct copy's update ends that work before the app quits and starts it again after,
+for Update and restart and for a followed version alike (`src/core/helper/workForUpdate.ts`;
+`Shell.quitForUpdate`,
+which the update driver asks for in `src/main/host/macUpdates.ts`).
+Work that runs from a copy of its own, which `installed.json` names, holds nothing up and runs on.
+
+1. The work folder gets a note, `stopped-for-update.json`, and a shell outside the app is left waiting five minutes to load the work's agent again.
+2. launchd lets the agent go.
+   The run it ends reads the note and gives its turns up to 15 seconds to stop where nothing is lost: the calls running finish and keep their results, and no other starts.
+   Each turn then ends as interrupted, as at any restart there, so the home runs it again with no attempt spent.
+3. The app quits only once the run's process has ended and launchd no longer holds the agent.
+   A run that has not ended in 30 seconds is started again,
+   the app stays open and the update stays ready to try again;
+   so it does when someone came back to a Mac that follows its home while the work was ending.
+
+The note is what starts the work again, and a run that takes the work folder removes it:
+
+- The next window to open,
+  on the new version or the old one,
+  sets the work up as it opens,
+  whichever first mate it shows,
+  without waiting for its home to answer,
+  since the work was running when the update stopped it.
+- An update that does not go ahead, such as a relaunch the installer refuses, starts it at once.
+- With neither,
+  as when the app ended partway,
+  the waiting shell loads the agent,
+  only while the note still names the stop it was left for,
+  so a shell from an earlier try starts nothing during a later install.
+
+A Mac its home removed meanwhile keeps no grant in the work folder, and nothing starts there again.
+Every way an update can go is checked on the real shell, driver and folder lock in `src/main/shell.workUpdate.bounded.test.ts`.
 
 ## Notifications
 

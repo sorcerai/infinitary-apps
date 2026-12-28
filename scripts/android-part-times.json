@@ -73,7 +73,8 @@
     "push-doze": 60000,
     "settings-pages": 247380,
     "call": 94553,
-    "big-home": 193320
+    "big-home": 193320,
+    "panels-folded": 146253
   },
   "phone-low": {
     "scene-tier": 99000
@@ -114,6 +115,7 @@
     "stylus": 64000,
     "settings-pages": 271101,
     "call": 86561,
-    "big-home": 193353
+    "big-home": 193353,
+    "panels-folded": 196496
   }
 }

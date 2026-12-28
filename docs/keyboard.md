@@ -364,7 +364,7 @@ The main process's own commands, the size keys, are never refused by the page.
 - `cards.choice-1` through `cards.choice-4` press the shown card's footer buttons (`choiceOrder` in `src/renderer/src/cards/footerGroups.ts`). ⌘1 is always the card's default, wherever it is drawn, so a person can learn one key for the recommended step (the captain's ask: "the default should always be cmd+1, and the number should grow from the right to the left"). ⌘2, ⌘3 and ⌘4 take the other buttons from the right edge leftward, quiet actions included; a card with no default starts ⌘1 at its rightmost button.
   On Linux Ctrl takes ⌘'s place.
   A fifth button has no key.
-  On a merge card, the key for Discard opens the same inline question as a click, with focus on Cancel.
+  On any card, the key for a button that discards the task opens the same inline question as a click, with focus on Cancel.
   Critique, Advise and Review carefully carry a chevron of their own beside their words:
   a Tab stop after the button,
   where ↓ opens the model menu,
@@ -503,6 +503,8 @@ The main process's own commands, the size keys, are never refused by the page.
   Command search also lists Show your first mate on each kept one by its computer's name.
 - On the iPhone and iPad, ⇧⌘P opens the Filter sheet with focus on the checked row, where the arrows move, Return or Space picks and Escape closes, and Show all projects is a View menu command with no key; holding ⌘ on an iPad lists both, and ⌘I still opens Settings at Your computer (`docs/ios.md`, "The project filter").
   Android has no menu bar, so its app gives Show all projects Ctrl+Alt+Shift+P and lists it with the other commands in Android's own shortcut list (`docs/android.md`, "Keyboard").
+- On an iPad ⌥⌘2 opens the model menu of the shown card's Critique, Advise or Review carefully, where the arrows move, Return picks and Escape closes (`docs/ios.md`, "The review button's model menu").
+  On Android Tab goes from the button's words to its chevron, and Enter or Space opens the menu there.
 - On the iPhone and iPad, Report this card and Report this reply are View menu commands with no key, since a long press has no key; in the Report sheet the arrows move through the reasons, Return or Space picks, ⌘Return sends and Escape closes (`docs/ios.md`, "Reporting a model's words").
   Android opens the reply's Report with the context-menu key or Shift+F10 on the strip's round (`docs/android.md`, "Reporting a model's words").
 - On the iPhone and iPad, Share card as a link and Show what came in from the link are View menu commands with no key, which open the shown card's Share sheet or From the link; in either sheet Tab walks its controls, Return in Words to hide hides what is typed and Escape closes (`docs/card-links.md`, "Sharing from a phone").

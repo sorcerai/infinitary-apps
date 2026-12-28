@@ -43,8 +43,8 @@ class PhoneCard private constructor(val value: JsonObject, internal val worded: 
         }
 
     /**
-     * The computer's line on a card its author ended (INF-3071), in the app's language from the fact saved beside it, as
-     * the Mac's `endedLineWords` and the iPhone's `endedLine`; the English as saved on a card ended before that fact.
+     * The computer's line on a card its author or its task's close ended, in the app's language from the fact saved
+     * beside it, as the Mac's `endedLineWords` and the iPhone's `endedLine`; the English as saved on a card ended before that fact.
      * Null on a card not ended.
      */
     val endedLine: String?
@@ -240,7 +240,7 @@ class PhoneCard private constructor(val value: JsonObject, internal val worded: 
 
     /**
      * The lines the card's back shows, as the iPhone's `messages`: a past card's own, or else the computer's [thread]. A card
-     * its author ended carries the computer's app line among them by when it ended (INF-3071), so a line written after it,
+     * its author or its task's close ended carries the computer's app line among them by when it ended, so a line written after it,
      * naming the work a reply started, reads under it.
      */
     fun messages(thread: JsonElement?): List<JsonElement> {

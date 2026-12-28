@@ -20,6 +20,10 @@ Releases are **properly signed and notarized**, never ad-hoc signed (captain-dir
   Native evidence uploads for future github.com changes additionally reach `https://uploads.github.com/user-attachments/assets` through the task-scoped forge capability and the app's own sign-in, with redirects refused (`docs/forge.md`, "Saved change stories").
   Future gitlab.com merge requests upload theirs to the same `https://gitlab.com/api/v4` with that host's sign-in, as multipart `POST /projects/<id>/uploads`, with redirects refused; a self-hosted server's own host sends none.
   Direct-install updates, Linux updates and paired-computer downloads read the build-owned `downloads.getinfinitary.com` HTTPS feed and immutable release files (`docs/alpha.md`, “Download storage”), with the public tap retained for historical versions and before the download host exists.
+  A copy updating itself fetches the same release file from `https://github.com/infinitary-labs/infinitary-apps/releases/download/`,
+  following GitHub's redirect to its release-asset storage,
+  when that host crawls or fails (`docs/alpha.md`,
+  "An update that crawls").
   When the person presses Add or Update for a Mac reached by its address, that Mac may download this computer's published version from that download service or the public tap's GitHub release, following HTTPS redirects to its release-asset storage and checking the published SHA-256 and the release publisher's signature before starting the app.
   The same download, with the same checks, is made by a Mac a command added when the person presses Update and it takes the download order, and by the command for another Mac after the person there types yes (`docs/devices.md`, "Downloading over the connection" and "Joining by a command").
   A call with the first mate reaches the live voice model the person picked,
@@ -183,7 +187,21 @@ flowchart TB
 **The loop.**
 Every user turn goes to the **first mate agent** - one persistent model session (a rolling record under `userData/firstmate/`, resumed across restarts) whose system prompt decides per turn: **answer** (a note card), **ask** (one concise decision card), **steer** (route feedback to a running crewmate), or **spawn** (write a brief and commission a crewmate).
 One message skips it (rev-16): `/feedback` while the first mate cannot answer, which the app turns into a feedback task itself (`docs/feedback.md`, "When the first mate cannot answer").
-The backend's built-ins stay off structurally (`builtins: "none"` on the seat's spec); every capability is an app-owned typed tool from the one tool spec (`FIRSTMATE_TOOLS`, `src/core/session/tools.ts`): `emit_card`, `close_card`, the crew tools (`spawn_crewmate` with queue gates, `steer_crewmate`, `interrupt_crewmate`, `settle_task`, `crew_status`), the task graph, the schedule tools (`schedule_prompt`, `cancel_schedule`) and typed lookups - no bash and no built-in file reads since contract v2.
+The backend's built-ins stay off structurally (`builtins: "none"` on the seat's spec);
+every capability is an app-owned typed tool from the one tool spec (`FIRSTMATE_TOOLS`,
+`src/core/session/tools.ts`),
+which the seat runs as a command (`docs/axi-commands.md`,
+"The first mate's commands"):
+`emit_card`,
+`close_card`,
+the crew tools (`spawn_crewmate` with queue gates,
+`steer_crewmate`,
+`interrupt_crewmate`,
+`settle_task`,
+`crew_status`),
+the task graph,
+the schedule tools (`schedule_prompt`,
+`cancel_schedule`) and typed lookups - no bash and no built-in file reads since contract v2.
 With its commands on, two read-only verbs, `infinitary-project-axi read` and `search`, read inside one project's folder; any wider reading is a crewmate's job (`docs/orchestrator-contract.md`, `docs/axi-commands.md`, "The first mate's reads").
 Its model is one fixed user-visible setting with a subscription-derived default, never dynamic routing.
 
@@ -350,7 +368,9 @@ Non-negotiable baseline (enforced by a startup assertion in dev builds):
   INF-2321's accepted amendment retains the exact-item permission check; Apple-first alone cannot guarantee a silent background read.
   The core never shells out to `/usr/bin/security`, and no credential reaches the reader process’s stdout, logs or the renderer.
 - **First mate filesystem jail**: the seat does not roam, and it reads only inside a project's folder.
-  `seatSessionSpec` (`src/core/orchestrator/seat.ts`) sets `builtins: "none"`; Pi maps that to `noTools: "builtin"` and serves only the spec's typed tools (`openRolling` in `src/core/pi/session.ts`), and the Claude seat passes `tools: []` (`claudeSessionOptions` in `src/core/claude/claudeSessionOptions.ts`).
+  `seatSessionSpec` (`src/core/orchestrator/seat.ts`) sets `builtins: "none"`;
+  Pi maps that to `noTools: "builtin"` and serves only the spec's own tools (`openRolling` in `src/core/pi/session.ts`),
+  and the Claude seat passes `tools: []` (`claudeSessionOptions` in `src/core/claude/claudeSessionOptions.ts`).
   There is no built-in `read`, `grep`, `find`, or `ls`.
   With its commands on, the seat holds two read-only verbs, `infinitary-project-axi read` and `search`, which take every path to its real location and answer nothing outside the named project's folder (`src/core/workspace/projectReads.ts`); with them off it holds no read.
   Reading beyond those is a crewmate's job (`docs/orchestrator-contract.md`). rev-4's Q1 jailed read-only tools are not what production runs.
@@ -991,7 +1011,14 @@ Phases 0-8 were implemented: Pi, then Claude Max, then Cursor; Cursor was remove
 - **Per-account quota + usage ledger**: the sensor fetches once per enabled account through that account's own runtime; snapshot rows carry `accountId`; `usage_events` records cost per account from session `turn_end` events, including a turn a close, escalation, purge or quit cut mid-work (`docs/claude-client.md`, the crewmate on Claude).
   A tool whose call runs a model request of its own puts that request's usage on its result, and the call's `tool_end` books it on the task's account and model as a turn is booked: a Codex crewmate's `web_search`, whose search-only one-shot session runs on the crewmate's own Codex runtime (`src/core/pi/codexSearch.ts`; `docs/task-browser.md`, "Finding pages without the browser").
   **No proxy anywhere** - direct injection is the only delivery mechanism.
-- **Selection** (`src/core/routing/accountPolicy.ts` + `accountRouter.ts`): after routing picks the model, a pure policy picks the account - headroom first, uncertainty stays eligible (LRU rotation), pins win while healthy, the flagship is protected by a reserve floor; every decision lands in `account_decisions` with reasons.
+- **Selection** (`src/core/routing/accountPolicy.ts` + `accountRouter.ts`):
+  after routing picks the model,
+  a pure policy picks the account - headroom first,
+  uncertainty stays eligible (LRU rotation),
+  pins win while healthy except that a nearly spent one gives way for crew work (`docs/quota.md`,
+  "Which account serves"),
+  the flagship goes last;
+  every decision lands in `account_decisions` with reasons.
   A `burnGapMultiple` tiebreak seam waits for the sensor to expose it.
 - **Injection**: the crewmate's account; the supervisor's `bind` (a `SessionBinder`, `src/core/session/binding.ts`) resolves it to the account's `ModelRuntime` on Pi, or the account itself on Claude.
   Spawn and resume are the only attachment points; resume re-checks the account and moves to a sibling with a feed line.

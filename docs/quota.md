@@ -393,7 +393,17 @@ One function builds that shape on every computer (`ownAccountFacts`): the home r
 Only the home picks, on this Mac and for every computer, so a computer that runs work keeps nothing of the pick.
 
 - An account serves when it is on, signed in, needs no new sign-in and nothing withholds it: on a computer that runs work, a missing or outdated client its row names, or a standing refusal or lost sign-in, withholds it as the vault withholds its own.
-- The Prefer for crew work pin wins while it serves and its allowance is not spent.
+- The Prefer for crew work pin wins while it serves and its allowance is not spent, with one exception for crew work (`healthierThanPin` in `src/core/routing/accountPolicy.ts`).
+  A pin with 10% or less left (the near-floor band) gives way to the provider's other crew accounts while one of them is in the room or conserve band,
+  so the provider is ranked on that account and keeps the work.
+  It never gives way to the first mate's account, an account whose allowance is unknown or one on credits; with no such account it wins as before.
+  Decision-model picks and providers with one active account keep the pin.
+  Activity says the switch once as it starts,
+  naming both accounts and,
+  off this Mac,
+  the computer (`PreferredSwitches`):
+  the saved `preferred-switches` setting keeps it standing across a restart until a crew pick reads the account above 10% for the model that started it,
+  or finds another account preferred.
 - Otherwise the allowance band, then spend priority, then headroom rank the rest, an account whose allowance is spent passed over; accounts whose allowance is unknown or tied take turns, the least recently picked first.
   The home keeps when it last picked each account, its own by its id and a computer that runs work's by its key (`SelectionMarks`, `<accountId>@<deviceId>`); an account's first read after a restart takes its newest pick from the home's decision record (`DecisionStore.lastAccountPick`), so equal accounts keep taking turns across a restart on every computer.
 - The work already running on each account counts against its reading on every computer (`PlacedWorkScores`): a task on a computer that runs work charges that computer's reading of its account, never the home's.

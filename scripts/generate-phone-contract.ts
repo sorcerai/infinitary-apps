@@ -122,6 +122,8 @@ const cardRequests = {
   noteDone: "inf:cards:note-done",
   // INF-5445 piece 2: each open card's unsent draft, read at each welcome and changed once the captain pauses.
   drafts: "inf:cards:drafts", draft: "inf:cards:draft",
+  // What a review button's model menu lists, read each time the captain opens it.
+  reviewModels: "inf:cards:review-models",
   // INF-7850 part 2: a card's file for the captain, a piece of 1 MB at a time, which the phone opens in its viewer.
   file: "inf:cards:file",
   // A crewmate's card held for its close-out, a card away for its critique or advice among them, brought forward on a tap.
@@ -186,6 +188,10 @@ try {
   // sent once they pause for the Mac's own quiet period.
   const { CARD_DRAFTS: cardDraftsChange } = await runner.import<typeof import("../src/shared/cardDrafts.ts")>(join(REPO_ROOT, "src/shared/cardDrafts.ts"));
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${cardDraftsChange}.md`))) throw new Error(`No contract change ${cardDraftsChange}`);
+  // The phone draws a review button's model menu, sends its pick and shares the pick with the card's draft, once both list
+  // this change: a home without it reads a press and a draft strictly.
+  const { REVIEW_MODEL_MENU: reviewModelMenuChange } = await runner.import<typeof import("../src/shared/reviewModels.ts")>(join(REPO_ROOT, "src/shared/reviewModels.ts"));
+  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${reviewModelMenuChange}.md`))) throw new Error(`No contract change ${reviewModelMenuChange}`);
   // INF-6817 piece 2: a phone lists it, and tells a home that lists it too how long its catch-up took to show.
   const { CATCH_UP_SHOWN: catchUpShownChange } = await runner.import<typeof import("../src/shared/connection.ts")>(join(REPO_ROOT, "src/shared/connection.ts"));
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${catchUpShownChange}.md`))) throw new Error(`No contract change ${catchUpShownChange}`);
@@ -414,6 +420,7 @@ public enum PhoneContract {
     public static let cardAnsweredByCrewmate = ${JSON.stringify(answeredByCrewmateChange)}
     public static let settingsCurrent = ${JSON.stringify(settingsCurrentChange)}
     public static let cardDrafts = ${JSON.stringify(cardDraftsChange)}
+    public static let reviewModelMenu = ${JSON.stringify(reviewModelMenuChange)}
     public static let feedPushStamp = ${JSON.stringify(feedPushStampChange)}
     public static let choiceAttachments = ${JSON.stringify(choiceAttachmentsChange)}
     public static let catchUpShown = ${JSON.stringify(catchUpShownChange)}
@@ -718,7 +725,7 @@ public enum PhoneContract {
       frameParts: partsChange, cardAnnotations: annotationsChange, boardWithoutClosed: boardWithoutClosedChange,
       secretsAsk: secretsAskChange, secretsBring: secretsBringChange, secretBringCardPrefix: bringCardPrefix,
       cardAnswerSkipped: answerSkippedChange, cardAnsweredByCrewmate: answeredByCrewmateChange, settingsCurrent: settingsCurrentChange,
-      cardDrafts: cardDraftsChange, feedPushStamp: feedPushStampChange, choiceAttachments: choiceAttachmentsChange, catchUpShown: catchUpShownChange,
+      cardDrafts: cardDraftsChange, reviewModelMenu: reviewModelMenuChange, feedPushStamp: feedPushStampChange, choiceAttachments: choiceAttachmentsChange, catchUpShown: catchUpShownChange,
       removalNotice: removalNoticeChange,
     }).map(([name, value]) => ktConst(name, value)),
     ktConst("draftQuietMs", DRAFT_QUIET_MS),

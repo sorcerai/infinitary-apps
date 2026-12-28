@@ -99,7 +99,13 @@ A question that needs a structured answer uses the questions in the body ([decis
   Prerequisite draft publication still uses its own exact-action card.
   A version's gaps share one host-drawn checklist whose ticked rows the click accepts, on a card with no script or field of its own.
   An accepted gap lasts until its check fails or leaves the list.
-- A crewmate's consent ask marks its yes with `emit_card.allows` (`docs/delivery-rigor.md`, "What the captain already allowed"): only the captain's own click on that ordinary action keeps the yes, and the yes is served as already allowed to the task, its reviewer, a stronger-model retry and a takeover of its work until the captain's words take it back through the first mate.
+- A crewmate's consent ask marks its yes with `emit_card.allows` (`docs/delivery-rigor.md`,
+  "What the captain already allowed"):
+  only the captain's own click on that ordinary action keeps the yes,
+  and the yes is served as already allowed to the task,
+  its reviewer,
+  a stronger-model retry and a takeover of its work until the captain's words take it back through the first mate.
+  An independent review's card takes no such mark, except for its own stopped call: a live check's yes is asked on the builder's check card (`reviewYesRefusal`).
   On a card that asks a question with options,
   `allows.when` names the answers that mean yes:
   any one of them keeps the yes,

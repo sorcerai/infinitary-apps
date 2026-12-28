@@ -140,6 +140,7 @@ Lần kiểm tra đó không gửi nội dung nào của bạn và không gửi 
 Lần kiểm tra đầu tiên mỗi ngày, và lần đầu tiên mỗi tháng, cũng cho biết đó là lần đầu tiên, để Infinitary Labs có thể đếm số máy tính dùng Infinitary.
 Việc này diễn ra bất kể công tắc **Chẩn đoán** đang thế nào, và bản cài bằng Homebrew không gửi thông tin này.
 Ứng dụng chỉ tải phiên bản mới xuống khi bạn chọn cập nhật.
+Nếu lượt tải đó chậm hoặc bị ngắt, Infinitary có thể lấy cùng tệp đó từ GitHub, khi ấy GitHub thấy địa chỉ internet nơi yêu cầu được gửi đi, như mọi trang web khác.
 Bạn cũng có thể tự nhấn **Kiểm tra bản cập nhật**.
 Xem [Cập nhật và gỡ bỏ Infinitary](/vi/update-and-remove/).
 

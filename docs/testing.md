@@ -1022,7 +1022,8 @@ never every test either change edited:
 a test file that clashed,
 and the test files of a source file that clashed;
 a clash in a journey,
-phone or generated file runs the check that owns it ("What a task branch requests") or regenerates the file with its script.
+phone or generated file runs the check that owns it ("What a task branch requests"),
+or regenerates the file with its script on `main` and keeps the version's copy on a batch or practice version ([Stale generated files](testing/stale-generated-files.md)).
 Run them together as `pnpm test --focused <test files>` directly, never inside `infinitary-load-axi run`,
 which puts the command in the line the focused run bypasses ([Focused tests beside the heavy-run line](testing/focused-tests.md)).
 Then push, read the branch checks and declare the repair; the batch's own checks run everything else beside the other changes.
@@ -1530,7 +1531,7 @@ Infinitary waits for the verdict instead of holding on an unplaced hosted-runner
 After that attempt ends, it clears only the exact verified cancellation named by a passing `[infinitary-recovery]` job's notice and backed by its own distinct passing replacement job in that same attempt (`docs/forge.md`, "A held batch").
 Every unrelated failure still blocks.
 An alpha cut, a rehearsal's too, makes the same retry in `release.yml` (`planCutMacRetry` in `scripts/batch-mac-retry.mjs`) once its desktop checks end, its reading waiting out GitHub not answering the same way.
-Since the cut confirms no failed test (`docs/alpha.md`, "Failed alpha checks"), it retries only when no job of the cut failed and every desktop check that neither passed nor skipped is a hosted Mac lane GitHub never placed.
+A cut's lane confirms its own failed tests ("Failed alpha checks" in `docs/alpha.md`) and the cut makes this retry only when no job of the cut failed and every desktop check that neither passed nor skipped is a hosted Mac lane GitHub never placed.
 A passing retry then stands for the desktop checks in the update check's, the upload's and the publication's conditions; a retry GitHub again never places, or one that fails, holds the cut as the first refusal did, and a failed retry lane stops the cut like any failed job.
 GitHub still ends a recovered cut's run failed, though it published.
 `unplaced-jobs.yml` starts when a batch pull request's run of `batch-pull-request.yml` ends without passing, and reads the attempt that ended (`scripts/unplaced-jobs.mjs`).
@@ -1539,7 +1540,10 @@ The rerun is a new attempt of the same run, so the app reads the checks running 
 Any other ended job reruns nothing, since a rerun does not answer it: a failed test, or a check cancelled by a newer version of the batch or by the batch's own stop; the repair reads that run as before, the job GitHub never placed included.
 It asks at most twice for one run, so the run's third attempt is its last, only while the batch's pull request is open at the run's version, and never once the run has run again, so a repair's own rerun is never doubled; a rerun GitHub refuses because the run started again first counts as that rerun.
 The runner policy is unchanged: the rerun asks for the same kind on the same queue, and the desktop journeys keep the project's Macs.
-Main's check, an alpha cut and an outside pull request never start it, since a main check is never retried and an outside run waits for a maintainer's approval.
+Main's check,
+an alpha cut and an outside pull request never start it,
+since a main check is never retried and an outside run waits for a review's pass (`docs/public-ci.md`,
+"Starting a reviewed version").
 GitHub runs a `workflow_run` workflow from the default branch, so it checks out only `scripts/unplaced-jobs.mjs` and `scripts/batch-pull.mjs` from there, never the batch's code, reads jobs and annotations from GitHub as data, holds only Actions writes and check and pull request reads, uses no secret beyond its own token, and runs on GitHub's hosted Ubuntu.
 Its job summary names each job GitHub never placed and why it reran or did not.
 Started by hand with a batch run's id, and an attempt when wanted, it is a dry run: its summary says what it would do, and it reruns nothing.
@@ -1616,6 +1620,8 @@ is never a main push),
 `Every four hours` (the App Store watch),
 `Every 30 minutes` (the timer of GitHub's side of intake,
 `docs/public-ci.md` "Intake"),
+`Every 15 minutes` (the start of reviewed outside checks,
+`docs/public-ci.md` "Starting a reviewed version"),
 `Hourly` (the registry's start of what waits,
 `docs/public-ci.md` "The registry"),
 `Agreement check` (the start of a listing that waited for the contributor agreement,
@@ -2031,7 +2037,7 @@ The step then names that version as its `batch` output and in a notice,
 `Checked in the batch`,
 and every later step skips except the code checks' setup,
 release notes check (`docs/testing/release-notes-on-a-batch.md`),
-install, `pnpm check` and job order step, with the stand-ins it starts (`docs/testing/job-order.md`),
+install, `pnpm check` (`docs/testing/stale-generated-files.md`) and job order step, with the stand-ins it starts (`docs/testing/job-order.md`),
 which run measured from that version,
 so its ledger checks,
 such as the raw-words count,
@@ -2649,7 +2655,10 @@ Build again once it has finished or been stopped; `pnpm exec playwright test <sp
 
 ## Copying a real record for a lab run
 
-Before a proof or probe runs product code on a copy of the real data folder, make every link resolve inside the copy or remove it.
+Before a proof or probe runs product code on a copy of the real data folder,
+take the saved record with `pnpm copy:record`,
+never a clone (`docs/testing/copying-a-live-record.md`),
+and make every link resolve inside the copy or remove it.
 Before each step, resolve its paths with `realpath` (resolve the parent for a path not yet created) and stop if any fall outside the copy.
 Compare `git status` in the real working copies before and after the run, not just in the copy.
 
@@ -3192,7 +3201,7 @@ It reads five things:
   The printed numbers are the medians of the five.
 - **Requests.**
   Every model request a typed `hi` causes, and every one a read-only question about two named files in a seeded project causes, from its Enter until no request has arrived for three seconds and the first mate is idle (for the question, until the first mate's turn that answers it ends, so a later wake of the first mate is not counted): who asked, the model, the number of tools and the characters of its system text, its tools and its messages.
-  Once with the first mate on Claude through its own client, and once on the stand-in's provider through Pi, each with the first mate's commands on, as an alpha build serves them (`docs/axi-commands.md`, "The switch").
+  Once with the first mate on Claude through its own client, and once on the stand-in's provider through Pi, each with the first mate's commands (`docs/axi-commands.md`, "The first mate's commands").
   The stand-in answers the question the way the first mate does with its commands on (`scripts/board/readQuestion.ts`): one line reads both files through `infinitary-project-axi read`, the next shows the answer on its own card, and its closing words end the turn, three first mate requests and no crewmate, so a change to how the app answers such a question changes that script in the same change.
   It answers the hello the same way (`scripts/board/hello.ts`): one answer holding the first mate's words and a greeting's emote mark.
   The boxed Claude client runs with its switch for non-essential traffic on, which also skips the client's own session-title request, so that request never shows here.

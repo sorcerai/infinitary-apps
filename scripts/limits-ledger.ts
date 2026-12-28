@@ -594,6 +594,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     PANEL_CARD_DATA_MAX_BYTES: physical("refused in words naming the bound; send smaller data"),
     PANEL_CARD_KEPT_MAX_BYTES: physical("refused in words naming the bound; keep less"),
   },
+  // A collapsed panel's header is a rail or a phone wide (docs/ui-plugins.md, "A collapsed panel speaks for itself").
+  "src/shared/plugins/panelSummary.ts": {
+    PANEL_SUMMARY_PARTS_MAX: physical("refused in words naming the bound; the panel says fewer parts"),
+    PANEL_SUMMARY_TEXT_MAX: physical("refused in words naming the bound; the panel says a shorter part, or a line"),
+    PANEL_SUMMARY_LINE_MAX: physical("refused in words naming the bound; the panel says a shorter line"),
+  },
   "src/shared/releaseTracking.ts": {
     // The captain chose up to three asks, 30 or more days apart, on INF-6429.
     STAR_ASKS_MAX: {

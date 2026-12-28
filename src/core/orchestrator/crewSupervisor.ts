@@ -17,7 +17,6 @@ import {
   taskPolicyEditsSchema,
 } from "@shared/taskPolicies";
 import { RIGOR_WORDS } from "@shared/vocabulary";
-import type { AppToolWordsMode } from "../axi/appToolWords";
 import { resolveFirstmateCardId } from "../pi/cardTool";
 import type { PlacedHost } from "../placed/crewMachines";
 import type { HoursEnd } from "../placed/hoursEnd";
@@ -785,7 +784,6 @@ export class CrewSupervisor {
         this.sessions.deliverHandover(taskId, path, name, sha256),
       knowledgeFor: (taskId) => this.toolHooks.knowledgeFor(taskId),
       backendOf: (taskId) => this.tasks.get(taskId)?.backend,
-      wordsOf: (taskId) => this.appToolWordsOf(taskId),
       workspaceRetired: (taskId) => this.settling.closing.workspaceRetired(taskId),
       ruleNotesSection: (taskId) =>
         this.ruleNotes?.briefSection(taskId) ?? Promise.resolve(undefined),
@@ -1570,10 +1568,6 @@ export class CrewSupervisor {
     this.placedSessions.followFolder(taskIds, from, to);
   }
 
-  appToolWordsOf(taskId: string): AppToolWordsMode {
-    return this.placedSessions.appToolWordsOf(taskId);
-  }
-
   reportHeard(taskId: string): number | undefined {
     return this.placedSessions.reportHeard(taskId);
   }
@@ -1689,7 +1683,7 @@ export class CrewSupervisor {
   /** The corner only puts a card aside (INF-2794); it never reaches the card's author. */
   close(cardId: string): void {
     // An ended card's minus closes it: nothing on it can wait (INF-3071).
-    if (this.cards.ended.close(cardId)) return;
+    if (this.cards.ended.closedByCaptain(cardId)) return;
     const card = this.cards.shown(cardId);
     if (card) this.cards.dismiss(card);
   }
@@ -1704,7 +1698,7 @@ export class CrewSupervisor {
     // words go as the reply its field already sends, before it closes.
     if (this.cards.ended.has(cardId)) {
       if (words) this.cardActions.replyWithEndedClose(cardId, words);
-      this.cards.ended.close(cardId);
+      this.cards.ended.closedByCaptain(cardId);
       return;
     }
     const card = this.cards.shown(cardId);

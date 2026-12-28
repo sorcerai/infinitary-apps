@@ -156,6 +156,8 @@
   "crewmatePlaceholderIdle": "Cho thủy thủ biết cần làm gì tiếp theo",
   "crewmatePlaceholderWorking": "Nhắn gì đó cho thủy thủ; nó sẽ đọc ở bước tiếp theo",
   "crewmatePlan": "Kế hoạch",
+  "crewmatePreferredPassedOver": "Công việc mới của thủy thủ đoàn giờ chạy trên {to}: {from}, tài khoản {provider} bạn ưu tiên, còn {floor}% hoặc ít hơn",
+  "crewmatePreferredPassedOverThere": "Trên {computer}, công việc mới của thủy thủ đoàn giờ chạy trên {to}: {from}, tài khoản {provider} bạn ưu tiên, còn {floor}% hoặc ít hơn",
   "crewmateProgress": "Tiến độ",
   "crewmateQueued": "đang xếp hàng",
   "crewmateReport": "Báo cáo",

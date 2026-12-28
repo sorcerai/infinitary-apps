@@ -156,6 +156,8 @@
   "crewmatePlaceholderIdle": "乗組員に次の作業を伝える",
   "crewmatePlaceholderWorking": "乗組員に伝えます。次のステップで届きます",
   "crewmatePlan": "プラン",
+  "crewmatePreferredPassedOver": "乗組員の新しい作業は {to} を使います。優先している {provider} アカウント {from} の残りが{floor}%以下になったためです",
+  "crewmatePreferredPassedOverThere": "{computer} では、乗組員の新しい作業は {to} を使います。優先している {provider} アカウント {from} の残りが{floor}%以下になったためです",
   "crewmateProgress": "進捗",
   "crewmateQueued": "待機中",
   "crewmateReport": "報告",

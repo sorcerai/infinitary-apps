@@ -643,6 +643,17 @@ export type IntegrationBinding = {
     input: unknown,
     taskId: string,
   ) => Promise<string | undefined>;
+  /**
+   * What a call's card says its yes covers, where the place must be asked for
+   * the name, in place of its scope's own words: the same scope, read before
+   * the ask is kept. A refusal answers the call, and no card is raised.
+   * Answering nothing, or absent, the scope's words stand.
+   */
+  scopeWords?: (
+    id: string,
+    action: string,
+    input: unknown,
+  ) => Promise<{ words: string } | { refused: IntegrationAnswer } | undefined>;
   /** Look for one event since the cursor (null: start from now). */
   look?: (
     id: string,

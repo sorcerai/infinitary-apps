@@ -7,6 +7,7 @@ import {
   type ClaudeAccessSource,
 } from "@shared/claudeAccess";
 import { NEEDS_REAUTH_CONSEQUENCE, restoreAccountEffect } from "@shared/credentialHealth";
+import { type ReplyRefused, replyRuleSaid } from "@shared/customReplyRules";
 import { HERE } from "@shared/deviceNames";
 import { deviceForgeSignInBody } from "@shared/deviceSetup";
 import {
@@ -683,7 +684,13 @@ export function forgeSignInCard(
   options: {
     reauth?: boolean;
     cli?: boolean;
-    there?: { deviceId: string; project: string; place: PlaceWords };
+    there?: {
+      deviceId: string;
+      project: string;
+      place: PlaceWords;
+      /** The host's number for the account the project uses, when it records one. */
+      account?: string;
+    };
     /** The title names this computer, as a card for one of several accounts does. */
     here?: boolean;
   } = {},
@@ -704,7 +711,11 @@ export function forgeSignInCard(
           effect: {
             kind: "open",
             target: "projects",
-            forgeSignInOn: { deviceId: there.deviceId, host },
+            forgeSignInOn: {
+              deviceId: there.deviceId,
+              host,
+              ...(there.account ? { account: there.account } : {}),
+            },
           },
         },
       ],
@@ -793,23 +804,31 @@ export function firstmateRefusedCard(input: {
   provider: string;
   /** The provider's own words, as the failure card shows them. */
   error: string;
+  /** The app itself refused what the model sent, so the card names the rule in place of the provider's words. */
+  replyRefused?: ReplyRefused;
   other?: { provider: string; id: string; name: string };
 }): HostCard {
-  const { model, provider, error, other } = input;
+  const { model, provider, error, replyRefused, other } = input;
+  const problem = replyRefused && replyRuleSaid(replyRefused);
+  const stopped = problem
+    ? said("cardFirstmateReplyRefusedStopped", { model, problem })
+    : said("cardFirstmateRefusedStopped", { provider, model });
   const move = other ? said("cardPicturesUnreadMove", { model: other.name }) : undefined;
   const settings = said("cardPicturesUnreadSettings");
   const retry = said("cardBodyRetry");
   const way = other
     ? said("cardFirstmateRefusedMove", { model: other.name })
-    : said("cardFirstmateRefusedNoOther");
+    : problem
+      ? said("cardFirstmateReplyRefusedNoOther")
+      : said("cardFirstmateRefusedNoOther");
   return hostCard({
     id: FIRSTMATE_FAILURE_CARD_ID,
     title: FIRSTMATE_FAILURE_TITLE,
     meta: FIRSTMATE_CARD_META,
     body: [
-      `<p>${saidMark(said("cardFirstmateRefusedStopped", { provider, model }))}</p>`,
+      `<p>${saidMark(stopped)}</p>`,
       `<p>${saidMark(way)}</p>`,
-      `<p class="inf-muted">${escapeHtml(error)}</p>`,
+      ...(problem ? [] : [`<p class="inf-muted">${escapeHtml(error)}</p>`]),
       cardWordsMark([move ?? settings, retry]),
     ].join(""),
     actions: [

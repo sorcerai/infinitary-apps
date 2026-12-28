@@ -156,6 +156,8 @@
   "crewmatePlaceholderIdle": "告诉船员接下来做什么",
   "crewmatePlaceholderWorking": "告诉船员一些事；它会在下一步时听到",
   "crewmatePlan": "计划",
+  "crewmatePreferredPassedOver": "新的船员工作现在改用 {to}：你优先使用的 {provider} 账户 {from} 剩余 {floor}% 或更少",
+  "crewmatePreferredPassedOverThere": "在 {computer} 上，新的船员工作现在改用 {to}：你优先使用的 {provider} 账户 {from} 剩余 {floor}% 或更少",
   "crewmateProgress": "进度",
   "crewmateQueued": "排队中",
   "crewmateReport": "汇报",

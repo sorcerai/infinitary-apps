@@ -59,6 +59,7 @@ Veja [Seus outros computadores](/pt-br/your-other-computers/).
 Sair do GitHub interrompe clones privados e solicitações de pull até você fazer login de novo.
 
 Para adicionar outra conta no mesmo host de código, pressione **GitHub** de novo, ou o botão do host, e faça login na página dele com a outra conta.
+Em outro computador que roda trabalho para você, pressione **GitHub** no grupo desse computador depois que ele estiver com login feito, e faça login com a outra conta.
 Cada conta é uma linha própria, com o nome do seu usuário, com seu próprio **Commits como** e suas próprias regras e aprovações.
 Cada projeto usa uma delas; veja [Projetos](/pt-br/projects/#several-accounts-on-one-host).
 Remover uma conta que projetos usam lista esses projetos primeiro: mova-os para outra conta ou deixe as tarefas deles esperando até que essa conta faça login de novo.
@@ -297,6 +298,7 @@ O convite dele não pede nenhum ajuste de moderação, cargos, canais ou servido
 
 Seu imediato e sua tripulação alcançam estas ações do Discord: listar os servidores e os canais que o bot vê, ler mensagens, uma mensagem pelo link dela, threads, fixados e um membro, pesquisar as mensagens de um servidor e salvar um anexo como arquivo, que leem; publicar uma mensagem, uma resposta ou uma mensagem nas suas próprias mensagens diretas e iniciar uma thread, que enviam; e adicionar uma reação, editar a própria mensagem do bot e excluí-la, que alteram.
 **Permitir nesta tarefa** e **Sempre permitir aqui** em uma publicação cobrem aquele único canal, então publicar em outro canal ainda pergunta a você.
+Quando sua tripulação escreve em uma publicação de um fórum, o cartão pode perguntar pelo fórum inteiro: ele diz o nome do fórum, e o seu sim passa a cobrir todas as publicações daquele fórum e nada fora dele.
 Excluir uma mensagem pergunta a você toda vez.
 Uma publicação só menciona os membros que nomeia, e nunca @everyone, @here ou um cargo.
 Suas mensagens diretas são as do dono do aplicativo; quando uma equipe do Discord é dona do aplicativo, a linha pergunta qual membro é você.
@@ -416,7 +418,7 @@ Uma linha aberta lista esses avisos marcados com **avisa**.
 - GitHub, GitLab, Bitbucket, Google e as ferramentas somente leitura de um servidor MCP: **A resposta muda**, para uma leitura que você nomeia, como um caminho do GitHub.
 - X: **Alguém menciona você**, de qualquer pessoa ou de um usuário do X que você indicar.
 - Slack: **Alguém responde em uma conversa encadeada**, em uma que você indica pelo link; **Uma mensagem é publicada em uma conversa**, em uma que você indica pelo ID ou link; e **Alguém menciona você**, em qualquer lugar ou em uma conversa, e uma mensagem direta para você conta como menção.
-- Discord: **Uma mensagem é publicada em um canal ou tópico**, em um que você indica pelo ID ou link; **Um tópico ou uma publicação no fórum é aberto**, em um canal de texto, de anúncios ou de fórum que você indica; **Alguém menciona você ou o bot**, em qualquer lugar que o bot lê ou em um servidor, e uma resposta a uma mensagem do bot conta como menção; e **Você envia uma mensagem direta ao bot**.
+- Discord: **Uma mensagem é publicada em um canal, tópico ou fórum**, em um que você indica pelo ID ou link, e um fórum abrange cada mensagem das suas publicações; **Um tópico ou uma publicação no fórum é aberto**, em um canal de texto, de anúncios ou de fórum que você indica; **Alguém menciona você ou o bot**, em qualquer lugar que o bot lê ou em um servidor, e uma resposta a uma mensagem do bot conta como menção; e **Você envia uma mensagem direta ao bot**.
 
 Uma automação do Slack olha a cada dois minutos em uma conversa encadeada ou conversa e a cada cinco nas menções, e suas próprias mensagens nunca a disparam, nem as que seu imediato e sua tripulação publicam.
 Para uma conversa encadeada ou uma conversa, você também pode indicar uma pessoa, para que só as mensagens dela a disparem.

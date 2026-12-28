@@ -27,12 +27,12 @@ import type { CrewCore } from "./crewCore";
 import { handedFold } from "./crewFolds";
 import type {
   HandedInput,
+  InterruptSource,
   SteerDelivery,
   SteerSource,
   TaskRuntime,
   UnreadSteer,
 } from "./crewRuntime";
-import { type InterruptSource, inTaskWords } from "./crewRuntime";
 import { retiredResumeText } from "./crewSessions";
 import { laneOrder } from "./crewTurns";
 import {
@@ -81,9 +81,6 @@ import {
  * reach line a task's own computer coming back announces. Shares the
  * crew's state through `CrewCore`.
  */
-/** A steer the task cannot take now, in `steerRefusal`'s words. */
-class SteerRefused extends Error {}
-
 /** A steer's source once checked: its card reference names a lifecycle. */
 type CheckedSteerSource = Omit<
   NonNullable<Parameters<CrewSteer["steerCrewmate"]>[3]>,
@@ -695,7 +692,7 @@ export class CrewSteer {
    * typed wake (the ladder's nudge) that renders to the words the crewmate
    * is steered with and the timeline records.
    */
-  steerInternal(
+  async steerInternal(
     taskId: string,
     body: WakeBody,
     given: SteerSource,
@@ -710,39 +707,6 @@ export class CrewSteer {
     held = false,
     onHeld?: (inboxId: number) => void,
     attachedFiles?: readonly MessageFile[],
-  ): Promise<SteerDelivery> {
-    // Rendered in the words the task's conversation names the app's tools in.
-    return inTaskWords(this.core.tasks.get(taskId), () =>
-      this.steerInWords(
-        taskId,
-        body,
-        given,
-        images,
-        attachments,
-        response,
-        behind,
-        held,
-        onHeld,
-        attachedFiles,
-      ),
-    ).catch((caught: unknown) => {
-      // A refusal answers the sender, so it is worded again outside the task's words.
-      if (!(caught instanceof SteerRefused)) throw caught;
-      throw new Error(this.steerRefusal(taskId, given.actor) ?? caught.message);
-    });
-  }
-
-  private async steerInWords(
-    taskId: string,
-    body: WakeBody,
-    given: SteerSource,
-    images: TurnImage[] | undefined,
-    attachments: readonly AttachmentRef[] | undefined,
-    response: ResponsePolicy | undefined,
-    behind: boolean,
-    held: boolean,
-    onHeld: ((inboxId: number) => void) | undefined,
-    attachedFiles: readonly MessageFile[] | undefined,
   ): Promise<SteerDelivery> {
     // Behind a hand-over still crossing, every steer is recorded now and read after it.
     const holds = held || this.handingOver(taskId);
@@ -1139,7 +1103,7 @@ export class CrewSteer {
     if (held) {
       if (!task?.session || task.turn.closing) {
         const refused = this.steerRefusal(taskId, given.actor);
-        if (refused) throw new SteerRefused(refused);
+        if (refused) throw new Error(refused);
       }
       noteSend(this.core, taskId, sender);
       const id = enqueue();
@@ -1229,7 +1193,7 @@ export class CrewSteer {
     }
     const refused = this.steerRefusal(taskId, given.actor);
     const record = this.core.options.tasks.get(taskId);
-    if (refused || !record) throw new SteerRefused(refused);
+    if (refused || !record) throw new Error(refused);
     noteSend(this.core, taskId, sender);
     if (given.actor !== "supervisor" && (this.waitsToStart(record) || this.opensNow(record))) {
       const queued = enqueue();

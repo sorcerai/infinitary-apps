@@ -55,6 +55,7 @@ Na aba desse computador em **Ajustes → Inteligência**, aperte **Claude** em *
 Cada conta guarda o login dela em uma pasta própria ali, e assim o login do Claude que um terminal ali usa continua como está.
 Para adicionar outra assinatura do Claude ali, aperte **Adicionar outra conta do Claude** e faça login do mesmo jeito.
 O trabalho que roda nesse computador usa as contas do Claude dele: primeiro a conta marcada com **Preferir para o trabalho da tripulação**, depois a que tiver mais franquia para gastar.
+Lá também, uma conta preferida com 10% ou menos restante dá lugar a uma com mais.
 O trabalho lá usa só as contas de lá cujo **Usar em** inclui o projeto dele.
 Quando uma conta de lá esgota a cota no meio de uma tarefa, as tarefas nela passam sozinhas, entre um turno e outro, para outra conta do Claude de lá com cota sobrando que o projeto delas pode usar, e o trabalho continua naquele computador.
 **Desconectar** faz logout da pasta dessa conta ali.
@@ -169,6 +170,7 @@ Abra o menu de uma conta, os três pontos na linha dela, para estas opções.
 As configurações vêm primeiro, cada uma com um interruptor que mostra se está ligada; escolher uma liga ou desliga e deixa o menu aberto.
 
 - **Preferir para o trabalho da tripulação** faz sua tripulação usar esta conta primeiro.
+  Quando ela tem 10% ou menos restante e outra conta da sua tripulação no mesmo provedor tem mais, o novo trabalho da tripulação usa a outra, e a Atividade avisa uma vez.
   Um ✱ a marca.
 - **Pausada** para todo o trabalho nesta conta enquanto o interruptor estiver ligado.
 - **Usar em** define quais projetos podem usar esta conta: **Todos os projetos**, o padrão, ou **Projetos escolhidos**, que você marca numa lista que se abre embaixo da linha.

@@ -140,6 +140,7 @@ Esa búsqueda no envía ningún contenido tuyo ni ningún identificador.
 La primera búsqueda de cada día, y la primera de cada mes, también dicen que son la primera, para que Infinitary Labs pueda contar cuántas computadoras usan Infinitary.
 Esto ocurre diga lo que diga el interruptor **Diagnósticos**, y una copia instalada con Homebrew no lo envía.
 Solo descarga una versión nueva cuando eliges actualizar.
+Si esa descarga va lenta o se corta, Infinitary puede obtener el mismo archivo de GitHub, que entonces ve la dirección de internet de la que proviene la solicitud, como cualquier sitio web.
 También puedes presionar **Buscar actualizaciones** tú mismo.
 Consulta [Actualizar y quitar Infinitary](/es/update-and-remove/).
 

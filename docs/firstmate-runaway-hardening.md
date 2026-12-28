@@ -49,7 +49,7 @@ the turn reads that it is still running and goes on,
 the command goes on by itself,
 and its answer or refusal arrives once,
 as a `command-answered` wake on the first mate's lane.
-`CommandWaits` (`src/core/orchestrator/commandWaits.ts`) wraps every tool `buildFirstmateTools` serves, so typed tools and commands are bounded alike.
+`CommandWaits` (`src/core/orchestrator/commandWaits.ts`) wraps every tool `buildFirstmateTools` serves, so every command is bounded.
 
 - **It is never run twice because its first answer was late.**
   While a command runs outside its turn, and until its wake is handed to a turn, the same call runs nothing: it reads that the command still runs, or takes the answer in place of the wake.
@@ -183,15 +183,27 @@ as its context grows ("The first mate's own point" below),
 or before the context reaches a price step in the model's listed prices (`inputTokensAbove`),
 where every input token costs more,
 when that comes sooner.
-A crewmate served the app's tools as commands (`docs/axi-commands.md`, "The switch") carries fewer tokens than one served them as tools, so under Automatic its point comes sooner by the difference, read from what its own session was served: each bridged tool's name, description and schema, less the command lines served in their place, at four characters a token (`unservedToolTokens`, `automaticCompaction`).
-The first mate served commands (`docs/axi-commands.md`, "The first mate's commands") does the same on Claude and on Pi: its point comes sooner by the typed tools and prompt a seat served tools would be sent, less its command tool, `read_more` and the prompt that lists the commands (`seatUnservedToolTokens`), about 9,000 tokens at four characters a token.
-Each then summarizes after the same work as a session served tools,
+A crewmate is served the app's tools as commands (`docs/axi-commands.md`,
+"Served as commands"),
+which take fewer tokens than the tools served by name would,
+so under Automatic its point comes sooner by the difference,
+read from what its own session was served:
+each bridged tool's name,
+description and schema,
+less the command lines served in their place,
+at four characters a token (`unservedToolTokens`,
+`automaticCompaction`).
+The first mate (`docs/axi-commands.md`,
+"The first mate's commands") does the same on Claude and on Pi:
+its point comes sooner by what its tools would take served by name,
+less its command tool,
+`read_more` and the prompt that lists the commands (`seatUnservedToolTokens`),
+about 9,000 tokens at four characters a token.
+Each then summarizes after about the same work as before commands,
 and its smaller start holds on every call;
 a price step stays where it is,
-since it prices the tokens actually sent,
-and a session served tools keeps 300,000,
-the first mate as the floor its own point rises from.
-Four characters a token counts a schema's dense JSON as fewer tokens than a provider does, so the point never falls below where a session served tools would summarize.
+since it prices the tokens actually sent.
+Four characters a token counts a schema's dense JSON as fewer tokens than a provider does, so the point never comes sooner than those tools' own size accounts for.
 A number (150,000, 200,000, 300,000 or 500,000) is a ceiling that wins over price steps (the captain's answer on INF-6693's plan), the same for every session, and the row names the models on the person's accounts that charge more past it (`priceSteps`, Copilot's left out); "Each model's limit" states no rule, so Pi's own trigger applies (`summaryCompaction`).
 The first mate's seat and a crewmate at home read the setting at every prompt,
 so a changed point reaches a conversation already open at its next message;
@@ -253,6 +265,10 @@ As on any provider failure, a kept attachment is named as omitted rather than si
 The recovery makes the kept words due immediately and reports the new conversation in the feed without asking the captain to Retry.
 It makes one such attempt until a turn succeeds; a refusal in the fresh conversation follows the ordinary visible failure and backoff path rather than an automatic renewal loop.
 No failure line recommends a stronger model as a way out of the same oversized conversation.
+A first mate conversation that breaks a custom connection's text or tool rule (`replyRefused` with `conversation` on `turn_failed`,
+[custom connections](custom-api.md)) takes the same recovery (`conversationSpent`),
+since every later turn in it would be refused before anything is sent;
+the digest and the feed line name that cause instead of the limit.
 
 A crewmate's turn that fails with `contextOverflow` is no provider outage either (`CrewRenewals.recoverContext`).
 The first one lets the full conversation go, keeps its file, and opens a fresh one through the conversation restart path (`changed: "context"`), which tells the crewmate why, serves its brief, and names where the earlier transcript is kept.

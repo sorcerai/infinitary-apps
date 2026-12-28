@@ -67,7 +67,6 @@ import type { TaskStopsAnswer, TaskStopsCommand } from "../tasks/taskStops";
 import { answerAppToolOp } from "./appToolCalls";
 import type { AppToolAnswer, BridgeToolSpec } from "./appToolCommands";
 import { appToolCommandSpec, isAppToolCommand } from "./appToolRegistry";
-import { type AppToolWordsMode, appToolWordsChosen, withAppToolWords } from "./appToolWords";
 import { answerTaskAxiCommand } from "./cli";
 import type { FeedbackOpInput } from "./feedbackCommands";
 import type { FilesOpInput } from "./fileCommands";
@@ -293,8 +292,6 @@ type Grant = {
   keyFile: string;
   digest: string;
   tools: TaskTools;
-  /** How served app-tool mentions render for this task's command processes, captured when granted. */
-  appToolWords: AppToolWordsMode;
   /**
    * Operations that ran past their shell's limit, oldest first, each kept for
    * one later command of the same tool: a browser's answer never reaches an
@@ -492,16 +489,12 @@ export class AxiChannel {
         keyFile,
         digest: digestOf(key),
         tools,
-        appToolWords: appToolWordsChosen() ?? "tools",
         parked: new Map(),
       };
       this.grants.set(taskId, grant);
       this.byDigest.set(grant.digest, grant);
     } else {
       grant.tools = tools;
-      // A grant made outside any session's words, such as a browser's later
-      // start, keeps the words its session's open chose.
-      grant.appToolWords = appToolWordsChosen() ?? grant.appToolWords;
     }
     const bash =
       (this.options.platform ?? hostPlatform()) === "win32"
@@ -596,7 +589,6 @@ export class AxiChannel {
           keyFile: "",
           digest: "",
           tools,
-          appToolWords: "tools",
           parked: new Map(),
         },
         {
@@ -815,7 +807,6 @@ export class AxiChannel {
         cwd: command.cwd,
         version: this.options.version,
         ...(command.toolSpecs ? { toolSpecs: command.toolSpecs } : {}),
-        appToolWords: grant.appToolWords,
       });
     });
   }
@@ -902,8 +893,7 @@ export class AxiChannel {
         return { kind: "earlier", command: parked.command, answer: settled };
       }
     }
-    // Every answer and refusal speaks in the words the task's conversation names the app's tools in.
-    const work: Promise<OpAnswer> = withAppToolWords(grant.appToolWords, () =>
+    const work: Promise<OpAnswer> = (
       tool === LOAD_COMMAND
         ? this.load(grant, message, command.cwd, signal)
         : tool === INTEGRATIONS_COMMAND
@@ -928,7 +918,7 @@ export class AxiChannel {
                       ? this.share(grant, message)
                       : isAppToolCommand(tool)
                         ? this.appTool(grant, tool, message)
-                        : this.operate(grant, message, command.cwd),
+                        : this.operate(grant, message, command.cwd)
     ).then(async (answer) => {
       // An app tool's own answer waited already (`onceOnDisk`), and a refused
       // command saved nothing. Any other waits, a read too: nothing here says

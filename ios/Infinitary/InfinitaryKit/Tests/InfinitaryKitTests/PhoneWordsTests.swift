@@ -204,5 +204,12 @@ struct PhoneWordsTests {
         #expect(try card(withFact).endedLine == "Your first mate ended this card: The crewmate answered it under its own card. Nothing on it waits on you.")
         #expect(try card(french).endedLine == "Votre second a terminé cette carte : The crewmate answered it under its own card. Rien n’y attend plus de vous.")
         #expect(try card(nil).endedLine == nil)
+        // INF-18590: a question its task's close took down, the first mate's sentence after the line.
+        let dropped: [String: PhoneJSON] = ["m": .string("cardEndedTaskDropped"), "a": .object(["task": .string("INF-12")])]
+        let host: [String: PhoneJSON] = [
+            "by": .string("host"), "at": .number(1_793_000_003_000), "line": .string("La ligne enregistrée"),
+            "said": .object(["m": .string("cardEndedTaskSentence"), "a": .object(["line": .object(dropped), "sentence": .string("You no longer want it.")])]),
+        ]
+        #expect(try card(host).endedLine == "INF-12 was dropped before you answered, so nothing here was done. Your first mate: “You no longer want it.”")
     }
 }

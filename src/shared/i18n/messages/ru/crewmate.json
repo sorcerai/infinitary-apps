@@ -168,6 +168,8 @@
   "crewmatePlaceholderIdle": "Скажите члену экипажа, что делать дальше",
   "crewmatePlaceholderWorking": "Напишите члену экипажа; он услышит это на следующем шаге",
   "crewmatePlan": "План",
+  "crewmatePreferredPassedOver": "Новая работа экипажа теперь идёт через {to}: в аккаунте {from}, который вы предпочитаете у {provider}, осталось {floor} % или меньше",
+  "crewmatePreferredPassedOverThere": "{computer}: новая работа экипажа теперь идёт через {to}, потому что в аккаунте {from}, который вы предпочитаете у {provider}, осталось {floor} % или меньше",
   "crewmateProgress": "Прогресс",
   "crewmateQueued": "в очереди",
   "crewmateReport": "Отчёт",

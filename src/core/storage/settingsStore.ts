@@ -169,6 +169,12 @@ const firstmatePausedSchema = z.object({
 });
 export type FirstmatePaused = z.infer<typeof firstmatePausedSchema>;
 
+const preferredSwitchesSchema = z.record(
+  z.string(),
+  z.object({ accountId: z.string(), model: z.string() }),
+);
+export type PreferredSwitches = z.infer<typeof preferredSwitchesSchema>;
+
 /** What one launch left behind for the next one to read (Step 5). */
 export const launchRecordSchema = z.object({
   /** True while a launch has not settled; a launch that finds it true is after a crash. */
@@ -1631,6 +1637,20 @@ export class SettingsStore {
 
   setFirstmatePaused(paused: FirstmatePaused | null): void {
     this.set("firstmate-paused", paused);
+  }
+
+  /**
+   * The nearly spent preferred accounts crew work is passing over
+   * (`PreferredSwitches`, its one writer), each with the model whose pick
+   * started it. Keyed by provider and computer.
+   */
+  getPreferredSwitches(): PreferredSwitches {
+    const parsed = preferredSwitchesSchema.safeParse(this.get("preferred-switches"));
+    return parsed.success ? parsed.data : {};
+  }
+
+  setPreferredSwitches(switches: PreferredSwitches): void {
+    this.set("preferred-switches", switches);
   }
 
   /**

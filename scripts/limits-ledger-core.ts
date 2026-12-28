@@ -806,6 +806,7 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/core/pi/customApiProtocol.ts": {
     CUSTOM_CALL_ID_MAX: physical("the check or turn fails in words; two ids this long fill a request's fixed 1 MiB, so choose another model or a proxy that shortens ids"),
+    CUSTOM_TOOL_NAME_MAX: physical("the turn fails in words that name the limit; the model APIs refuse a longer tool name sent back, so the app stops after three such replies in a row"),
   },
   "src/core/pi/customApiTransport.ts": {
     MAX_BYTES: physical("a big request is refused as overflow so Pi compacts; big replies fail"),

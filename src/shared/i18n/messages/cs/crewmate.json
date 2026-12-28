@@ -168,6 +168,8 @@
   "crewmatePlaceholderIdle": "Napište členovi posádky, co má udělat dál",
   "crewmatePlaceholderWorking": "Napište členovi posádky cokoli; uslyší to při svém dalším kroku",
   "crewmatePlan": "Plán",
+  "crewmatePreferredPassedOver": "Nová práce posádky teď běží na účtu {to}: na účtu {from}, který u poskytovatele {provider} upřednostňujete, zbývá {floor} % nebo méně",
+  "crewmatePreferredPassedOverThere": "{computer}: nová práce posádky teď běží na účtu {to}, protože na účtu {from}, který u poskytovatele {provider} upřednostňujete, zbývá {floor} % nebo méně",
   "crewmateProgress": "Průběh",
   "crewmateQueued": "ve frontě",
   "crewmateReport": "Hlášení",

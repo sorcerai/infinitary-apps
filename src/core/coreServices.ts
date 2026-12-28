@@ -126,7 +126,7 @@ import type { TaskProtocol } from "./tasks/taskProtocol";
 import type { TaskService } from "./tasks/taskService";
 import type { TaskTimeline } from "./tasks/taskTimeline";
 import type { HomeAdminSteps } from "./terminalStep/homeAdminSteps";
-import type { UpdateChecker } from "./update/updateChecker";
+import type { HomeUpdateChecker } from "./update/homeUpdateChecker";
 import type { HomeVideos } from "./video/homeVideos";
 import type { ProjectChanges } from "./workspace/projectChanges";
 import type { ProjectContributions } from "./workspace/projectContributions";
@@ -578,6 +578,6 @@ export type CoreServices = {
   activity: ActivityStore;
   /** Knowledge (docs/knowledge.md); present in every home, absent only in a helper or test. */
   knowledge?: KnowledgeService;
-  updateChecker: UpdateChecker;
+  updateChecker: HomeUpdateChecker;
   adminSteps: HomeAdminSteps;
 };

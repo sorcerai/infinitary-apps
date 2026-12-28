@@ -26,9 +26,19 @@ const NEWS_TEXT = "Outside request (#";
 const WAITING_READ = `infinitary-task-axi tasks --status live --side-effect true --text "${WAITING_TEXT}" --limit 100`;
 /** A step on an outside item opens its goal so ("The outside request first"). */
 const NEWS_READ = (since) => `infinitary-task-axi tasks --status closed --text "${NEWS_TEXT}" --since ${since} --limit 100`;
+/**
+ * Which of `items` no live task names in its title or goal, by number or address. The record answers
+ * the numbers alone, so no goal reaches a saved file. MATERIALIZED reads the live tasks once: read
+ * again for each item, the query runs past the record's 2 seconds.
+ */
+const UNHELD_READ = (items) => {
+  const named = ["#", "issues/", "pull/"].map((before) => `words GLOB '*${before}' || n.value || '[^0-9]*'`).join(" OR ");
+  const live = "SELECT ' ' || title || ' ' || coalesce(goal, '') || ' ' AS words FROM v_tasks_v1 WHERE status NOT IN ('done','dropped')";
+  return `infinitary-task-axi sql --query "WITH live AS MATERIALIZED (${live}) SELECT n.value AS item FROM json_each('[${items.join(",")}]') n WHERE NOT EXISTS (SELECT 1 FROM live WHERE instr(words, n.value) AND (${named})) ORDER BY n.value"`;
+};
 const NEWS_GOAL = /^Outside request \(#(\d+)\)/;
 const CLOSED = new Set(["done", "dropped"]);
-const ANSWER_FILE = /^(?:tasks-(?:items|waiting|news)-\d+|goal-[A-Z][A-Z0-9]*-\d+)$/;
+const ANSWER_FILE = /^(?:tasks-(?:items|waiting|news|unheld)-\d+|goal-[A-Z][A-Z0-9]*-\d+)$/;
 
 /** One saved `infinitary-task-axi tasks` answer, decoded; an unreadable or refused one throws. */
 export function parseTaskAnswer(text, file = "answer") {
@@ -79,9 +89,10 @@ function goalOf(answer, file) {
  * Given `newsSince`, an ISO time, `news` holds each item a step on it closed since then, with when;
  * a step that merged is left out, since the item hears of it when a release holds the work ("When
  * the work ends"), and so is one dropped or replaced, which found nothing. Given `waitingTasks`, `waiting` holds each item a live waiting task names in its
- * title, and `unnamed` the keys of those whose title names none.
+ * title, and `unnamed` the keys of those whose title names none. Given `accepted`, item numbers,
+ * `unheld` holds each that no live task holds or names.
  */
-export function inFlightFrom(answers, { newsSince = null, waitingTasks = false } = {}) {
+export function inFlightFrom(answers, { newsSince = null, waitingTasks = false, accepted = null } = {}) {
   const reads = [];
   /**
    * Every saved row of one list read, or with `text` only those holding it whole; its first page
@@ -140,7 +151,16 @@ export function inFlightFrom(answers, { newsSince = null, waitingTasks = false }
     if (Number.isInteger(number)) news.push({ number, at: row.updated_at ?? newsSince });
   }
   const items = [...new Set(tasks.flatMap((task) => task.items))].sort((a, b) => a - b);
-  return { items, tasks, news, waiting: [...waiting].sort((a, b) => a - b), unnamed, reads };
+  let unheld = [];
+  if (accepted?.length) {
+    const answer = answers["tasks-unheld-1"];
+    if (!answer) reads.push({ file: "tasks-unheld-1", command: UNHELD_READ(accepted) });
+    else {
+      if (!Array.isArray(answer.rows) && answer.row_count !== 0) throw new Error("tasks-unheld-1 holds no rows: read it again");
+      unheld = (Array.isArray(answer.rows) ? answer.rows : []).map((row) => Number(row.item)).filter((number) => accepted.includes(number) && !items.includes(number));
+    }
+  }
+  return { items, tasks, unheld, news, waiting: [...waiting].sort((a, b) => a - b), unnamed, reads };
 }
 
 /** Every saved task record answer in `dir`, decoded, by file name. */

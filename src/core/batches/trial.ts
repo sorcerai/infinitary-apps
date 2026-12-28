@@ -9,6 +9,7 @@ import { type CheckItem, checkSnapshotSummary, isRedCheckState } from "@shared/c
 import type { RepoView } from "@shared/repos";
 import { resolvedWorkBranch } from "@shared/workingBranch";
 import type { Forge, ForgeChange, ForgePull } from "../forge";
+import { awaitingWorkflows } from "../forge/awaitedWorkflows";
 import { gitFailure } from "../workspace/git";
 import type { BatchesOptions } from "./batches";
 import { batchVersionIn, combine as combineChanges, pushBatch } from "./combine";
@@ -35,7 +36,6 @@ import { batchRunsNoChecks } from "./noChecks";
 import type { RecordTrialBlock } from "./repairSet";
 import { stackReady } from "./stackPractice";
 import { BATCH_WORDS } from "./words";
-import { awaitingWorkflows } from "./workflows";
 
 /**
  * A held batch's early run with its declared fix (docs/forge.md, "A held

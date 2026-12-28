@@ -164,6 +164,8 @@
   "crewmatePlaceholderIdle": "Dile al tripulante qué hacer a continuación",
   "crewmatePlaceholderWorking": "Dile algo al tripulante; lo oirá en su siguiente paso",
   "crewmatePlan": "Plan",
+  "crewmatePreferredPassedOver": "El trabajo nuevo de la tripulación ahora usa {to}: a {from}, tu cuenta de {provider} preferida, le queda un {floor} % o menos",
+  "crewmatePreferredPassedOverThere": "En {computer}, el trabajo nuevo de la tripulación ahora usa {to}: a {from}, tu cuenta de {provider} preferida, le queda un {floor} % o menos",
   "crewmateProgress": "Progreso",
   "crewmateQueued": "en cola",
   "crewmateReport": "Informe",

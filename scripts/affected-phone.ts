@@ -72,6 +72,8 @@ const INPUTS = [
   "scripts/generate-phone-settings.ts", "tests/helpers/phoneSettings.ts",
   // INF-3830 piece 2: the test home's fixture panel and the controls the Panels part asks of it.
   "tests/helpers/phonePanels.ts", "tests/fixtures/phone-panels/phone-tally/", "tests/fixtures/phone-panels/phone-shy/",
+  // The panels-folded part's stand-in panels, whose headers the phone shows collapsed (INF-19387).
+  "tests/fixtures/phone-panels/phone-survey/", "tests/fixtures/phone-panels/phone-runners/",
   // The panels-files part's fixture panel, which keeps a file for the phone to show.
   "tests/fixtures/panel-files/reports/",
   // INF-4207 piece 9: the test home's computer that keeps a copy, which the take-over part asks to take over.
@@ -100,7 +102,7 @@ const INPUTS = [
   "tests/helpers/phoneSceneDrift.ts",
   // INF-6476: the test home's removal, which many parts start from and the weak-link part's removal check reads.
   "tests/helpers/phoneRemove.ts",
-  // What the test home's core reads from its process, the switch that serves its scripted crewmates tools among them.
+  // What the test home's core reads from its process.
   "tests/helpers/phoneHomeEnv.ts",
 ] as const;
 // INF-827 (the captain's "skip changes to unused setup"): the device gates never run this

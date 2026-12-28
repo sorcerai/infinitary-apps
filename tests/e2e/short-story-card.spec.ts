@@ -67,8 +67,6 @@ async function start(): Promise<LaunchedApp> {
   db.close();
   launched = await launchApp({
     withMockProvider: true,
-    // The empty setting reads the shipped switch, which serves a crewmate its tools as commands.
-    env: { INFINITARY_APP_TOOL_COMMANDS: "" },
     scenarios: [shortStoryCard],
     userDataDir,
   });

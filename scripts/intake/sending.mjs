@@ -27,6 +27,15 @@ export function readSetting(text) {
   return { handsOver, replies: handsOver && on("GITHUB_REPLIES") };
 }
 
+/**
+ * Off, GitHub starts and reruns no outside pull request's checks (start-checks.mjs), and each version
+ * waits for a maintainer's click again. It stands apart from the two above, which are about issues.
+ */
+export const GITHUB_STARTS = true;
+
+/** GITHUB_STARTS in another version of this file, given as text and read as `readSetting` reads the others. */
+export const readStarts = (text) => /^export const GITHUB_STARTS = true;$/m.test(text);
+
 /** How long GitHub alone has an issue that carries no hand-off label. */
 export const LOCAL_AFTER = 6 * 60 * MINUTE;
 

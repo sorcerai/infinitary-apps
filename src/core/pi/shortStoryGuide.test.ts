@@ -1,6 +1,5 @@
 import { shortStorySchema } from "@shared/changePresentation";
 import { expect, it } from "vitest";
-import { withAppToolWords } from "../axi/appToolWords";
 import {
   buildCrewmateSystemPrompt,
   type CrewmateProcedureFacts,
@@ -34,8 +33,8 @@ it("writes the command out for ordinary work with a change to merge, and for no 
   expect(prompt()).toContain("ENDING A CHANGE");
 });
 
-it.each(["tools", "commands"] as const)("writes out a story the call takes, as %s", (mode) => {
-  const guide = withAppToolWords(mode, () => shortStoryGuide());
+it("writes out a story the call takes", () => {
+  const guide = shortStoryGuide();
   const story = guide.slice(guide.indexOf('{"title"'), guide.indexOf('"open": []}') + 11);
   expect(shortStorySchema.safeParse(JSON.parse(story)).error).toBeUndefined();
 });

@@ -59,6 +59,30 @@ const BROWSER_POLICY = contractChange("task-browser-policy");
 export const FENCED_READER = contractChange("fenced-reader");
 /** A computer that opens a task's container for its commands (`project-runs-in.md`). */
 export const PROJECT_RUNS_IN = contractChange("project-runs-in");
+/** A computer that serves a crewmate the app's commands in its shell (`app-tool-commands.md`). */
+export const SERVES_APP_COMMANDS = contractChange("app-tool-commands");
+/** A computer that serves them through a command tool over the tools it holds (`app-command-tool.md`). */
+const SERVES_COMMAND_TOOL = contractChange("app-command-tool");
+
+/**
+ * The refusal for a computer that cannot serve a crewmate the app's commands
+ * the way this session runs them: it would serve the tools whole, in words the
+ * prompt no longer uses, so no conversation opens there until it updates.
+ */
+export function appCommandsRefusal(
+  spec: Pick<SessionSpec, "appCommandTool">,
+  { deviceId, name }: { deviceId: string; name: string },
+  lists: (change: ContractChangeName) => boolean,
+): ComputerBehindError | undefined {
+  const change = spec.appCommandTool ? SERVES_COMMAND_TOOL : SERVES_APP_COMMANDS;
+  if (lists(change)) return undefined;
+  return new ComputerBehindError(
+    // i18n-exempt: served to the first mate, which words it for the captain.
+    `${name} must be updated before a crewmate can work on it: this version gives a crewmate the app's tools as commands, which ${name} cannot serve yet.`,
+    deviceId,
+    change,
+  );
+}
 /** A computer that opens a crewmate under the crew's approval mode (`crew-approval.md`). */
 export const CREW_APPROVAL = contractChange("crew-approval");
 /** A computer that asks the home's action gate before a crewmate's calls (`action-gate.md`). */
@@ -289,15 +313,13 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
     // Only to a computer that builds the fence, refused above for any other.
     ...(spec.fenced ? { fenced: true } : {}),
     ...(spec.runsIn ? { runsIn: spec.runsIn } : {}),
-    // Served commands, it binds the bridged tools there too, for its shell alone
-    // or for the command tool that computer builds over them in place of the home's;
-    // served tools, it binds the command-only ones there for its shell alone.
+    // It binds the app's tools there too, for its shell alone or for the
+    // command tool that computer builds over them in place of the home's.
     tools: [
       ...(spec.appCommandTool
         ? spec.tools.filter((tool) => tool.name !== APP_COMMAND_TOOL_NAME)
         : spec.tools),
       ...(spec.appCommands ?? []),
-      ...(spec.shellCommands ?? []),
     ].map((tool) => tool.name),
     ...(spec.appCommands
       ? spec.appCommandTool

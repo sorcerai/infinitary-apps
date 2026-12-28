@@ -1173,9 +1173,11 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
           ? invoke("inf:forges:commit-identity", host, identity, revision, deviceId)
           : invoke("inf:forges:commit-identity", host, identity, revision),
       signOut: (host, deviceId) =>
-        deviceId
-          ? invoke("inf:forges:sign-out", host, deviceId)
-          : invoke("inf:forges:sign-out", host),
+        readableRequest("inf:forges:sign-out", () =>
+          deviceId
+            ? invoke("inf:forges:sign-out", host, deviceId)
+            : invoke("inf:forges:sign-out", host),
+        ),
       changes: () => invoke("inf:forges:changes"),
       onChange: (listener) => subscribe("inf:forges", listener),
     },

@@ -483,7 +483,7 @@ export const LEDGER: Ledger = {
       shape: "taskHolds in src/core/tasks/taskHolds.ts",
       stores: {},
       reads: {
-        "src/core/storage/taskRecords.ts": [stands("hold storage", "encode the saved gate and its update in their columns", 5)],
+        "src/core/storage/taskRecordWrites.ts": [stands("hold storage", "encode the saved gate and its update in their columns", 5)],
         "src/core/orchestrator/intake.ts": [
           stands("hold wording", "describe a proposed start wait before the row exists", 3),
           stands("hold writer", "carry the proposed start gate into the new row and its event", 3),
@@ -580,7 +580,7 @@ export const LEDGER: Ledger = {
         "src/core/secrets/wiring.ts": [stands("one record", FOLDER_RECORD, 4)],
         "src/core/storage/taskRecordRows.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/storage/taskRecordTypes.ts": [stands("one record", FOLDER_RECORD, 1)],
-        "src/core/storage/taskRecords.ts": [stands("one record", FOLDER_RECORD, 3)],
+        "src/core/storage/taskRecordWrites.ts": [stands("one record", FOLDER_RECORD, 3)],
         "src/core/tasks/crewActions.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/tasks/crewTranscript.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/tasks/homeTaskFiles.ts": [stands("one record", FOLDER_RECORD, 2)],

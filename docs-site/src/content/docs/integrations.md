@@ -59,6 +59,7 @@ See [Your other computers](/your-other-computers/).
 Signing out of GitHub stops private clones and pull requests until you sign in again.
 
 To add another account on the same host, press **GitHub** again, or the host's button, and sign in on its page as the other account.
+On another computer that runs work for you, press **GitHub** in that computer's own group once it is signed in, and sign in as the other account.
 Each account is a row of its own, named by its login, with its own **Commits as** and its own rules and approvals.
 Each project uses one of them; see [Projects](/projects/#several-accounts-on-one-host).
 Removing an account that projects use lists them first: move them to another account, or leave their tasks waiting until that account signs in again.
@@ -297,6 +298,7 @@ Its invite asks for no moderation, role, channel or server settings, so your fir
 
 Your first mate and crew reach these Discord actions: listing the servers and the channels the bot can see, reading messages, a message by its link, threads, pins and a member, searching a server's messages, and saving an attachment as a file, which read; posting a message, a reply or a message in your own direct messages, and starting a thread, which send; and adding a reaction, editing the bot's own message and deleting it, which change.
 **Allow for this task** and **Always allow here** on a post cover that one channel, so posting in another channel still asks you.
+When your crew writes in a post of a forum, the card can ask for the whole forum instead: it names the forum, and your yes then covers every post in that forum and nothing outside it.
 Deleting a message asks you every time.
 A post pings only the members it names, and never @everyone, @here or a role.
 Your direct messages are the application owner's; when a Discord team owns the application, the row asks which member is you.
@@ -416,7 +418,7 @@ An open row lists these marked **tells**.
 - GitHub, GitLab, Bitbucket, Google and an MCP server's read-only tools: **Its answer changes**, for a read you name, such as a GitHub path.
 - X: **Someone mentions you**, from anyone or from one X handle you name.
 - Slack: **Someone replies in a thread**, in a thread you name by its link; **A message is posted in a conversation**, in one you name by its ID or link; and **Someone mentions you**, anywhere or in one conversation, a direct message to you counting as a mention.
-- Discord: **A message is posted in a channel or thread**, in one you name by its ID or link; **A thread or forum post opens**, in a text, announcement or forum channel you name; **Someone mentions you or the bot**, anywhere the bot reads or in one server, a reply to one of the bot's messages counting as a mention; and **You message the bot directly**.
+- Discord: **A message is posted in a channel, thread or forum**, in one you name by its ID or link, a forum covering every message in its posts; **A thread or forum post opens**, in a text, announcement or forum channel you name; **Someone mentions you or the bot**, anywhere the bot reads or in one server, a reply to one of the bot's messages counting as a mention; and **You message the bot directly**.
 
 A Slack automation looks every two minutes for a thread or a conversation and every five for mentions, and is never set off by your own messages, which your first mate's and crew's posts are too.
 For a thread or a conversation you can also name one person, so that only their messages set it off.

@@ -474,5 +474,15 @@
       "reads": 161,
       "launches": 1
     }
+  },
+  "panels-folded": {
+    "iphone": {
+      "reads": 452,
+      "launches": 4
+    },
+    "ipad": {
+      "reads": 499,
+      "launches": 4
+    }
   }
 }

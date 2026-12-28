@@ -168,6 +168,8 @@
   "crewmatePlaceholderIdle": "Powiedz członkowi załogi, co ma zrobić dalej",
   "crewmatePlaceholderWorking": "Powiedz coś członkowi załogi; odbierze to przy następnym kroku",
   "crewmatePlan": "Plan",
+  "crewmatePreferredPassedOver": "Nowa praca załogi korzysta teraz z konta {to}: na koncie {from}, preferowanym u dostawcy {provider}, zostało {floor}% lub mniej",
+  "crewmatePreferredPassedOverThere": "{computer}: nowa praca załogi korzysta teraz z konta {to}, bo na koncie {from}, preferowanym u dostawcy {provider}, zostało {floor}% lub mniej",
   "crewmateProgress": "Postęp",
   "crewmateQueued": "w kolejce",
   "crewmateReport": "Raport",

@@ -734,8 +734,27 @@ A computer that runs work (`docs/helper.md`) signs in to GitHub, GitHub Enterpri
   Settings -> Integrations asks `inf:forges:sign-in` with that computer's `deviceId` (with `inf:devices:forge-sign-in` kept as an alias until the next major), which asks the computer `inf:sign-ins:forge` (`DeviceSignIns`, `src/core/devices/deviceSignIns.ts`).
   The computer asks GitHub for the code and sends it here as a step of the sign-in (`inf:work:sign-in`, a `device_code` notice); the captain enters it on GitHub's page here, and the computer asks GitHub until it says yes and keeps the sign-in.
   Each flow's end reaches whoever started it once (`signIn(host, { onEnd })`), so the computer says signed in, "The code expired.", "Could not reach GitHub - try again." or, for a no on GitHub's page or a Cancel, nothing.
-  `inf:forges:sign-out` with that computer's `deviceId` (and its `inf:devices:forge-sign-out` alias) deletes the sign-in there.
-  The first mate signs a computer out the same way, with `forge-sign-out` and that computer's `deviceId` (`inf:forges:sign-out`'s last element, `DeviceSignIns.signOutForge`), which refuses a host the computer holds no sign-in to and names the hosts it does.
+  `inf:forges:sign-out` with that computer's `deviceId` (and its `inf:devices:forge-sign-out` alias) deletes the sign-in there:
+  the one account its key names ("Several accounts on one host" above),
+  and the row says why when it is refused.
+  The first mate signs a computer out the same way,
+  with `forge-sign-out` and that computer's `deviceId` (`inf:forges:sign-out`'s last element,
+  `DeviceSignIns.signOutForge`),
+  which refuses a key the computer holds no sign-in under,
+  in words that name the host and the sign-ins it does hold, never a key.
+- **Several accounts there.**
+  Once the computer is signed in to a host with a code,
+  its group's foot holds that host's chip,
+  "+ GitHub",
+  which signs in whichever account the captain approves on GitHub's page,
+  beside the ones there.
+  A row's Sign in again sends that account's key,
+  and the running sign-in names a further account's key (`signInKey`),
+  so a sign-in is drawn once:
+  under the row it signs in,
+  or at the group's foot when it adds an account (`signInRow`,
+  `settings/DeviceForgeRows.tsx`).
+  The home says `forgeAccounts` for a computer that lists `forge-accounts`; without it no further account is offered and the host's name alone is sent (`computer-forge-account-sign-ins`).
 - **Or GitHub CLI's sign-in there.**
   A computer with GitHub CLI on its own search path says so with its forges (`githubCli`), and its GitHub aside in Integrations then closes with the line "Use GitHub CLI", as this Mac's does ("GitHub CLI's sign-in" below), naming that computer.
   The click asks `inf:forges:sign-in-cli` with that computer's `deviceId` (with `inf:devices:forge-sign-in-cli` as an alias), which asks the computer `inf:sign-ins:forge-cli` (`DeviceSignIns.forgeWithCli`); the computer asks its own GitHub CLI and GitHub who that is (`ForgeSignIns.signInWithCli`), keeps only the way and the program's path, and answers whether it kept it, so no token crosses or reaches a log.
@@ -759,18 +778,39 @@ A computer that runs work (`docs/helper.md`) signs in to GitHub, GitHub Enterpri
   Its clones and pushes themselves are piece 10.
 - **Where it shows.**
   Settings -> Integrations' Where your projects live box draws each computer as its own group, headed by its name and "Its own sign-ins.
-  A task that runs on Mac mini uses only these.", after the first mate's computer's group (`settings/DeviceForgeRows.tsx`, `settings/ComputerGroup.tsx`): a row per host, "GitHub · octo" over "clones and pushes", or "GitHub" over "not signed in to GitHub" with a secondary Sign in, whose code to read shows in the aside under the row, and a signed-in row's menu holds Sign out.
+  A task that runs on Mac mini uses only these.",
+  after the first mate's computer's group (`settings/DeviceForgeRows.tsx`,
+  `settings/ComputerGroup.tsx`):
+  a row per account on a host,
+  "GitHub · octo" over "clones and pushes",
+  or "GitHub" over "not signed in to GitHub" with a secondary Sign in,
+  whose code to read shows in the aside under the row,
+  and a signed-in row's menu holds Sign out.
   The first mate's computer's group holds its own code-host sign-ins, which open, check and merge pull requests and carry the actions the crew uses from every computer.
   Settings -> Projects holds no sign-in, this computer's or another's.
   A computer older than `FORGE_SIGN_INS_SINCE` says no hosts, so it gets no row.
 - **The card, and the typed refusal** (the captain's picks on FI3-1350).
   A project that lives on GitHub, GitHub Enterprise, GitLab or Bitbucket set to run on a computer that offers that host's sign-in from here and holds none raises the host's own card for that computer (`computerForgeHost`, named by `computerForgeName`), "Sign in to GitHub on Mac mini" (`HostCardStack.addForgeSignInCard` with its `there` option, the same builder as this computer's own card, `forgeSignInCard`; its title `forgeSignInTitle` in `src/shared/forges.ts`, its body `deviceForgeSignInBody` in `src/shared/deviceSetup.ts`): "website runs on Mac mini now.
   Mac mini needs its own GitHub sign-in to clone it and push." and "Its next task waits for it.
-  This computer's GitHub sign-in is not sent there.", with one button that opens Settings -> Integrations with that computer's sign-in started under its row (`forgeSignInOn` on an effect naming `projects`, which `openedSection` routes to Integrations); the feed says "website's next task waits for Mac mini's own GitHub sign-in." once per project and computer.
+  This computer's GitHub sign-in is not sent there.",
+  with one button that opens Settings -> Integrations with that computer's sign-in started under its row (`forgeSignInOn` on an effect naming `projects`,
+  which `openedSection` routes to Integrations),
+  or at its group's foot when the project's account (`account`) is not the one signed in there;
+  the feed says "website's next task waits for Mac mini's own GitHub sign-in." once per project and computer.
   It is raised when Runs on names such a computer (`DeviceSetup.runsOnChanged`), when a task is about to start there (`TaskPlacement.placedWaitFor`, before anything is tried), and when that computer's clone is refused: the computer answers `inf:working-copy:prepare` with `{ refused: "forge-sign-in", host, name }` rather than a failure's words (`workingCopyOrder`, `src/core/helper/workingCopyOrders.ts`, from `forgeAuthRequired`), the home reads it as `ForgeAuthRequiredError` (`PlacedCopies.prepare`), and the task waits behind `forge-sign-in:<host>@<device>`, never this Mac's own card for that host.
   It is raised too when an Automatic task no computer took waits on that computer's sign-in, its read of the project refused for want of it (`signInHold`, `StartSettle.holdForSignIn`).
-  While that computer's setup card is on the stack (`docs/devices.md`, "Finishing its setup"), its own GitHub row asks for github.com instead and no second card goes up; another host's card goes up beside it, since the setup card does not ask for that host.
+  While that computer's setup card is on the stack (`docs/devices.md`,
+  "Finishing its setup"),
+  its own GitHub row asks for a first github.com sign-in instead and no second card goes up;
+  once that row is done,
+  a project's further account raises its own card;
+  another host's card goes up beside it,
+  since the setup card does not ask for that host.
   The moment the computer reports that host's sign-in, the card comes down and every task held for it starts (`TaskPlacement.resumeDeviceForgeSignInTasks`).
+  A task whose project records its account starts once that account is among the ones reported:
+  until then it keeps its hold, and the card stays for it,
+  whichever other account that computer signs in to.
+  A computer that reports an account without its number starts them all, as one from before several accounts does.
   It comes down too once no open task waits behind `forge-sign-in:<host>@<device>` and no project on that host runs on that computer (`ForgeSignInWaits`, #2089), and each time a task is held there again it goes up again.
   A computer too old to offer the sign-in from here is tried, and a refusal there holds the task the same way.
   A Bitbucket project is held the same way for that computer's own Bitbucket sign-in.
@@ -1354,16 +1394,28 @@ A workflow run that finished `startup_failure` or `action_required` before any j
 Any other run that finished with no job, such as one cancelled or skipped before a job, adds nothing.
 A workflow run still queued or running counts as one pending row of its own (`summary`) beside its jobs, since its jobs may have no check run yet, until a later run of the same workflow and event at the version passed (INF-16066).
 GitHub can leave a run it created during an outage queued with no job for good, never timing it out and refusing to cancel or delete it, so without that the version would never read green; a later run that failed, or was cancelled before any job, leaves the earlier run's row holding, since it holds no check that passed in its place.
-A pull request's reading also asks the active rule sets on its base branch (`GET /rules/branches/{base}`, `readBranchCheckRules` in `providers/github/branchRules.ts`) what they wait for (#1939).
-Each check a `required_status_checks` rule names with no check run or status of that name at the version reads `expected`, as GitHub's page shows it waiting for its status, such as when Actions is off and its workflow never runs.
+A pull request's reading also asks its base branch what it waits for (#1939):
+its active rule sets (`GET /rules/branches/{base}`,
+`readBranchCheckRules` in `providers/github/branchRules.ts`) and the checks its classic protection requires,
+which the branch itself names (`GET /branches/{base}`,
+`requiredNames`;
+#544).
+Each check a `required_status_checks` rule or that protection names with no check run or status of that name at the version reads `expected`,
+as GitHub's page shows it waiting for its status,
+such as when Actions is off and its workflow never runs.
 Each tool a `code_scanning` rule waits on with no check run of its name reads `expected` too, but only while GitHub reads the pull request blocked, since a scan that passed leaves its check and its merge protection shows only in that state.
 An `expected` check is also `manual`: it holds the change, the checks cell words it as required and not reported, and nothing runs for the check watch to wait on, so `check_change` and the merge card's checks hold tell the crewmate to read once more if it may still start, else to report it, and an absence declaration never passes it.
-A branch protection rule's required checks are not among those rule sets, and a rules list GitHub refuses or cuts short reads as no rules, so a reading can miss what holds a pull request.
+A rules list GitHub refuses or cuts short reads as no rules, and a branch it refuses names no protection, so a reading can miss what holds a pull request.
 When GitHub reads the pull request blocked and nothing in the reading explains it - no failed, running or held check, no missing part, no review the host requires still holding it - `check_change` says the reading may be incomplete and asks the crewmate to say so on the merge card, and the merge card's checks hold says the same when it refuses the card.
 A pull request the host reads as conflicting with its base at the version read (`ForgePull.readiness` `conflict`; on GitHub `mergeable_state` `dirty`) never reads passed (#544, #1757).
 GitHub starts no `pull_request` workflow while a pull request conflicts, and `pull_request_target` ones still run, so the checks that passed are not its whole reading and the missing ones will not start.
 The reading records the conflict (`CheckSnapshot.conflict`): the checks cell leads with "conflicts with newer work" and reads pending, never passed; `check_change` and the first mate's `check_pr_ci` say so in a `Conflict:` line naming the base and what passes, a pushed version the host reads as mergeable with its checks passed; and the merge card's checks hold refuses every card at that version, a revision and a checks override included, in the same words, since the merge boundary refuses a conflict anyway.
-A conflicting reading where no check ran arms no watch, and the check watch reads the pull request beside a reading where no check started as well as beside finished checks, so a conflict ends a standing watch at once with a `conflict` wake ("The check watch").
+A conflicting reading where no check ran,
+or where only a run not created yet is waited for,
+arms no watch,
+and the check watch reads the pull request beside such readings as well as beside finished checks,
+so a conflict ends a standing watch at once with a `conflict` wake ("The check watch").
+A pull request also waits for a test run GitHub has not created yet ("A test run not created yet").
 No observed checks or workflow runs yields an empty list.
 A later run of the same workflow and event at the version decides each check of the same name an earlier run left, whatever that earlier check read (`withoutSupersededRuns`), as a rerun's newest attempt decides inside one run.
 The captain’s F26 choice made it so for a cancelled duplicate, and INF-4584 for a failure: a requested run that failed, such as one that named a wrong input, no longer holds the merge once a newer request of the same workflow passed at that version.
@@ -1403,6 +1455,26 @@ The delivery judgment is the delivery runbook's (`resources/runbooks/delivery`) 
 
 The merge boundary still checks the captain's authorization or standing autonomy, the exact approved change and version, GitHub's rules and mergeability, and the send-once result.
 The sign-in, consent and unknown-outcome boundaries are unchanged.
+
+### A test run not created yet
+
+GitHub creates a pull request's `pull_request` runs only once it has computed the pull request's test merge,
+while a commit status,
+another app's check or a `pull_request_target` run can pass before that.
+A reading of those alone would read passed, and an automatic merge would go out before any test ran (#544).
+So while nothing else holds a pull request's reading, and the app first read that version less than ten minutes ago (`WORKFLOWS_WAIT_MS` in `src/core/forge/awaitedWorkflows.ts`),
+the reading asks what the newest other `pull_request` version of the project ran,
+and each workflow there with no run at this version reads as a pending row named `<workflow> (not started)` (`GitHubChecks.withAwaitedRuns`).
+The row goes once the run exists, or once the ten minutes have passed, since a workflow whose paths or branches leave the version out never registers and looks the same until then.
+GitHub gives no time for a push, so the app keeps when it first read each version (`FirstReads`, `userData/forges/first-reads.json`), and a restart does not start the wait again.
+
+- A project whose newest other pull request ran no workflow waits for nothing.
+- An empty reading gets no row: it is pending by itself, and a version declared to have no checks still passes.
+- A row is marked `awaited` and never counts as a check that ran (`checksThatRan`), so it never ends a project's record that it runs none.
+- A required check that has not reported arms no watch by itself, so a young version that lacks one gets the rows too, and the watch stands until the run is there.
+- A batch's pull request waits by its batch's own record instead ("A batch's own workflows"), through the same `awaitingWorkflows`.
+
+Evidence: `src/core/forge/providers/github/checkReads.awaitedRuns.bounded.test.ts` and `src/core/forge/firstReads.test.ts`.
 
 ## A project with no checks
 
@@ -1536,6 +1608,10 @@ Its `merge` effect says what follows the merge, `after: close` or `after: contin
 `check_change` with `pull` stores a review of that number in the task's project and returns its id.
 Any open pull request there may be named, whoever opened it: naming it makes it one of the task's changes (INF-2490, [changes](../primitives/changes.md)), never one of its own pull requests, so it never holds the task's close as done (docs/task-record.md, "One close as done").
 Preparing the review grants no approval and merges nothing.
+Its gate and its click read the checks with the pull request's base branch,
+so a check that branch requires and that has not reported holds it as it holds the task's own change;
+a merge that skips the branch rules reads them without it,
+since those rules are what it skips.
 The review keeps who opened the pull request,
 by the host's permanent number and handle,
 and on github.com the author's own Infinitary Careful record from its description,
@@ -2396,7 +2472,11 @@ Evidence: `src/core/batches/combine.outside.test.ts` (real git with a pull reque
 A host can register a batch version's workflow runs at different moments: GitHub starts a pull request's `pull_request_target` runs at once, but its `pull_request` runs only once it has computed the pull request's test merge, which took 92 seconds for a batch of 27 changes.
 A reading of the fast runs alone, all passed, would otherwise read green and merge the batch before its own checks ran.
 So the project's batch record keeps the workflows its last finished batch reading ran, each by the host's id for it and the event that started it (`BatchRecord.workflows`, `workflowsRan` in `src/core/batches/workflows.ts`): a reading counts as finished when it is complete, readable and has nothing pending, and only a host whose checks name their workflows, GitHub's, keeps any.
-A later batch version whose reading lacks a run of one of them reads a pending row named `<workflow> (not started)` for it (`awaitingWorkflows`), as does a held batch's early run, until that workflow's run is on the version or `BATCH_WORKFLOWS_WAIT_MS`, ten minutes, has passed since the version's push.
+A later batch version whose reading lacks a run of one of them reads a pending row named `<workflow> (not started)` for it (`awaitingWorkflows` in `src/core/forge/awaitedWorkflows.ts`),
+as does a held batch's early run,
+until that workflow's run is on the version or `WORKFLOWS_WAIT_MS`,
+ten minutes,
+has passed since the version's push.
 After that wait the version is read without it, since a workflow whose paths or branches leave a batch out never registers, and an absent run looks the same until then.
 A version the app pushed again over a generated commit waits from that push ("A generated commit").
 
@@ -2427,6 +2507,11 @@ set by `BatchBranch.takeGenerated` and by a held batch's early run taking one (`
 `src/core/batches/trial.ts`).
 From then on, a change whose merge with the batch clashes only in files that both the batch's version so far and the change's own version mark `linguist-generated`, and that both still hold as files, goes into the batch rather than being left out (`settledTree`, `src/core/batches/stackReplay.ts`).
 Those files keep the batch's whole copy and every other file is git's merge; the batch's generated commit then writes them again from the combined sources.
+A practice version,
+or a batch's version before that commit,
+still holds the stale copy,
+so a project's checks of a change rebuilt there can write the files again before they read them,
+as this repository's do (`docs/testing/stale-generated-files.md`).
 A clashing file marked on one side alone, deleted on either side or not marked at all, and every clash in a project whose batches never took a generated commit, stays a clash as before, since there nothing would write a kept copy again and the batch could merge it stale.
 A change whose only work was those files is left out as changing nothing.
 The same reading answers every clash the combine and the line pass read: the ordinary merge, a held batch's fix carried from its held version, a change rebuilt on an open batch, the change ahead that a left-out change clashes with, the line's try against the open batch (`clashesWithBatch`), for an ordinary change and for one rebuilt on a batch, the try that takes a left-out change back in line (`BatchRebuilds.reconcileExcluded`) and a practice combine's (`versionsClash`).
@@ -3811,6 +3896,7 @@ The design follows the firstmate repo's PR poll: a watcher that is not a model, 
 - **A conflict** (#544,
   #1757):
   a reading of finished checks also reads the pull request,
+  so does one that waits only for a run not created yet,
   and so does one where no check started,
   once in every two minutes from the watch's tenth minute and after a crew turn (`readsWhole`,
   the same pacing as a draft's read,
@@ -4384,12 +4470,7 @@ With no identical copy left, the refusal names the view and side the picture sho
 
 `show_merge_card` (`src/core/pi/forgeTools.ts`, INF-3717) takes a crewmate from its committed work to the saved-story merge card in one call, walking fixed steps in order (`src/core/orchestrator/mergeCardSteps.ts`): work committed, story words, branch pushed at that version, review and live proof at this version, pull request open, story published and read back, checks passed, no open waits, card shown.
 It takes its words as a full `story` or as a `short_story` ("The short story" below).
-The full story, optional,
-as a tool,
-refers to the shape served on `prepare_change`,
-whose `risk` and `requiredActions` take `emit_card`'s shapes,
-and as a command carries the full shape itself (`docs/axi-commands/open-story-parts.md`);
-both calls validate it through the same story parser before staging.
+The optional full story carries the full shape itself (`docs/axi-commands/open-story-parts.md`), and both calls validate it through the same story parser before staging.
 It resolves the change from the checkout.
 On direct pull-request delivery, a selected request pins its number: a different checkout or a request no longer open never opens a replacement, and a request that predates saved stories uses its explicit merge review instead.
 To return to the task’s own branch instead, select its change id with `check_change`.
@@ -4502,7 +4583,7 @@ Only a crewmate-authored merge card counts as a replacement for a kept merge app
 #### The short story
 
 An ordinary change ends with one short story,
-given to `show_merge_card` as `short_story` (`--short-story` as a command):
+given to `show_merge_card` as `short_story` (`--short-story`):
 the merge card,
 the pull request's description and the crewmate's report all come from it (INF-18951;
 INF-15990's approved plan,

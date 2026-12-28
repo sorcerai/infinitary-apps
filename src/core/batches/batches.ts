@@ -40,6 +40,7 @@ import {
   isTransientForgeFailure,
   requestLinkAtRepo,
 } from "../forge";
+import { awaitingWorkflows } from "../forge/awaitedWorkflows";
 import type { MergeWait } from "../storage/taskRecordTypes";
 import { gitFailure } from "../workspace/git";
 import type { RepoRegistry } from "../workspace/repoRegistry";
@@ -145,7 +146,7 @@ import {
 import { type BatchUnmerged, unmergedWait } from "./unmerged";
 import { UnnamedBases } from "./unnamedBases";
 import { BATCH_WORDS } from "./words";
-import { awaitingWorkflows, workflowsRan } from "./workflows";
+import { workflowsRan } from "./workflows";
 
 export { BATCH_WORDS, type BatchPassedRefusal, batchTitle, NO_DECLARED_FIX_REFUSAL };
 

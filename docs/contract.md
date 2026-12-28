@@ -20,11 +20,15 @@ This compatibility projection changes neither permissions nor access.
 
 ## Ended cards
 
-A card its author withdrew after the captain had seen it may carry an `ended` snapshot field; the stack keeps it with no actions and one Close until the captain closes it.
+A card its author withdrew,
+or its task's close took down unanswered,
+after the captain had seen it may carry an `ended` snapshot field;
+the stack keeps it with no actions and one Close until the captain closes it.
 Major 15 absorbs the earlier `ended-cards` addition.
 The connection sends `ended` to a desktop on `ENDED_CARDS_SINCE` (major 15) or later, or an older desktop whose hello lists `ended-cards` (`readsEndedCards`, `src/shared/contractFeatures.ts`).
 This projection covers list replies, live pushes and replay alike; a phone gets the field always.
 An older desktop draws such a card as a note whose one button closes it.
+A desktop that reads `ended` but does not list `card-ended-by-app` gets a card the app ended as one the first mate ended, with the same line.
 
 ## The file
 

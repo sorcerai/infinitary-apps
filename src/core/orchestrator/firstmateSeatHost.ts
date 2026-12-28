@@ -7,11 +7,9 @@ export type FirstmateSeatHost = {
   now(): number;
   /** A turn is running: a change waits for its idle boundary. */
   running(): boolean;
-  /** The tools, paging each answer inside what the seat's client takes whole. */
+  /** The typed tools its commands run, their answers unpaged (`seatServing`). */
   tools(
-    answerWhole: number | undefined,
     writingModel: () => WritingModel | undefined,
-    commands: boolean,
     /** The captain stopped the turn of the session these tools go to: it runs nothing more. */
     over: () => boolean,
   ): ReturnType<typeof buildFirstmateTools>;

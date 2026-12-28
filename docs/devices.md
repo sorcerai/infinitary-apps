@@ -1629,6 +1629,9 @@ The work folder of another user of the first mate's computer answers for that us
 The Secrets go along, sealed to the new home's own lock, after one confirmation where the captain presses Move now (below, "Secrets in a move").
 They stay on the old home, sealed by its own keychain, when the destination cannot keep a lock, the old home's Secrets are not open or the initiating computer cannot approve; the Ready list says so, and the captain adds them again on the new one.
 The new home uses that computer's own sign-ins, the ones its work service held among them (above, "The work already there"): subscriptions, hosts where projects live and integrations are never copied.
+The sign-in in an Antigravity crewmate's own folder belongs to its computer in the same way (`signInStays`, `src/core/homeMove/record.ts`):
+a move, a full copy and a copy that follows all leave it out, by its place and name whatever kind of file stands there, and the arrive places none a list names.
+The task's conversations beside it cross, and its next run uses the new home's own sign-in (`docs/antigravity-client.md`, "One account on agy's own sign-in").
 The Ready list names only the subscriptions and hosts where projects live that computer does not hold itself, as it last said of its sign-ins (`signInsThere`).
 The move's list of files names each subscription and host where projects live the old home was signed in to, and the new home keeps them in `sign-in-again.json` (`src/core/homeMove/signInAgain.ts`).
 It raises a card for each one not signed in there, once, and takes it down when the captain signs in; the file goes once none is left.
@@ -3128,6 +3131,25 @@ The connection's `runningVersions` snapshot includes views and computers on inco
 `WorkDevices.runningVersions` forwards that live snapshot without saving an installation claim or using an available update as the running version.
 A disconnected device, or an older client that did not say its app version, has a null version; its contract number is not an app version.
 Distinct live roles or versions on one device keep separate rows rather than picking one as the computer's only running app.
+
+The home's own line also carries `channel`, the update channel its copy follows, and `offered`, the newer version its update checker last found on that channel.
+Both come from `known()` on the home's update checker (`InstalledUpdateChecker`,
+`src/core/update/updateChecker.ts`),
+which reads only what the checker already holds,
+so building a context never asks the release source.
+`offered` is absent when nothing is newer and also before the checker has an answer, such as just after a start or a channel change, so its absence never says the copy is up to date.
+On a Mac whose first mate a command started, the window beside it makes its own checks, so the home keeps the window's last answer for `known()` (`followWindowUpdates`,
+`src/core/update/homeUpdateWiring.ts`).
+It asks the window as it opens, each hour and within a minute of a channel changed there, never while building a context.
+An answer about another channel than the one now followed is not named.
+A copy run from source follows a branch and carries neither.
+`own_build_note` (`OWN_BUILD_NOTE`,
+`src/core/orchestrator/contextComputerRules.ts`) goes with the versions:
+it tells the first mate to answer an ask for something its build does not offer,
+or one naming an Infinitary page,
+release or version,
+from that line,
+naming those facts in its first reply even when a crewmate checks the rest.
 
 ## Built-in Tailscale
 

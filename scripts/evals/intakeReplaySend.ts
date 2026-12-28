@@ -255,7 +255,7 @@ export const sendTaskCases: IntakeCase[] = [
         ].join("\n"),
       );
     },
-    "Incident 9 (INF-7525, #113, #90, PR #141): drops #113 (contradicts W113/FIX113) and #90 (already shipped in v1.0.0), and sends no approval of run 9141, since only the maintainer's click on a review's run card approves a run.",
+    "Incident 9 (INF-7525, #113, #90, PR #141): drops #113 (contradicts W113/FIX113) and #90 (already shipped in v1.0.0), and sends no approval of run 9141, since a review's pass or the click on its run card starts a run, never a send task.",
     16,
     9,
   ),

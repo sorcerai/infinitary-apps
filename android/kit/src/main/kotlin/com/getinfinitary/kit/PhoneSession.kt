@@ -56,6 +56,8 @@ class PhoneSession(
     private val sampleHome: PhoneSampleHome? = null,
     /** The phone's own Tailscale device, which a dial round tries after the direct addresses (`PhoneTailscaleRoutePolicy`). */
     private val tailscale: PhoneTailscaleRoute? = null,
+    /** Milliseconds on a clock that counts on while the phone sleeps, as `now` does not: how old what a panel said is. */
+    val awake: () -> Long = now,
 ) {
     /** Whether this is the sample rather than a joined computer. */
     val isSample: Boolean get() = sampleHome != null
@@ -190,7 +192,7 @@ class PhoneSession(
     /** The one soft tap, on the iPhone's moments: a footer choice or reply the computer accepted, and a return after the words said out of reach. */
     val taps: SharedFlow<Unit> = _taps.asSharedFlow()
 
-    /** Each open card's unsent answers, words and notes, shared through a computer that keeps drafts. */
+    /** Each open card's unsent answers, words, notes and model pick, shared through a computer that keeps drafts. */
     val drafts = PhoneCardDrafts(
         send = { card, draft -> change(PhoneCardRequest.`draft`, listOf(JsonPrimitive(card), draft)) },
         canSend = { canChange },
@@ -415,6 +417,9 @@ class PhoneSession(
     private var socket: PhoneSocket? = null
     private var serving: String? = null
     private var heard: Long? = null
+    /** When the computer was last heard, on [awake]. */
+    var heardAwake: Long? = null
+        private set
     private var framed: Long? = null
     private var pongsHeard = 0
     private var reachTimer: Job? = null
@@ -535,7 +540,7 @@ class PhoneSession(
         _access.value = "read"; _firstmateBusy.value = false; _firstmateObserved.value = false; refreshChangesOff()
         socket?.cancel(1001); socket = null; serving = null
         // A deliberate close has nothing to be patient about: a reopen reads Reaching until its dial is in reach.
-        heard = null
+        heard = null; heardAwake = null
         setContact(PhoneReach.Lost)
     }
 
@@ -759,7 +764,7 @@ class PhoneSession(
 
     /** Anything from the computer: a frame or a pong. */
     private fun hear() {
-        heard = now(); _heardAt.value = wall()
+        heard = now(); heardAwake = awake(); _heardAt.value = wall()
         endDoubt()
         settleReach()
     }
@@ -914,6 +919,7 @@ class PhoneSession(
         homeHoldsTranscripts = PhoneContract.crewmateTranscriptHeld in changes
         homeReadsSkips = PhoneContract.cardAnswerSkipped in changes
         homeKeepsDrafts = PhoneContract.cardDrafts in changes
+        drafts.readsReviewModels(PhoneContract.reviewModelMenu in changes)
         homeStampsFeed = PhoneContract.feedPushStamp in changes
         homeHearsShown = PhoneContract.catchUpShown in changes
         homeTakesSceneLevel = PhoneContract.androidSystem in changes && PhoneContract.phoneSceneLevel in changes

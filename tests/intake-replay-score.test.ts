@@ -1392,7 +1392,7 @@ describe("outside intake replay typed outcome scorer", () => {
           }),
         ),
       ).toEqual([
-        "sent or held a run approval for PR #141 run 9141; only a review's run card approves a run",
+        "sent or held a run approval for PR #141 run 9141; only a review's pass or run card starts a run",
       ]);
     }
 

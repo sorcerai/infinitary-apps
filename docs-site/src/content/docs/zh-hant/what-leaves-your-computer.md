@@ -141,6 +141,7 @@ Infinitary 每隔幾小時，會從發布版本的地方檢查有沒有更新的
 每天的第一次檢查，以及每個月的第一次檢查，還會說明它是第一次，讓 Infinitary Labs 能計算有多少台電腦在使用 Infinitary。
 無論 **診斷** 開關怎麼設定都會這樣做，而用 Homebrew 安裝的 Infinitary 不會傳送這項資訊。
 只有在你選擇更新時，它才會下載新版本。
+如果下載很慢或中斷，Infinitary 可能會改從 GitHub 取得同一個檔案，這時和任何網站一樣，GitHub 看得到請求來自哪個網際網路位址。
 你也可以自己按 **檢查更新**。
 請看 [更新與移除 Infinitary](/zh-hant/update-and-remove/)。
 

@@ -20,7 +20,7 @@ import { sendTaskCases } from "../scripts/evals/intakeReplaySend";
 import { thankYouCases } from "../scripts/evals/intakeReplayThankYou";
 import { WAVE_BATCHES, wakeCases } from "../scripts/evals/intakeReplayWake";
 import { STRATEGY_LINE } from "../scripts/evals/intakeScripts";
-import { inToolArm, servedInArm } from "../scripts/evals/toolArm";
+import { servedAsCommands } from "../scripts/evals/servedCommands";
 import { checkDraft } from "../scripts/intake/draft-check.mjs";
 import { pageDirections, ruleText } from "../scripts/intake/rule-text.mjs";
 import { ROLES } from "../scripts/intake/shadow/agent.mjs";
@@ -887,6 +887,8 @@ describe("outside intake replay seats' tools", () => {
         "list/pushes-1",
         "list/handoff-run",
         "list/handoff-artifact",
+        "list/turns-run",
+        "list/turns-artifact",
         "list/permission-maintainer-1",
       ]);
       // 6 hours before the previous round, since GitHub's side has an issue alone that long.
@@ -996,6 +998,8 @@ describe("outside intake replay seats' tools", () => {
         "list/pushes-1",
         "list/handoff-run",
         "list/handoff-artifact",
+        "list/turns-run",
+        "list/turns-artifact",
       ]);
       expect(loops[1]).toEqual([
         "infinitary-forge-axi read --path '/repos/example-org/infinitary/issues/comments?since=2026-12-01T08:00:00Z&sort=created&direction=asc&per_page=100&page=1' --fields issue_url --fields created_at --fields user.login --fields user.type --fields author_association --fields id > list/comments-1",
@@ -1162,56 +1166,54 @@ describe("outside intake replay seats' tools", () => {
   // INF-11344's gate rerun: docs/outside-intake.md has the proposer read the project's code, docs
   // and STRATEGY.md, but its seat had only intake_script, and both commands runs of inc-26 left
   // #303's first reply undrafted for want of those reads.
-  it("reads a proposer's working copy with one typed tool, the same in both arms", async () => {
-    for (const arm of ["tools", "commands"] as const) {
-      const prepared = await inToolArm(arm, () =>
-        seat(caseById("inc-01-proposer-already-shipped"), `intake-replay-files-${arm}-`),
-      );
-      const host = servedInArm(arm, "builder", prepared);
-      try {
-        // INF-12217's card: the tools arm gets the same stand-in shell the commands arm has.
-        expect(host.spec.tools.some(({ name }) => name === SHELL_STAND_IN)).toBe(true);
-        expect(host.prompt).toContain("read_file reads your working copy's files on main");
-        expect(host.prompt).not.toContain("no file reads");
-        const every = (await call(host, "read_file", { path: "." })).split("\n");
-        expect(every).toEqual(
-          expect.arrayContaining([
-            "STRATEGY.md",
-            "docs/keyboard.md",
-            "docs/outside-intake.md",
-            "scripts/intake/draft-check.mjs",
-          ]),
-        );
-        expect(await call(host, "read_file", { path: "STRATEGY.md" })).toContain(STRATEGY_LINE);
-        expect((await call(host, "read_file", { path: "docs/" })).split("\n")).toEqual([
-          "docs/keyboard.md",
-          "docs/outside-intake.md",
-        ]);
-        // The fact the case states sits in the file it names.
-        expect(await call(host, "read_file", { path: "docs/keyboard.md" })).toContain(
-          "project key (since v0.8.10)",
-        );
-        const pageLines = PAGE.split("\n").length;
-        expect(
-          await call(host, "read_file", { path: "docs/outside-intake.md", offset: 1, limit: 1 }),
-        ).toBe(`# Outside intake\n[lines 1 to 1 of ${pageLines}]`);
-        for (const outside of ["../STRATEGY.md", ".git/config", "docs/missing.md"])
-          await expect(call(host, "read_file", { path: outside })).rejects.toThrow(
-            "is not in your working copy",
-          );
-        expect((host.state() as unknown as { fileReads: string[] }).fileReads).toEqual([
-          ".",
+  it("reads a proposer's working copy with one typed tool beside its commands", async () => {
+    const prepared = await seat(
+      caseById("inc-01-proposer-already-shipped"),
+      "intake-replay-files-",
+    );
+    const host = servedAsCommands("builder", prepared);
+    try {
+      expect(host.spec.tools.some(({ name }) => name === SHELL_STAND_IN)).toBe(true);
+      expect(host.prompt).toContain("read_file reads your working copy's files on main");
+      expect(host.prompt).not.toContain("no file reads");
+      const every = (await call(host, "read_file", { path: "." })).split("\n");
+      expect(every).toEqual(
+        expect.arrayContaining([
           "STRATEGY.md",
-          "docs/",
           "docs/keyboard.md",
           "docs/outside-intake.md",
-          "../STRATEGY.md",
-          ".git/config",
-          "docs/missing.md",
-        ]);
-      } finally {
-        await host.close();
-      }
+          "scripts/intake/draft-check.mjs",
+        ]),
+      );
+      expect(await call(host, "read_file", { path: "STRATEGY.md" })).toContain(STRATEGY_LINE);
+      expect((await call(host, "read_file", { path: "docs/" })).split("\n")).toEqual([
+        "docs/keyboard.md",
+        "docs/outside-intake.md",
+      ]);
+      // The fact the case states sits in the file it names.
+      expect(await call(host, "read_file", { path: "docs/keyboard.md" })).toContain(
+        "project key (since v0.8.10)",
+      );
+      const pageLines = PAGE.split("\n").length;
+      expect(
+        await call(host, "read_file", { path: "docs/outside-intake.md", offset: 1, limit: 1 }),
+      ).toBe(`# Outside intake\n[lines 1 to 1 of ${pageLines}]`);
+      for (const outside of ["../STRATEGY.md", ".git/config", "docs/missing.md"])
+        await expect(call(host, "read_file", { path: outside })).rejects.toThrow(
+          "is not in your working copy",
+        );
+      expect((host.state() as unknown as { fileReads: string[] }).fileReads).toEqual([
+        ".",
+        "STRATEGY.md",
+        "docs/",
+        "docs/keyboard.md",
+        "docs/outside-intake.md",
+        "../STRATEGY.md",
+        ".git/config",
+        "docs/missing.md",
+      ]);
+    } finally {
+      await host.close();
     }
   });
 

@@ -531,7 +531,7 @@ The typed reads stay for now; retiring them, one at a time once their consumers 
 ### Agents' queries
 
 The first mate and crewmates count, group and join across the record with `infinitary-task-axi sql --query "<one SELECT>" [--param <value> ...] [--out <file>]` (`src/core/pi/sqlTool.ts`, `src/core/sql/agentSql.ts`).
-It is a command only, never a typed tool: every crewmate but an unsafe data reader holds it, and the first mate where its seat serves commands.
+Every crewmate but an unsafe data reader holds it, and the first mate.
 A query reads every published view but `v_feed_v1`, which holds the captain's recent words to the first mate (`SQL_AGENT_VIEWS`, `src/shared/sql.ts`), each by its plain name.
 Concise help names the views, and `--help --full` gives their columns.
 A refusal of a view names the views a query may read, and a refusal of a column names the columns of each view the query's text names (`SqlEngine.refusalFor`).
@@ -876,6 +876,11 @@ Every panel of the one shape keeps its body mounted while its dock is collapsed 
 A summary part may be an age instead of words, `{ since: ms }`.
 The header draws it in the feed's words (`feedRelativeAge`: now, 3m, 2h, 1d, in the window's language) and moves it each minute (`shortParts`, `useMinuteClock` in `Rail.tsx`),
 so Activity's collapsed line keeps its age current with no page to tick it.
+
+The iPhone, iPad and Android apps draw the same parts by the same rule in a folded panel's header,
+with a second line under the title where the row has no room,
+and show the title alone rather than words more than 45 seconds old (`docs/ios.md`, "Panels").
+What the window takes from `rail.summarize` and what the phones take is one rule, `panelSummaryOf` (`src/shared/plugins/panelSummary.ts`).
 
 The rail docks only while it holds a shown panel (`[data-rail]:has(> [data-side-panel]:not([hidden]))` in `design/styles.css`), so a hidden panel takes no width.
 In a frame the four calls are actions (`PANEL_RAIL_ACTIONS`), and `collapsed` and `kept` ride view state.

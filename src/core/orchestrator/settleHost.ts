@@ -21,6 +21,7 @@ import type { WorkspaceService } from "../workspace/workspaceService";
 import type { AskEnding } from "./askEnding";
 import type { CardService } from "./cardService";
 import type { MergeBoundary, MergeGuard, PrOutcome } from "./changeMerge";
+import type { EndedCards } from "./endedCards";
 import type { CardStillAsking } from "./keepsOpen";
 import type { AskingCards } from "./lostQuestions";
 import type { MergedStory } from "./mergedStory";
@@ -89,6 +90,8 @@ export type SettleCards = {
   openMergeAction(taskId: string, scope?: { review?: string }): OpenMergeAction | undefined;
   releaseNotes(taskId: string): void;
   retireTaskCards(taskId: string, reason: string, options?: { keepNotes?: boolean }): void;
+  /** The questions closes left marked ended, one of which may stand in for a closing note (`standsForClose`). */
+  readonly ended: Pick<EndedCards, "values" | "standIn">;
   releaseMerged(taskIds: readonly string[]): void;
   drawsMergedLine(card: Card): boolean;
   scheduleBroadcast(): void;

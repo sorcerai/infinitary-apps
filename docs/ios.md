@@ -486,7 +486,7 @@ such as how long ago its checks finished,
 changes none of them,
 so the held choice still goes.
 The same value closes the swipe menu and the question before Discard or Review carefully, and returns a card still flying off.
-The host's Discard beside Merge is an exception: picking its menu row opens the same inline question as tapping its button instead of holding a choice for Undo.
+A button that discards the task is an exception: picking its menu row opens the same inline question as tapping its button instead of holding a choice for Undo.
 Cancel takes focus; Enter never confirms, and only a separate Discard press sends the choice.
 Undo flies the card back in from the side it was thrown to; a held card dropped because it changed, closed or lost reach comes back the same way once no finger or flight holds the deck, and the count's place says for 4 seconds that it was not sent and why.
 A card whose choice went to be sent stays out of the deck (`PhoneSwipeHold.leaving`) until the stack drops it or its send settles, so it never shows again for a frame; a refusal brings it back with the session's notice.
@@ -723,7 +723,14 @@ and Don't save is sent like any other choice (`docs/secrets.md`,
 "Asking to keep a secret").
 A bring from another tool draws one tick row per secret between the body and the buttons (`PhoneSecretBring`, `PhoneCardBring.swift`), each with its name, its place and why a row is unticked or cannot be ticked, then one line saying what the crewmate gets, as the Mac draws them: Bring into Secrets waits for a tick and sends only its pass and the ticked rows' ids in their own request (`inf:secrets:bring`), and a Bring the computer cannot finish says why beside the buttons; a bring that hands kept keys to its program adds a line under the rows saying Bring asks for Face ID, as Only this time does, and its Bring carries the phone's signed Allow, or, on a phone not set up to approve, says where to turn that on and sends nothing; while the computer cannot confirm the person, that line and a Bring name the devices set up to approve there instead, and with none the line is left out; on an iPad's keyboard Tab reaches the rows, the arrows move between them, Space ticks and Return brings (`docs/secrets.md`, "Bringing secrets from another tool").
 The host’s saved-sign-in choice needs no local browser page and is sent like any other choice.
-A card its author ended after the captain had seen it stays on Home as the Mac draws it (INF-3071): its chip reads Ended, its thread carries the computer's app line among the messages by when it ended, worded in the phone's language from the fact saved beside it (`PhoneCard.endedLine`), and its one button and the minus both read Close, which the computer sends as the note's button and the card's close.
+A card its author ended,
+or its task's close took down unanswered,
+after the captain had seen it stays on Home as the Mac draws it (INF-3071):
+its chip reads Ended,
+its thread carries the computer's app line among the messages by when it ended,
+worded in the phone's language from the fact saved beside it (`PhoneCard.endedLine`),
+and its one button and the minus both read Close,
+which the computer sends as the note's button and the card's close.
 A phone from before ended cards draws the same card as a note whose one button reads Close.
 The phone keeps recently closed cards in memory through `inf:cards:past` and also opens a past card the Mac points to with `past_card_shown`.
 A past card has its last-seen body, saved answers, inert choices with the chosen one at full contrast and an accent edge, the words sent with that choice, the notes that went with it, its pictures as thumbnails that open in the viewer and its text files as rows (`PhoneSentRows.swift`; photos by name when the card kept no link to them), its thread and Hide; it has no reply or mutation path.
@@ -875,6 +882,27 @@ Its hello lists the `card-drafts` change; a computer whose welcome does not list
   Every reading reaches the rules, one that matches the answers the phone already holds too, since only the body's reading ends that hold; words typed in the card's own field do not (`PhoneDraftSync`; Android's kit does the same, `PhoneCardDraftsTest`).
 - A part changed while the computer is out of reach keeps the revision the phone had then, in memory only, so it goes on return unless another screen changed the same part meanwhile; a draft is never written to the phone's saved connection file, so a phone that quits first loses what it had not sent.
 - A change refused as `closed` lets the card's draft go, and one refused as `too-large` goes again only once it changes, as on the Mac.
+
+### The review button's model menu
+
+Critique, Advise and Review carefully carry the model menu the Mac's buttons do (`docs/delivery-rigor.md`,
+"Choosing the model that reviews"),
+on Android too,
+while the computer's welcome lists `review-model-menu`;
+with an older computer they are plain buttons and press as Auto.
+
+- `PhoneReviewSplit` draws one pill whose border wraps the words and a chevron.
+  A tap on the words presses the button.
+  A tap on the chevron, or a long press on the words, opens the menu: Auto, then each level, which opens its own Auto and its models.
+- The levels are read from the computer (`inf:cards:review-models`) each time the menu opens, and `PhoneReviewModels.listing` in the kit words them for both the row and what stands under it.
+  A model that cannot take the run is dim with its reason, and a menu the computer cannot list says why in the levels' place.
+- A pick starts nothing: it shows in the button, "Critique with" and the model's name in the accent color, and Auto clears it.
+  It is a part of the card's draft beside the answers ("Unsent picks on the phone" above), so it shows on every other screen a moment later and goes with the card.
+- The press carries it as `reviewModel` beside the answers (`PhoneReviewModels.pick`), only when it was made on that button and the computer reads picks.
+- The menu is a UIKit one (`PhoneMenuPress`), since SwiftUI rebuilds an open menu with the views around it.
+  With an iPad's keyboard ⌥⌘2 opens the shown card's menu.
+
+The `cards-swipe` part picks a model on each of the three buttons and reads the pick on the computer, and on the iPad opens the menu with ⌥⌘2, picks with ↓ and Return and closes it with Escape.
 
 ### Text size
 
@@ -1318,10 +1346,30 @@ so a button or card the phone has no words for keeps the computer's English,
 and a panel of the captain's that took an app panel's ids keeps its own words.
 The panel's own header buttons sit in that row beside the chevron, drawn with the system symbol nearest each desktop icon (`PhonePanelHeaderButton.symbols`), as the desktop's rail draws them (INF-3830 piece 3).
 A button that names a card puts that card up at the front of Home, whether the panel is folded or not; a button that asks the panel itself shows only while the panel shows its body, and its page hears each press as the desktop's view state counts it.
+A folded panel's header says what its page gives with `rail.summarize`,
+as the desktop's collapsed header does (`docs/ui-plugins.md`,
+"A collapsed panel speaks for itself");
+an open one is its title alone.
+The parent page reads the parts by the desktop's own rule (`panelSummaryOf`,
+`src/shared/plugins/panelSummary.ts`) and hands them to native code,
+which draws them in `PhonePanelHeader` with `PhonePanelSummary`:
+whole parts only, in order, a strong part in the primary color, an age counted on each minute, and a line with its tone's dot and lead in the title's place.
+The parts stand before the panel's own buttons;
+where the first of them does not fit there, as at a large text size, the parts take a line of their own under the title, and only a part wider than that whole line is cut (`PhonePanelPartsFit`).
+VoiceOver reads the row by the panel's name and then every part as one element, those left out and those said on rest included.
+A folded panel's page runs on in a view that UIKit hides, so VoiceOver, touches and the keyboard's focus pass from one header to the next.
+As the panel opens, its page draws one frame: WebKit gives VoiceOver the place a page's words had at the page's last frame, and the out-of-reach line can move the column while the view is hidden.
+A change of words is a cut: the phone draws none of the desktop's moves between lines.
+A folded header never shows words more than 45 seconds older than what the computer has (`PhonePanelSaid`, which Android keeps too).
+Words show only once the page has answered that it drew everything it was handed (`window.phonePanel.settle`,
+`ios/Infinitary/CardRuntime/panelSettling.ts`),
+asked each time a turn catches the page up and behind the updates still being written for it (`PhonePanelHandover.then`),
+and stay for 45 seconds after the last word from the computer that answer covers;
+so with the computer in reach they lag it by at most about 15 seconds, and out of reach, or once a page stops answering, the header is its title alone until a page answers again.
 A content panel is as tall as it draws; a fill panel takes most of the column's height and scrolls inside itself.
 A panel whose own code decides whether it shows (`rail.show`) runs out of sight until it says so, and the tab counts it only once it says it shows, so the tab never opens on an empty column; one that later says it does not leaves the column, and the tab with it when it was the last.
 The phone's own project filter (below, "The project filter") takes panels off the column by the desktop's rule (`docs/project-focus.md`, "Panels and the focus"): while the phone is focused on a project, a panel the computer's layout sets to other projects (`panelProjects`, read with the rest of the layout from `inf:shell:preferences`) leaves the column, and a panel on All projects stays.
-Its page runs on out of sight, as a folded panel's does, so All projects brings it back in its place with its fold; a tab left with no panel gives way to Home.
+Its page runs on out of sight, so All projects brings it back in its place with its fold; a tab left with no panel gives way to Home.
 `PhonePanelOrder.showsIn`, `offForFocus` and `inFocus` port `panelShowsIn` and `offForFocus` (`src/shared/panelProjects.ts`), and `PhonePanelsTests` replays the desktop's own reading of every case and of one layout under each focus (`PhonePanelProjects.generated.json`, from `scripts/generate-phone-scene.ts`).
 The status mark is the desktop's (design skill `Panel.prompt.md`, "The status mark"; `PhonePanelStatusMark.swift`): one small dot on the title's line, open or folded, in the desktop's tone and order, for background work the computer stopped or paused, reads that keep failing (`docs/personal-panels.md`, "Reads that keep failing"), an integration call waiting on the captain or turned down, or a newer version of a project's panel that asks for more (`PhonePanel.statusSections`).
 VoiceOver reads its most urgent line, and a tap opens the desktop's details as a popover: each section's sentence and its button, Retry, Update panel, Allow, Ask the first mate or Ask again, which native code sends once on the desktop's own channel; the panel's page can ask none of them.
@@ -1334,7 +1382,7 @@ which draws it afresh;
 and a panel whose files could not be used says it could not be opened,
 and why.
 To save memory,
-iOS ends web processes while a panel is folded or on a tab that is not showing,
+iOS ends web processes while a panel is on a tab that is not showing,
 or while the app is away,
 so an end then is no failure of the panel's:
 it never counts toward Retry,
@@ -1343,6 +1391,7 @@ and the panel draws afresh when it next shows (`PhonePanelStops`,
 which Android keeps too).
 The app can hear of that end only once it is back, so an end before the page has answered since the panel showed again draws it afresh and is not counted either.
 A panel that decides for itself whether it shows must run out of sight to say so, so it draws afresh there once per return, then waits like the others.
+So does a folded panel whose header is in view, once each time it is folded or its tab comes back, since its page gives the header its words; it is mounted under its header with no height for that.
 
 Each panel is one nonpersistent web process (`PanelWebHost`, `PanelWebView.swift`).
 Its trusted parent page runs only the bundled catalog file `CardCatalog.generated.js` and `PanelHost.generated.js`,
@@ -1364,8 +1413,7 @@ cards' and feed's) reach a panel in view as they land,
 each panel only those the reads it declares and its own store hear (`PhonePanel.hears`,
 from the `PhonePanelRequest.readPushes` the generator derives from the read catalog),
 and a reload of what the phone held runs its reads again.
-A panel out of sight - folded,
-on a tab that is not showing,
+A panel out of sight - on a tab that is not showing,
 off for the project focus,
 or while the app is away - hears none of them until it shows (`PhonePanelHold`,
 which Android keeps too):
@@ -1384,6 +1432,8 @@ as it shows and once a minute until then,
 so such a card comes up to a minute late;
 one whose own code keeps it off the column is handed it every 15 seconds,
 since a person waits for its tab,
+and so is every folded panel whose header is in view (`PhonePanelStops.Sight.header`),
+since a person reads its words,
 and saying again what it last said of itself brings no hand-over sooner;
 what it keeps is the newest of each whole list (`PhonePanelRequest.replacing`:
 a whole board replaces the boards and board changes before it),
@@ -2262,8 +2312,12 @@ The gate presses the key once, with a keyboard attached for the press alone as X
 It reads that line from its own log subscription and from the simulator's kept log, and the first source that names a key for the press answers (`PhoneKeyEvents`): the subscription can drop a line the kept log holds, and a busy simulator's kept log can take longer than the window to read.
 The two are never added together, since one line read from both would count as two presses.
 Each read of the simulator's kept log ends when the press's own ten-second window does, so a key neither source names is answered as unknown while the journey's request still waits.
-Inside a part the journey asks its test home to move the hinge (`POST hinge-open`, `POST hinge-closed`, `GET hinge`), turn the open Duo (`POST turn-book`, `POST turn-side-left`, `POST turn-side-right`) or press a key on it (`POST key-tab`, `POST key-return`, `POST key-escape`), which does it the same way; a device with no hinge answers none.
+Inside a part the journey asks its test home, which does it the same way, and a device with no hinge answers none.
+`POST hinge-open`, `POST hinge-closed` and `GET hinge` move or read the hinge.
+`POST turn-book`, `POST turn-side-left` and `POST turn-side-right` turn the open Duo.
+`POST key-tab`, `POST key-return`, `POST key-down` and `POST key-escape` press a key.
 On any device XCTest's typist sends no key event for Escape, so a part whose row in `PHONE_PARTS` is marked `keys` gets the same key route on the iPhone and the iPad, and the gate builds the helper for it too; the `project-filter`, `talk-compose`, `talk-tasks` and `cards-carried` parts press Escape that way (`pressKeyThroughHome`).
+An open UIKit menu ignores the arrows and Return that typist sends and takes them from the key route, so on the iPad `cards-swipe` walks, picks from and closes the review button's model menu that way.
 The `fold` part (`testLayoutFollowsTheFold`) checks INF-4210's promises: closed, the one column under the tab strip, upright and on its side alike, since the closed Duo's outer screen keeps the app upright as it turns, and open like a book the sidebar beside the stage reaching the fold with the card beside it.
 With panels shown, the open Duo turns onto its side and back like a book four times, each side twice, and Home's card comes back to the place and width it had like a book each time (INF-4539): TestFlight 0.16.0 narrowed the card from 338 to 239 points on each turn back, since the column kept a fold inset read in the middle of the turn.
 The message box under the sidebar keeps its place and width through the same turns (INF-4838), where it had shrunk to about half the sidebar after each turn back.
@@ -2362,6 +2416,13 @@ and a text box in one of its cards typed in with the keyboard up,
 INF-4350,
 and on an iPhone on its side with the card's title row scrolled away,
 INF-6926),
+`panels-folded` (two collapsed panels' headers saying their pages' short parts,
+after a relaunch,
+at the largest text size,
+in Arabic,
+with a line in the title's place,
+and their titles alone once the computer is out of reach,
+INF-19387),
 `move-reach` (a move's reach check the test home's real core asks the phone,
 then Reach it at another address out of reach,
 refused at another key and a closed port and kept where the home answers,

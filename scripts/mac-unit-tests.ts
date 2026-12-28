@@ -31,6 +31,7 @@ export const MAC_UNIT_FILES = [
   "src/core/folderMove/copy.test.ts",
   "src/core/folderMove/move.test.ts",
   "tests/install-clones.test.ts",
+  "tests/copy-record.integration.test.ts",
   "src/core/tasks/restingTaskFiles.integration.test.ts",
   // lsof's own fields for whether a stand-in virtual machine writes outside a task's folders.
   "src/core/tasks/leftoverPrograms.integration.test.ts",

@@ -140,6 +140,7 @@ Essa verificação não envia nenhum conteúdo seu e nenhum ID.
 A primeira verificação de cada dia, e a primeira de cada mês, também diz que é a primeira, para que a Infinitary Labs possa contar quantos computadores usam o Infinitary.
 Isso acontece seja qual for a posição do botão **Diagnóstico**, e uma cópia instalada com o Homebrew não envia esse aviso.
 Ele só baixa uma nova versão quando você escolhe atualizar.
+Se esse download estiver lento ou for interrompido, o Infinitary pode buscar o mesmo arquivo no GitHub, que então vê o endereço de internet de onde vem a solicitação, como qualquer site.
 Você também pode pressionar **Verificar atualizações** por conta própria.
 Veja [Atualizar e remover o Infinitary](/pt-br/update-and-remove/).
 
