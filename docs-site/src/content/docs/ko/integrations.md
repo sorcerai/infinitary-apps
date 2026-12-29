@@ -19,6 +19,7 @@ description: GitHub, GitLab, Bitbucket, Google, MCP 서버를 연결해 일등�
 **프로젝트가 있는 곳**에는 선장님의 컴퓨터마다 그룹이 하나씩 있고, 일등항해사의 컴퓨터가 맨 먼저 나와요.
 각 그룹은 그 컴퓨터의 GitHub, GitLab, GitHub Enterprise, Bitbucket 로그인을 보여 주고, 각 로그인 아래에 **커밋 작성자**, 즉 그곳에서 새 작업 커밋에 담기는 이름과 이메일을 보여 줘요.
 **연결**에는 일등항해사와 선원들이 모든 컴퓨터에서 닿는 나머지 전부가 있어요.
+요청해서 만든 패널이 선원에게 동작을 제공하면 그 패널의 행도 여기에 있어요([패널](/ko/panels/#let-your-crew-use-a-panel) 참고).
 
 줄마다 연결이 하나예요.
 줄은 연결의 이름, 누구로 로그인했는지 또는 어디에서 실행되는지, 동작 중 몇 개가 켜져 있는지 보여 줘요.
@@ -43,6 +44,7 @@ Infinitary가 이 로그인으로 프로젝트를 복제하고 변경을 제안�
 
 - **GitHub**: 브라우저의 GitHub 페이지에 코드를 입력해요.
   일등항해사가 있는 컴퓨터에 GitHub CLI가 있고 조직이 Infinitary 같은 앱을 막는다면, **GitHub CLI 사용**이 GitHub CLI에 이미 있는 로그인을 써요.
+  그때 보이는 내용과 다른 방법은 [Infinitary를 막는 조직](/ko/projects/#an-organization-that-blocks-infinitary)을 보세요.
 - **GitLab**: gitlab.com이나 선장님의 GitLab 서버에서, 브라우저로 로그인하거나 키를 붙여 넣어요.
 - **GitHub Enterprise**: 선장님의 서버에서 키를 만들어 여기에 붙여 넣어요.
 - **Bitbucket**: Atlassian 계정에서 API 토큰을 만들어 bitbucket.org용으로 여기에 붙여 넣어요.

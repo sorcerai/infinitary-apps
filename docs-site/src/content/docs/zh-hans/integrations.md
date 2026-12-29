@@ -19,6 +19,7 @@ description: 连接 GitHub、GitLab、Bitbucket、Google 和 MCP 服务器，让
 “**项目托管处**”为你的每台电脑各设一组，大副的电脑排在最前。
 每组显示那台电脑在 GitHub、GitLab、GitHub Enterprise 或 Bitbucket 上的登录，每个登录下方是“**提交身份**”：新的任务提交在那里使用的姓名和电子邮箱。
 “**连接**”包含你的大副和船员能访问的其他所有东西，来自每一台电脑。
+你要求制作的面板如果向船员提供操作，在那里也会有一行（见[面板](/zh-hans/panels/#let-your-crew-use-a-panel)）。
 
 每一行是一个连接。
 它显示连接的名称、它以谁的身份登录或在哪里运行，以及它有多少个操作已打开。
@@ -43,6 +44,7 @@ Infinitary 如何用它克隆项目和提交改动，请参阅[项目](/zh-hans/
 
 - **GitHub**：你在浏览器中打开的 GitHub 页面上输入一个代码。
   如果大副所在的电脑上装有 GitHub CLI，而你的组织阻止 Infinitary 这类应用，“**使用 GitHub CLI**”会使用 GitHub CLI 已有的登录。
+  届时你会看到什么，以及另一种办法，参见 [阻止 Infinitary 的组织](/zh-hans/projects/#an-organization-that-blocks-infinitary)。
 - **GitLab**：你在浏览器中登录或粘贴密钥，可以在 gitlab.com 上，也可以在你自己的 GitLab 服务器上。
 - **GitHub Enterprise**：你在自己的服务器上生成一个密钥并粘贴到这里。
 - **Bitbucket**：你在 Atlassian 账户中生成一个 API 令牌并粘贴到这里，用于 bitbucket.org。

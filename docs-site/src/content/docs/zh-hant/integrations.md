@@ -19,6 +19,7 @@ description: 連結 GitHub、GitLab、Bitbucket、Google 和 MCP 伺服器，讓
 **專案所在處** 為你的每台電腦各列一組，大副的電腦排在最前面。
 每一組會顯示那台電腦在 GitHub、GitLab、GitHub Enterprise 或 Bitbucket 的登入，並在每個登入下方顯示 **提交身分**：新任務提交在那裡使用的姓名和電子郵件。
 **連線** 包含你的大副和船員會使用的其他所有東西，來自每一台電腦。
+你要求製作的面板如果向船員提供動作，在那裡也會有一列（見[面板](/zh-hant/panels/#let-your-crew-use-a-panel)）。
 
 每一列是一個連線。
 列上會顯示連線的名稱、它以誰的身分登入或在哪裡執行，以及有幾個動作是開啟的。
@@ -43,6 +44,7 @@ Infinitary 如何用它來複製專案、提出變更，請看 [專案](/zh-hant
 
 - **GitHub**：在瀏覽器裡的 GitHub 頁面輸入一組代碼。
   如果大副所在的電腦上有 GitHub CLI，而你的組織封鎖了 Infinitary 這類應用程式，**使用 GitHub CLI** 會沿用 GitHub CLI 已有的登入。
+  屆時你會看到什麼，以及另一種方法，請參閱[封鎖 Infinitary 的組織](/zh-hant/projects/#an-organization-that-blocks-infinitary)。
 - **GitLab**：在瀏覽器裡登入，或貼上一把金鑰，gitlab.com 或你自己的 GitLab 伺服器都可以。
 - **GitHub Enterprise**：在你自己的伺服器上產生一把金鑰，貼到這裡。
 - **Bitbucket**：在你的 Atlassian 帳號產生一個 API token，貼到這裡，用於 bitbucket.org。

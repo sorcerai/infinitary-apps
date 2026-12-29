@@ -244,6 +244,10 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
    The crewmate summary's reason line (below) says the same decision in the captain's words.
  - **Escalation** is that ladder's one automatic rung and the CAPTAIN opens it : `spawn_crewmate` carries `escalate_from` - no new tool, the count stays 24 - and the field is refused as text at the tool boundary on any turn that is not a captain turn (`CrewDelegate.isCaptainTurn`, the wake stamp `remember` reads), so a crewmate's own "I am blocked" never climbs; that report earns one decision card with a non-default premium way when it can serve, otherwise the stronger-model fallback when a rung remains, and only the captain's click is the say-so (O2).
    `resolveEscalation` in `workShape.ts` refuses before anything exists - an unknown task, one that never ran ("never on first dispatch"), a lineage past `maxEscalations` (2), or nothing above premium - then `applyEscalation` links the pair `discovered-from`, writes the two `escalated` timeline rows (the rejected attempt's is the move's ONE feed line; the supersede's own close is `feed: false`) and `supersedeAttempt` interrupts the attempt and closes it `dropped`/`superseded` with `escalated_to`, its worktree and branch retired like any close but ALWAYS saved first on its kept ref, which the brief names (O1).
+   The spawn is the retry's go (`docs/task-graph.md`,
+   "A queued task's go"):
+   its start is claimed before that close first waits and reads the record once the attempt is retired (`DispatchOptions.after`).
+   Until then a ready sweep passes over the retry: it asks the first mate nothing and waits for nothing, so the ready tasks listed after the retry start.
    Discard, rework and cancel share a best-effort close of the abandoned attempt’s open pull request; success or a failure is recorded on its timeline, and a host failure never prevents local cleanup.
    A failed turn closes its task but never its pull request, which stays open for the captain to merge, close or carry on in a fresh attempt.
    A stronger-model retry of a failed task leaves that pull request open, and its brief names the pull request, its link and branch, so the fresh crewmate decides whether to build on top of it or overwrite it (`EscalationBriefFacts.previousPullRequest`).
@@ -369,6 +373,7 @@ It also holds a premium ask that computer cannot serve on the premium reset, and
 
 Only in-reach, work-enabled computers with matching platform, known tools, project access, a model choice and fresh valid resources qualify.
 A computer whose project host refused its read for want of a sign-in the app makes reads project access unavailable, naming that host; when no computer qualifies, the task waits on that sign-in rather than on the comparison (`signInHold`, `docs/forge.md`).
+An organization that stops the sign-in reads and waits the same way (`projectBlock`, `docs/forge.md`, "An organization that blocks the app").
 A preview with no choice still qualifies a computer whose caller declares a runtime default (`runtimeDefault`); `AutomaticPlacement` declares it for the home only, which starts such a task as a This computer task starts.
 A computer where Use on alone leaves no model (`keptByUseOn`) never qualifies on its runtime default,
 so the comparison ends in the Use on wait (`leftOutHold`) with no computer chosen,

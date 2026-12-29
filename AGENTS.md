@@ -5,7 +5,7 @@ Keep principles, rules no check enforces, and pointers here; feature behavior li
 ## What this project is
 
 Infinitary is an Electron desktop app with iPhone, iPad and Android companions: a first mate and crew run on the person’s own computer and model subscriptions.
-No Infinitary account is needed, and the person’s work never passes through us readable (`docs/phone-push.md`, `docs/sharing.md`).
+No Infinitary account is needed, and the person’s work never passes through us readable, except a shared link’s preview they saw before sending it (`docs/phone-push.md`, `docs/sharing.md`, `docs/card-links.md`).
 Vision and interaction: `.claude/skills/infinitary-design/readme.md`.
 
 ## Principles (captain; the record is `docs/principles.md`)

@@ -322,6 +322,10 @@ export type SetupExtras = {
    * "Automatic starts"); nothing asks those computers anything here.
    */
   automatic?: Pick<AutomaticPlacement, "choose"> & Partial<Pick<AutomaticPlacement, "startRan">>;
+  /** What a project's host answers this computer's sign-in, for a task held on an organization. */
+  projectReading?: import("@core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["projectReading"];
+  /** This computer's key and login for an account a project records. */
+  forgeAccountOf?: import("@core/orchestrator/crewSupervisorOptions").CrewSupervisorOptions["forgeAccountOf"];
   reasoningChoice?: import("@core/routing/router").Router["reasoningChoice"];
   /** The level a session opens at for an asked one; absent, the stand-in router cannot say. */
   servedReasoning?: import("@core/routing/router").Router["servedReasoning"];
@@ -789,6 +793,8 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
         }
       : {}),
     ...(extras.accounts ? { accounts: extras.accounts } : {}),
+    ...(extras.projectReading ? { projectReading: extras.projectReading } : {}),
+    ...(extras.forgeAccountOf ? { forgeAccountOf: extras.forgeAccountOf } : {}),
     ...(extras.integrations ? { integrations: extras.integrations } : {}),
     ...(extras.accountlessServes ? { accountlessServes: extras.accountlessServes } : {}),
     ...(extras.accountlessModels ? { accountlessModels: extras.accountlessModels } : {}),

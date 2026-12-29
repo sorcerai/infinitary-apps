@@ -7,6 +7,7 @@ import type { BuildFlavor } from "@shared/userDataFolders";
 import type { VoiceDownloadProgress } from "@shared/voice";
 import type { BrowserKey } from "./browser/keys";
 import type { BrowserNode } from "./browser/outline";
+import type { LinkPreviewDrawer } from "./cardLinks/linkPreview";
 import type { MediaProbe, TypefaceProbe } from "./pi/cardImages";
 import type { FreshAuthentication } from "./secrets/approvals";
 import type { SecretCustody } from "./secrets/custody";
@@ -906,6 +907,11 @@ export type HostCapabilities = {
    * is refused.
    */
   readonly typefaceProbe?: TypefaceProbe;
+  /**
+   * The drawer of a shared link's own preview (docs/card-links.md "Preview in posts and chats"); absent on a host that
+   * cannot draw one, where every link shows the picture all links share.
+   */
+  readonly linkPreview?: LinkPreviewDrawer;
   /**
    * Physical memory facts in bytes; absent or unreadable is unknown, never zero.
    * A Mac read awaits the system. On Windows, `gate` is this computer's heavy-run

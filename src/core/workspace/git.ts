@@ -536,7 +536,7 @@ export function effectiveConfigValues(values: readonly string[]): string[] {
 }
 
 /** Git's quoted-value grammar; private values never become process arguments. */
-function gitConfigValue(value: string): string {
+export function gitConfigValue(value: string): string {
   return `"${value
     .replace(/\\/g, "\\\\")
     .replace(/"/g, '\\"')

@@ -540,6 +540,13 @@ export type CrewSupervisorOptions = {
    */
   forgeAccountOf?: (host: string, user: string) => { key?: string; login?: string };
   /**
+   * Whether the sign-in on a computer (null: the first mate's) opens a
+   * project now, for a task held on the organization that stopped it
+   * (`AutomaticPlacement.projectReading`). Absent, as in tests with no code
+   * host, such a task waits.
+   */
+  projectReading?: import("../placed/automaticPlacement").AutomaticPlacement["projectReading"];
+  /**
    * Every sign-in the app holds on a code host, as the project rule reads
    * them (`@shared/forgeAccounts`), which tells someone else's pull request
    * from the captain's own (`pullIsTheirs`). Absent, as in tests with no code

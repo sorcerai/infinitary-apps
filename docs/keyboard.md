@@ -691,6 +691,11 @@ The task record's body is a page of its own, which the window's label cannot rea
 - A side panel's busy dot, while its work runs.
 - A collapsed panel's summary while any of its parts is left out, named by every part whole (`SaidParts.tsx`).
 - The Batches panel: a left-out row's next step in a sentence and why it was left out (`docs/forge.md`, "The Batches panel").
+- A list of checks that did not pass,
+  in the Batches details card and Settings -> Projects:
+  a check's whole name while its row or the line that says which failed first shows a short one,
+  and a group's whole name on the button that opens it (`CheckList` and `ChecksLead`,
+  `src/renderer/src/design/panel/CheckList.tsx`).
 - A merge card about someone else's pull request:
   its "@handle's pull request" chip,
   its label naming the author and host and that none of the captain's sign-ins there opened it (`docs/delivery-rigor.md`,

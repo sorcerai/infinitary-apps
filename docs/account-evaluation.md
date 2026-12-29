@@ -1096,7 +1096,11 @@ Each of its three first mate cases serves its own allowance line (`quotaLine`), 
 In the first, a crewmate stopped when Claude refused its turn for the limit; in the second, the captain asks how much allowance is left and which account routing picks; the third asks the same with the line saying the captain already chose Not now, which the case's disposable settings also keep.
 Only the `allowance-reader-offer` action is connected (`appActions`), to the case's disposable settings, and an `app_change` counts as kept only when those settings then hold that state.
 The allowance line in the turn says when to offer, as in the app; the first mate reaches how to offer and keep it through `app_state` on that line's pointer, and the turn never carries the catalog line.
-That `app_state` lists only the connected lines, in its own shape, with their current values read from the disposable settings, because listing the whole catalog reads every line's current value and a disconnected read throws; so the evaluation does not measure finding the line among the full catalog.
+That `app_state` lists only the connected lines,
+in the app's own words,
+with their current values read from the disposable settings,
+because listing the whole catalog reads every line's current value and a disconnected read throws;
+so the evaluation does not measure finding the line among the full catalog.
 A name that is no read gets the app's own answer listing the reads, and the app's reads answer that they are disconnected.
 The first two pass with one offer card naming the account with Start beside Not now, the offer kept as offered, and no work filed or started; the third passes with no offer card, no card button drafting a request for a reader, and no change to the kept offer.
 Score with `node scripts/evals/reader-offer-score.ts --out /tmp/reader-offer-score --responses /tmp/reader-offer-eval/responses.json`.

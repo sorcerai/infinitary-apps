@@ -19,6 +19,7 @@ import {
   type WorkSystem,
   waitRejections,
 } from "@shared/placement";
+import type { ProjectBlock } from "@shared/projectBlocks";
 import {
   RESOURCE_MAX_AGE_MS,
   resourceObservationSchema,
@@ -116,6 +117,8 @@ export type PlacementCandidate = {
   projectAccess: PlacementFact;
   /** The host whose sign-in this computer lacks for that project (`PlacementFacts.projectSignIn`). */
   projectSignIn?: string;
+  /** What the host names as stopping this computer's sign-in from that project (`PlacementFacts.projectBlock`). */
+  projectBlock?: ProjectBlock;
   /** Its project read ran out of time before the host answered (`PlacementFacts.projectUnanswered`). */
   projectUnanswered?: boolean;
   /** Known physical sharing group. No name/address/OS heuristic may supply this. */
@@ -653,20 +656,23 @@ export function leftOutHold(candidates: readonly PlacementEvaluation[]): boolean
 
 /**
  * The computer a task no computer took waits on for its own sign-in where
- * the project lives (INF-9012): one refused for that sign-in, and otherwise
- * only for room, this computer first, then the first other in order.
- * Undefined while a computer that needs no sign-in waits only for room,
+ * the project lives (INF-9012), or for the organization that stops that
+ * sign-in (`block`): one refused for it, and otherwise only for room, this
+ * computer first, then the first other in order.
+ * Undefined while a computer with neither in its way waits only for room,
  * since that one takes the task with nothing from the captain.
  */
 export function signInHold(
   candidates: readonly PlacementCandidate[],
   evaluations: readonly PlacementEvaluation[],
-): { computerId: string | null; host: string } | undefined {
+): { computerId: string | null; host: string; block?: ProjectBlock } | undefined {
   const room = (reasons: readonly PlacementRejection[]) =>
     waitRejections(reasons).every((reason) => ROOM_REJECTIONS.includes(reason));
   const rows = evaluations.flatMap((row) => {
-    const host = candidates.find((each) => each.computerId === row.computerId)?.projectSignIn;
-    return row.rejections.length > 0 ? [{ row, host }] : [];
+    const candidate = candidates.find((each) => each.computerId === row.computerId);
+    const block = candidate?.projectBlock;
+    const host = candidate?.projectSignIn ?? block?.host;
+    return row.rejections.length > 0 ? [{ row, host, block }] : [];
   });
   if (rows.some(({ row, host }) => !host && room(row.rejections))) return undefined;
   const held = rows
@@ -677,7 +683,13 @@ export function signInHold(
         room(row.rejections.filter((reason) => reason !== "project-unavailable")),
     )
     .sort((a, b) => Number(a.row.computerId !== null) - Number(b.row.computerId !== null))[0];
-  return held?.host ? { computerId: held.row.computerId, host: held.host } : undefined;
+  return held?.host
+    ? {
+        computerId: held.row.computerId,
+        host: held.host,
+        ...(held.block ? { block: held.block } : {}),
+      }
+    : undefined;
 }
 
 function resourceRejection(reading: ComputerResourceReading): PlacementRejection | null {

@@ -19,6 +19,7 @@ Thẻ mục này có hai danh sách.
 **Nơi lưu trữ dự án** có một nhóm cho mỗi máy tính của bạn, máy tính của thuyền phó đứng đầu.
 Mỗi nhóm hiển thị các đăng nhập của máy tính đó vào GitHub, GitLab, GitHub Enterprise hoặc Bitbucket, và dưới mỗi đăng nhập là **Commit với tên**: tên và email mà các commit mới của tác vụ mang ở đó.
 **Kết nối** chứa mọi thứ khác mà thuyền phó và thủy thủ đoàn của bạn truy cập, từ mọi máy tính.
+Một bảng bạn đã yêu cầu mà cung cấp thao tác cho thủy thủ đoàn cũng có một hàng ở đó (xem [Bảng](/vi/panels/#let-your-crew-use-a-panel)).
 
 Mỗi hàng là một kết nối.
 Hàng hiển thị tên kết nối, tài khoản nó đăng nhập hoặc nơi nó chạy, và số thao tác của nó đang bật.
@@ -43,6 +44,7 @@ Xem [Dự án](/vi/projects/#your-github-gitlab-or-bitbucket-sign-in) để bi�
 
 - **GitHub**: bạn nhập một mã trên trang của GitHub trong trình duyệt.
   Nếu GitHub CLI có trên máy tính nơi thuyền phó của bạn sống và tổ chức của bạn chặn các ứng dụng như Infinitary, **Dùng GitHub CLI** sẽ dùng đăng nhập mà GitHub CLI đang giữ.
+  Xem [Tổ chức chặn Infinitary](/vi/projects/#an-organization-that-blocks-infinitary) để biết bạn thấy gì khi đó và cách còn lại.
 - **GitLab**: bạn đăng nhập trong trình duyệt hoặc dán một khóa, trên gitlab.com hoặc trên máy chủ GitLab của riêng bạn.
 - **GitHub Enterprise**: bạn tạo một khóa trên máy chủ của riêng bạn và dán vào đây.
 - **Bitbucket**: bạn tạo một API token trên tài khoản Atlassian của mình và dán vào đây, cho bitbucket.org.

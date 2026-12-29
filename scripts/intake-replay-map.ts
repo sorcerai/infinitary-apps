@@ -112,6 +112,7 @@ export const SECTION_TO_STEPS: Readonly<Record<string, readonly IntakeStep[]>> =
   "The read": ["reader", "wake"],
   "The proposals": ["proposer", "picks"],
   "A draft from GitHub": ["proposer"],
+  "Nothing owed": ["list", "proposer"],
   "The picks": ["picks", "wake"],
   "What a round lists": ["list", "proposer", "picks"],
   // A script decides it; what a round does with the answer is the list's lines.

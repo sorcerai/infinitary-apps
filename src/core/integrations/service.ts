@@ -95,6 +95,7 @@ import { PanelGrants } from "./panelGrants";
 import { panelReach } from "./panelReach";
 import { chooseAsks, placeAsks, placeAsksWords, reasonRefusal } from "./placeAsks";
 import { IntegrationPlaceKeeps } from "./placeKeeps";
+import { isPanelConnectionId, panelConnectionId } from "./providers/panelOffers";
 import { readerIntegrations } from "./readerIntegrations";
 import {
   READER_INTEGRATION_ANSWER_MAX,
@@ -207,7 +208,7 @@ export class IntegrationsService {
     return {
       integrations: rows.map((row) => this.viewOf(row)),
       addable: this.options.bindings
-        .filter((binding) => !binding.one || !connected.has(binding.kind))
+        .filter((binding) => !binding.panels && (!binding.one || !connected.has(binding.kind)))
         .map((binding) => ({
           kind: binding.kind,
           name: INTEGRATION_KIND_NAMES[binding.kind],
@@ -478,7 +479,7 @@ export class IntegrationsService {
           ...this.asked(caller, row, view.name, spec, parsed, words),
           reason:
             caller.kind === "panel"
-              ? this.grants.entryOf(caller.panel, row, this.rows())?.why
+              ? this.grants.entryOf(caller.panel, row, this.rowsForPanels())?.why
               : reason,
           ...(standing !== undefined ? { standing } : {}),
           ...(mode ? { mode } : {}),
@@ -512,7 +513,7 @@ export class IntegrationsService {
           ...this.asked(caller, at.row, at.view.name, at.spec, parsed),
           reason:
             caller.kind === "panel"
-              ? this.grants.entryOf(caller.panel, row, this.rows())?.why
+              ? this.grants.entryOf(caller.panel, row, this.rowsForPanels())?.why
               : reason,
         },
         // No card of the app's own came before this call (INF-9048).
@@ -612,7 +613,7 @@ export class IntegrationsService {
     | { row: Row; view: IntegrationView; spec: IntegrationActionSpec; parsed: unknown }
     | IntegrationAnswer
   > {
-    const rows = this.rows();
+    const rows = caller.kind === "panel" ? this.rowsForPanels() : this.rows();
     let row =
       caller.kind === "panel"
         ? this.grants.find(caller.panel, name, rows)
@@ -643,7 +644,12 @@ export class IntegrationsService {
       this.panelRead(caller, row, this.names.rowName(row), action, text);
       return { text, refused: "refused" };
     }
-    row = this.find(name, undefined, false, caller);
+    row = this.find(
+      name,
+      caller.kind === "panel" ? this.rowsForPanels() : undefined,
+      false,
+      caller,
+    );
     if (!("connection" in row)) return row;
     if (row.ref !== ref) return { text: m.integrationsMcpEditChanged(), refused: "refused" };
     const limited = this.useOn.refused(caller, row);
@@ -1109,13 +1115,13 @@ Do not repeat this call; read ${name} to check what happened first.`
 
   /** The panels saved when this build first starts, tied once (`PanelGrants.tieSaved`). */
   tieSavedPanels(panels: PanelCaller[]): void {
-    this.grants.tieSaved(panels, this.rows());
+    this.grants.tieSaved(panels, this.rowsForPanels());
   }
 
   /** One panel's reach (`panelReach`, docs/integrations.md, "Panels"). */
   forPanel(panel: PanelCaller): PanelIntegrationsReach {
     return panelReach(panel, {
-      rows: () => this.rows(),
+      rows: () => this.rowsForPanels(),
       grants: this.grants,
       rosterEntry: (row) => this.rosterEntry(row),
       show: (name) => this.show(name),
@@ -1566,6 +1572,11 @@ Do not repeat this call; read ${name} to check what happened first.`
    */
   async remove(id: string): Promise<IntegrationsView> {
     const row = this.byId(id);
+    if (row.binding.panels)
+      throw new IntegrationRefusal(
+        // i18n-exempt: a refusal the first mate reads, which stays English
+        `${this.names.rowName(row)} is one of the captain's own panels: it leaves this list when the panel is removed or offers nothing. Pause it here, or turn its actions off.`,
+      );
     // Only the removed row's kind goes: another service's words keep their days.
     const label = row.binding.kept || row.connection.kept ? keptLabelOf(row) : undefined;
     const called = this.legacyCalls().filter((calls) => calls.label === label);
@@ -1581,7 +1592,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       delete all[id];
       this.options.store.write(all);
     }
-    this.useOn.forget(row);
+    this.useOn.forget(id);
     // A connection added later under the same id is another one.
     const refs = this.options.store.connections();
     if (refs[id]) {
@@ -1600,6 +1611,30 @@ Do not repeat this call; read ${name} to check what happened first.`
           ),
         );
     return this.changed();
+  }
+
+  /**
+   * The person's own panels there are now: whatever was kept for the
+   * connection of one since deleted goes, its Always allow included, so a
+   * panel made later under the same id starts at Asks you. One that only
+   * stopped offering, or that is off, keeps what it had.
+   */
+  ownPanels(ids: readonly string[]): void {
+    const standing = new Set(ids.map(panelConnectionId));
+    const gone = Object.keys(this.options.store.connections()).filter(
+      (id) => isPanelConnectionId(id) && !standing.has(id),
+    );
+    if (gone.length === 0) return;
+    const settings = this.options.store.read();
+    const refs = this.options.store.connections();
+    for (const id of gone) {
+      this.useOn.forget(id);
+      delete settings[id];
+      delete refs[id];
+    }
+    this.options.store.write(settings);
+    this.options.store.writeConnections(refs);
+    this.changed();
   }
 
   /** Ask the place now, and show its answer as the row's health. */
@@ -1635,6 +1670,11 @@ Do not repeat this call; read ${name} to check what happened first.`
     this.yeses.prune(rows.map(yesRow), away);
     this.keeps.prune(rows.map((row) => row.ref));
     return rows;
+  }
+
+  /** What a panel's names can reach: never another panel (`IntegrationBinding.panels`). */
+  private rowsForPanels(): Row[] {
+    return this.rows().filter((row) => !row.binding.panels);
   }
 
   private viewOf(row: Row, reads = this.options.store.ruleReads()): IntegrationView {

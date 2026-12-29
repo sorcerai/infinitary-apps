@@ -396,7 +396,11 @@ The listed uses are:
   "Changing policy on open work").
   Activity records each new answer with the offered version and any direction it names.
   The ledger row keeps the model's own answer beside the final choice: its option, how it came about, who answered, a failure's word and its detail, such as a native model's certainty, so an abstention can be told from a merge a reading stopped.
-  A merge card the app does not merge from itself opens with the answer when a direction leaves the merge to the person or none covers it; an unsure answer, a timeout or a failed call adds nothing to the card.
+  A merge card the app does not merge from itself ends with the answer when a direction leaves the merge to the person or none covers it:
+  one muted line after the crewmate's account,
+  since the card already asks and the change comes first;
+  an unsure answer,
+  a timeout or a failed call adds nothing to the card.
   A contributor’s fork review stays with the maintainer and asks no merge question.
   No patch text goes to the model, and no change category has special standing.
   Only one current, heard direction from the person can permit the whole change; a contrary requirement to ask keeps the decision on the card.
