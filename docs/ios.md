@@ -486,7 +486,18 @@ places it at either depth),
 so its body and anything opened from it stay;
 it is kept to the shown card's height until the shown card leaves,
 so a taller next card never shows its foot under a shorter card or its thread.
-A sideways throw on the shown card, its face or its thread on the back, uses the same gesture recognizer (`PhoneCardSwipe`) and leans the card up to 8 degrees about its foot, deciding past 40% of the card's width (160 points at most) or after a flick of 800 points a second with 10% travel; a bookmark shows the choice's label (`PhoneCardSwipeBookmark`, INF-10660): a tab behind the card's face and above the next card, 40 points below the card's top and 50 tall, on the edge the card moves away from.
+A sideways throw on the shown card,
+its face or its thread on the back,
+uses the same gesture recognizer (`PhoneCardSwipe`) and leans the card up to 8 degrees about its foot,
+deciding past 30% of the card's width (120 points at most;
+the first 10 points of the finger's travel move nothing,
+as in the row,
+so 121 points of finger on a 402-point-wide iPhone) or after a flick of 800 points a second with 10% travel;
+a bookmark shows the choice's label (`PhoneCardSwipeBookmark`,
+INF-10660):
+a tab behind the card's face and above the next card,
+40 points below the card's top and 50 tall,
+on the edge the card moves away from.
 It slides out as the card travels, keeping 14 points under the card and its notched ribbon tail 10 points inside the stage measured through the lean (`PhoneSwipeBookmark.slide`), fades in over the first quarter of the way to the decide line, and is one shape with one fill and one border: outlined while dragging, filled at the decide line with one selection haptic tick; right-to-left layouts mirror both sides.
 In either layout direction the card moves and leans with the finger, so it heads to the side whose choice the throw makes, and the bookmark comes out of the edge it moves away from: the deck holds the card's travel and lean on screen, as the finger's, and `PhoneCardDeckPlace` draws them flipped in a right-to-left layout, where SwiftUI mirrors `offset` and `rotationEffect` (INF-10796); a tapped fly-off, the parked menu and Undo's fly-in follow the same screen sides.
 `PhoneSwipeDecision` resolves each side from typed facts only, from the buttons the shown side offers (the thread's foot carries the face's choices but leaves out Save secret and Bring into Secrets, so a throw from the thread and its menu offer neither): toward the main button presses the `default` action or a note's one button; the other way puts a note aside, presses a lone non-danger other button, or opens a popover menu (`PhoneSwipeMenuPopover`) above the pager's centre when there are two or more other buttons or a lone `danger` button (danger rows first and set apart, others in footer order, the card's no last; rows wake 300 ms after let-go; outside tap, Escape, a changed card or a lost computer closes it and glides the card back).
@@ -950,6 +961,7 @@ Its hello lists the `card-drafts` change; a computer whose welcome does not list
 - A change goes once the captain pauses for `PhoneContract.draftQuietMs` (the Mac's `DRAFT_QUIET_MS`), one request per card at a time with the newest change waiting behind it, so words typed into the field never go key by key.
   Words longer than a reply may hold wait until they fit.
 - Another screen's picks reach a body on screen at once through the bridge's `fill` message, which `CardWebHost` sends through the card page's `fill`; a body not yet born starts with them and the answers it already had.
+  A setting a preview's page set itself is never the phone's change, by the Mac's own rule (`pageSet` there); Android does the same.
   Every body reads its answers into the draft, a body loaded beside the shown card included, so one closed and drawn again, or retried after it stopped, starts from the draft.
   Another screen's words wait while the card's field holds the keyboard, and show once it lets go only if the captain typed nothing there since they arrived.
   Another screen's change to a question being typed in the body waits there until its field lets go, by the bridge's own rule (`docs/card-authoring.md`, "Unsent picks follow you"); while it waits, the body's reading still shows the words typed before it arrived, and the phone counts that first reading as no change of its own, so however long the captain pauses there those words never go back over the waiting change.
@@ -1919,7 +1931,7 @@ A refused or unconfirmed press says so on the line and is never repeated on its 
 
 ### Changes show at the tap
 
-Every change the captain makes on the phone shows at once and settles on the computer's own evidence (INF-2553, the captain's direction B).
+The changes below show at once and settle on the computer's own evidence (INF-2553, the captain's direction B); every other change waits for the computer's answer.
 The session (`ReadOnlySession`) keeps the computer's last snapshots untouched and a ledger of pending intents (`PhoneIntents.swift`), and every screen reads the snapshots with the intents drawn over them in the order they were sent.
 A close or a choice takes the card off Home and the next card is up; putting a card aside moves it to its task row, and bringing cards back puts them on Home with the first one up.
 A reply joins the card's thread marked Sending… where its time will be, and the draft and photos clear.
@@ -1957,6 +1969,7 @@ A reply, message or steer the computer refused or never took stops counting towa
 Nothing is queued or sent again.
 The computer sends a choice's or close's cards to every view before it answers, so a view settles without waiting out the stack's coalescing.
 The intent table (`src/shared/intents.ts`) names each kind's prediction and evidence for every view, and its fixture (`InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneIntents.json`) is replayed by the phone's tests and the shared ones, so a view that takes the table predicts and settles a tap as the phone does.
+The desktop window and the browser page take it through a press ledger of their own (`primitives/predicted-changes.md`).
 A native draft, last turn, task and transcript are never written to the phone’s saved connection file.
 
 A new card or an answered reply raises an in-app notice while the app is open; the Mac’s Notifications switch covers only computers, so the notice does not read it.
@@ -3019,8 +3032,11 @@ The app's own UIKit log names that drop: it evaluates the touch with `ignoreInte
 A check that a control can be pressed waits the same way before it asks XCTest, since right after the iPad's last card closed, XCTest found no tap point for the reply line when the check asked at once.
 Any other such check waits on the load clock until XCTest finds the control's tap point (`waitForPhonePress`), since on a busy iPad the sidebar's first group read none right after it appeared.
 A typed field waits for keyboard focus after its tap (`focusForPhoneTyping`), so a dropped tap fails where it happened rather than at the typing.
-A steady reading says only that the target holds still now: a card shows before its body draws, and the body then grows from its 48-point placeholder and carries the reply row under it down.
-So a step that presses a card's reply row right after showing the card first waits for the shown body's reveal (`waitForShownBodyRevealed`), since a tap whose point XCTest read before that move lands where the field was and focuses nothing (INF-4820).
+A steady reading says only that the target holds still now:
+a card shows before its body draws,
+and the body then grows from its 48-point placeholder and carries the thread's button and the reply row under it down.
+So a step that presses either right after showing the card first waits for the shown body's reveal (`waitForShownBodyRevealed`),
+since a tap whose point XCTest read before that move lands where the control was and does nothing (INF-4820).
 The newest message's long-press menu is rebuilt while open as the stage's card body finishes drawing, and a tap that lands during that rebuild reaches no item and leaves the menu open.
 So the talk-compose part long-presses the newest message only once the test home reports that message's answer judged and the notice card the mock leaves it is up with its body revealed (INF-7085), as a card pager pick waits for the shown body's reveal (INF-1651).
 A long press that selects a card's words holds a fixed 1.2 seconds, and WebKit starts the selection only once the app's main thread is free.

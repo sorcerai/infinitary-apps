@@ -25,7 +25,7 @@
 
 import { isBatchPullRun } from "../batch-pull.mjs";
 import { failed, jobsOf, leaveOutMain, mainJobs, WORKFLOWS } from "../failed-checks.mjs";
-import { ACCEPTED, REQUIRED, requiredStates, WRITERS } from "../intake-labels.mjs";
+import { ACCEPTED, readPass, REQUIRED, requiredStates, WRITERS } from "../intake-labels.mjs";
 import { readMark } from "../triage-mark.mjs";
 import { GITHUB_STARTS, readStarts, SETTING_FILE } from "./sending.mjs";
 
@@ -69,15 +69,6 @@ const STAY = 5 * 60 * 60_000;
 const BOT = "github-actions[bot]";
 /** Room for everything, which leaves a verdict only the reasons that waiting does not end. */
 const ROOM = { busy: false, othersRunning: 0, authorRunning: false };
-
-/** The hidden last line of a review's comment that passes one exact version. */
-export const passMark = (sha) => `<!-- infinitary-review-pass v1 sha=${sha} -->`;
-
-/** The version a comment passes, or null. The mark counts only alone on the last line, so a comment quoting one passes nothing. */
-export function readPass(body) {
-  const last = String(body ?? "").trimEnd().split("\n").at(-1);
-  return /^<!-- infinitary-review-pass v1 sha=([0-9a-f]{40}) -->$/.exec(last)?.[1] ?? null;
-}
 
 /** Whether a changed path is in .github/. A Mac or a Windows PC reads the folder's name in any case. */
 const inGitHub = (path) => /^\.github(\/|$)/i.test(path ?? "");

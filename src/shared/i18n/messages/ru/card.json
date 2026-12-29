@@ -329,6 +329,7 @@
   "cardConsentChanges": "Меняет",
   "cardConsentChangesDetail": "Эти настройки, каждую только по вашему щелчку или нажатию клавиши на панели. Она никогда ничего не удаляет.",
   "cardConsentChangesLine": "Может менять настройку по вашему щелчку: {setting}",
+  "cardConsentCounted": "Добавление один раз учитывается в общем числе для этого элемента; кто вы, не сообщается.",
   "cardConsentFrom": "Откуда",
   "cardConsentFullDetails": "Подробности",
   "cardConsentGuidanceOnly": "Даёт рекомендации, части HTML и изображения и ничего не запускает.",

@@ -55,16 +55,23 @@ class PhoneSwipeToDecideTest {
         assertFalse(PhoneSwipeToDecide.saved(saved))
     }
 
-    /** INF-9611's swipe-settings: 40% of the card, at most 160, or an 800-a-second flick with 10% travel the same way. */
+    /**
+     * INF-20912, the captain: "right now it takes too much finger movement to trigger". 30% of the card, at most 120, or
+     * INF-9611's flick of 800 a second with 10% travel the same way. A 402 dp wide phone's card is 370 wide.
+     */
     @Test fun aThrowDecidesPastTheLineOrOnAFlick() {
-        assertEquals(128.0, PhoneSwipeDecideMotion.decideDistance(320.0), 0.0)
-        assertEquals(160.0, PhoneSwipeDecideMotion.decideDistance(560.0), 0.0)
-        assertTrue(PhoneSwipeDecideMotion.decides(128.0, 0.0, 320.0))
-        assertFalse(PhoneSwipeDecideMotion.decides(127.0, 0.0, 320.0))
-        assertTrue(PhoneSwipeDecideMotion.decides(32.0, 800.0, 320.0))
-        assertFalse(PhoneSwipeDecideMotion.decides(31.0, 1200.0, 320.0))
-        assertFalse(PhoneSwipeDecideMotion.decides(40.0, -1000.0, 320.0))
-        assertFalse(PhoneSwipeDecideMotion.decides(100.0, null, 320.0))
+        assertEquals(111.0, PhoneSwipeDecideMotion.decideDistance(370.0), 1e-9)
+        assertEquals(120.0, PhoneSwipeDecideMotion.decideDistance(560.0), 0.0)
+        assertTrue(PhoneSwipeDecideMotion.decides(111.0, 0.0, 370.0))
+        assertTrue(PhoneSwipeDecideMotion.decides(-120.0, 0.0, 560.0))
+        // A hesitant drag let go early, however near the line.
+        assertFalse(PhoneSwipeDecideMotion.decides(110.0, 799.0, 370.0))
+        assertFalse(PhoneSwipeDecideMotion.decides(-119.0, -799.0, 560.0))
+        assertTrue(PhoneSwipeDecideMotion.decides(37.0, 800.0, 370.0))
+        assertFalse(PhoneSwipeDecideMotion.decides(36.0, 1200.0, 370.0))
+        // Thrown back toward rest, and cancelled.
+        assertFalse(PhoneSwipeDecideMotion.decides(60.0, -1000.0, 370.0))
+        assertFalse(PhoneSwipeDecideMotion.decides(100.0, null, 370.0))
     }
 
     /**

@@ -437,6 +437,11 @@ that the panel can run and still offers it.
 While the panels are off, it reads the offers from the manifests on disk and runs no code, so the captain's rules stay in view and a caller hears why nothing ran.
 What an action answers is fenced as data.
 
+A built-in panel offers nothing.
+What it shows is the app's own, which the first mate and the crew read with the app's commands, so an offer would be a second way to the same answer.
+`AGENT_READS` in `scripts/panel-reads.ts` names, for each read a built-in panel's manifest names, the command agents read it by or the reason there is none;
+`pnpm check` refuses a read with no entry, so a new built-in panel's read gets its command or its reason in the change that adds it.
+
 ## Files a panel shows
 
 Outside issue #623 asks that a panel of the captain's own show a PDF or a video, such as a report its background work fetched, without leaving the app.
@@ -696,8 +701,10 @@ each held to `listingSchema`'s length.
 5. The consent card is the one every add raises.
    What it says the item reaches is read from the files, never from the index; from the listing it takes only the id, the version and the author's GitHub login, in its From row.
    A runbook's card adds that the first mate and crew will follow its guidance.
+   When the add would be counted, it says that too ("How many adds").
 6. At Add it the index is asked for again.
    When it no longer lists that version at that commit, or withdrew the listing, nothing is added and a note says why.
+7. Once the item is in, a counted add tells the add counter its id (`docs/sharing.md`, "The add count").
 
 A listed version never changes, so an index that names other files for the version a person already added is refused too.
 The feed, the card and Settings name the author's GitHub login, never the name the files claim.
@@ -707,7 +714,7 @@ The record keeps the listing's id, version, author, GitHub repository id and fol
 ### Finding one
 
 One search in the core answers every window and the first mate (`searchListed`, `src/core/plugins/listingSearch.ts`), so the same words find the same items in the same order everywhere.
-It takes words, a kind and a place to continue from over `inf:settings:listings:find`, and answers how many are shared and found of each kind and 20 rows, or the first six of each kind.
+It takes words, a kind, an order and a place to continue from over `inf:settings:listings:find`, and answers how many are shared and found of each kind and 20 rows, or the first six of each kind.
 A row is the item's newest version with how it stands here: added, blocked, the person's own, or the newer version Update takes.
 No window receives the whole list, so it may hold thousands of items.
 
@@ -716,15 +723,44 @@ No window receives the whole list, so it may hold thousands of items.
 - With words, an item is found when it holds every one of them, in its name, line, author or id.
   Those holding them in the name come first, then those that need the line, then those that need the author or id; the newest settles a tie.
 - When nothing holds every word, those holding the most of them follow instead.
+- Asked for the most added, the greatest total comes first; asked for the recently updated, the item whose newest version was listed last.
+  The same items are found, that figure takes the place of where the words are, and equal figures go newest first.
+- Until the totals were ever read, asking for the most added answers the newest, or the best match with words, and `orders` leaves it out.
 
 An answer's `next` is its last row's own place in that order, never a count of rows,
 so a reader who continues after the list was read again misses and repeats nothing that stayed as it was.
+It names the order too, and reading on keeps that order whatever the next question asks.
 
 A key typed is answered from the list as last read; opening the page, Try again and a closed share task ask for the newest first, and the first mate's read when the kept one is a day old.
 Nothing counts or keeps what is searched for.
 
 The phone apps ask the same search (`docs/ios.md`, "Community").
 Windows and phone apps from before it still get the whole list over `inf:settings:listings:get`.
+
+### How many adds
+
+The registry branch holds two more files beside `index.json`, both written by the project's own jobs (`docs/public-ci.md`, "The registry"):
+
+- `adds.json` is how many times each item was added, in all and in the last 30 days, rounded down to two figures.
+  An item added fewer than ten times has no line, and fewer than ten in the last 30 days reads 0.
+- `details.json` is how many skills, card parts and panels each runbook holds at the commit it lists.
+
+`ListingFacts` (`src/core/plugins/listingFacts.ts`) reads both as the list is read,
+whenever Find asks for the newest and at most once a day otherwise,
+and keeps each last answer in `cache/listing-facts/`.
+A file that is missing, out of reach or of a version this app does not know leaves the last answer standing, and with none the lists show no adds or no contents.
+Contents counted at another commit than the one an add takes are left out.
+
+A row and an item's page say "Fewer than 10 adds" or the rounded total, and the page adds the last 30 days when they are ten or more.
+Mine says the same of each shared item of the person's own.
+
+What is counted is a first add that finished, by its listing, of an item someone else made (`addsCounted`, `src/core/plugins/listedCount.ts`), and only while Diagnostics is on.
+An update, the person's own item, one added by its address, a build run from source and a test never count.
+The installer decides it once,
+as it stages the files,
+so the card says "Adding counts once toward this item's total" only when it will be;
+turning Diagnostics off before the click still sends nothing.
+What is sent is `docs/sharing.md`, "The add count".
 
 ### In Community
 
@@ -733,8 +769,10 @@ Settings, Community is four tabs (`src/renderer/src/settings/CommunityTab.tsx`):
 - **Find** (`CommunityLists.tsx`) is one search field over a list of runbooks and a list of panels,
   each opening on its six newest.
   Once either holds more than six, All, Runbooks and Panels under the field choose a kind, which stays while words are typed.
+  Order beside them puts both lists in Newest, Most added or Recently updated, and while words are typed Best match takes Newest's place.
+  Find always opens on Newest; the menu is there once either kind holds more than one item.
   A list's last button says Show all with its total and opens that kind alone, 20 rows at a time, each next page continuing from the last row (`useFound.ts`).
-  A row says the item's name, author, version and one line, with Add.
+  A row says the item's name, author, version and one line, then what a runbook holds and how many adds the item has, with Add.
   In place of Add, the person's own listed item says Mine, an added one says Added, and an added one with a newer version listed offers Update.
   The rest of the row opens the item's page ("An item's page").
 - **Added** (`CommunityAdded.tsx`) is every runbook and panel added from elsewhere,
@@ -772,7 +810,7 @@ A computer with these answers and not yet Added's and Mine's keeps Find, and tho
 ### An item's page
 
 A shared item opens on a page of its own over the four tabs (`CommunityItem.tsx`).
-It says what the item holds, then the versions with the day each was shared, the license and the repository, then the author's other items, newest first.
+It says how many adds the item has beside its author, what it holds, then the versions with the day each was shared, the license and the repository, then the author's other items, newest first.
 Add, Update, Mine, Added or Blocked by your organization stands at its top as it does in Find's row (`useListedStands`, `ListedStands.tsx`).
 The repository link opens the listed commit's folder,
 and Report opens the issue form with the item and version filled in (`listingReportPage`,
@@ -822,11 +860,13 @@ and a look shows only that commit's files and changes nothing.
 `src/core/plugins/listedAdd.property.test.ts` tries generated listing words:
 no index text changes what a card says an item reaches.
 `src/core/plugins/listingSearch.property.test.ts` tries generated lists, words and changes between two pages:
-reading on page by page never loses or repeats an item that stayed as it was,
+in every order, reading on page by page never loses or repeats an item that stayed as it was and equal figures go newest first,
 a new version never moves an item among the newest,
 and every item found stands where its words put it.
 `src/core/runbooks/outline.property.test.ts` writes generated runbooks to disk and reads each twice, for its page and as an added runbook:
 the guide's line, the skills with their text, the panels, and the sections and skills each generated task's crewmate gets are the same in both.
+`src/core/plugins/listedCount.test.ts` sends 200 generated ids to a counter on this computer and reads every byte: the id and nothing else.
+It also runs every mix of what decides whether an add is counted.
 `tests/e2e/listed-adds.spec.ts` drives the whole path through the first mate and `tests/e2e/community-lists.spec.ts` through Community, each from another computer's window too.
 
 ## Updates and withdrawals

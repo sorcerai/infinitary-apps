@@ -290,6 +290,7 @@
   "cardConsentChanges": "変更",
   "cardConsentChangesDetail": "これらの設定は、パネル内でクリックかキーを押したときだけ変更します。何かを削除することはありません。",
   "cardConsentChangesLine": "クリックしたときに設定を変更できます: {setting}",
+  "cardConsentCounted": "追加すると、この項目の合計に1回として数えられます。あなたが誰かは伝わりません。",
   "cardConsentFrom": "提供元",
   "cardConsentFullDetails": "詳細",
   "cardConsentGuidanceOnly": "ガイダンス、HTML パーツ、画像を提供し、何も実行しません。",

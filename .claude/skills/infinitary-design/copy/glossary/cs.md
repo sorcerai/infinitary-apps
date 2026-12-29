@@ -218,6 +218,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | Mine (Community's tab, and the mark on the person's own item) | Moje | What the person made, whether or not it is shared; tab and mark read the same. |
 | model | model | |
 | Models board | Tabule modelů | The board of models under Inteligence in the settings. |
+| Most added (an order of Community's Find) | Nejčastěji přidávané | How often people added an item, never how good it is. |
 | mount (a FUSE file system's, on Linux) | připojení | Neuter, the Linux sense; "limit připojení" for FUSE's limit. |
 | move (a task to another computer) | přesun, přesunout | |
 | Move to a computer (the button on a task's record) | Přesunout na počítač | Opens the picker beside Přesunout na; its confirm button is Přesunout. |
@@ -230,6 +231,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | on pace / empty (allowance verdicts) | podle plánu / vyčerpáno | "vyčerpáno za 2 h", "vyčerpáno teď". |
 | on {place} (a host such as GitHub) | ve službě {place} | |
 | Only this time (secrets approval button) | Jen tentokrát | Gives the secret to one run. |
+| Order (the menu that sorts Community's Find) | Pořadí | Its choices read as orders or as what comes first, whichever the language's own shops use. |
 | out of reach | mimo dosah | Replaces offline and unreachable. |
 | Override (a merge card's state where your words pass a hold) | Výjimka | An exception your words make to a hold. |
 | Overruled (the Wrapped number) | Přehlasováno | The share of decisions where the recommendation was changed. |

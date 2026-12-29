@@ -355,6 +355,7 @@
   "cardConsentChanges": "يغيّر",
   "cardConsentChangesDetail": "هذه الإعدادات، كلٌّ منها فقط عند نقرك أو ضغطك مفتاحًا داخل اللوحة. لا يحذف أي شيء أبدًا.",
   "cardConsentChangesLine": "يمكنه تغيير إعداد عند نقرك: {setting}",
+  "cardConsentCounted": "تُحسب الإضافة مرة واحدة ضمن مجموع هذا العنصر، من دون ذكر من أنت.",
   "cardConsentFrom": "من",
   "cardConsentFullDetails": "كل التفاصيل",
   "cardConsentGuidanceOnly": "يقدّم إرشادات وأجزاء HTML وصورًا، ولا يشغّل شيئًا.",

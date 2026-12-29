@@ -6,13 +6,15 @@ import { joinedFound, type Question } from "./communityWords";
 export type Answered = { question: Question; found: ListedFound };
 
 const OPENING: Question = { words: "" };
-const isOpening = ({ words, kind }: Question) => words.trim() === "" && kind === undefined;
+const isOpening = ({ words, kind, order }: Question) =>
+  words.trim() === "" && kind === undefined && order === undefined;
 
 /** Find's opening answer as last read, drawn at once when Find opens or a landing lands on a list. */
 let lastOpening: Answered | null = null;
 
-const asks = ({ words, kind }: Question): ListedAsk => ({
+const asks = ({ words, kind, order }: Question): ListedAsk => ({
   words: words.slice(0, LISTED_WORDS_MAX),
+  ...(order ? { order } : {}),
   ...(kind ? { kind } : { each: true }),
 });
 

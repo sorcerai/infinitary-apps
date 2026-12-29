@@ -329,6 +329,7 @@
   "cardConsentChanges": "Mění",
   "cardConsentChangesDetail": "Tato nastavení, každé jen po vašem kliknutí nebo stisku klávesy v panelu. Nikdy nic nemaže.",
   "cardConsentChangesLine": "Po kliknutí může změnit nastavení: {setting}",
+  "cardConsentCounted": "Přidání se jednou započítá do celkového počtu této položky, aniž by bylo řečeno, kdo jste.",
   "cardConsentFrom": "Od",
   "cardConsentFullDetails": "Všechny podrobnosti",
   "cardConsentGuidanceOnly": "Dodává návody, části HTML a obrázky a nic nespouští.",

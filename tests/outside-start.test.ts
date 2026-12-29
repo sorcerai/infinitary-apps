@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { GITHUB_STARTS, readStarts, SETTING_FILE } from "../scripts/intake/sending.mjs";
-import { passMark, readPass } from "../scripts/intake/start-checks.mjs";
+import { passMark, readPass } from "../scripts/intake-labels.mjs";
 import {
   addPull,
   addRun,
@@ -25,6 +25,7 @@ import {
   root,
   workflowValue,
 } from "./helpers/releaseWorkflows";
+import { scriptsReached } from "./helpers/scriptsReached";
 
 // Part 2 of INF-20364's approved plan, from the captain's ask to move "things like approving CI
 // checks" to GitHub, with their pick "After a review passes it; only .github/ changes still ask
@@ -683,17 +684,6 @@ describe("outside-start.yml", () => {
 
   it("checks out every script the step loads", () => {
     const listed = String(job.steps[0]?.with?.["sparse-checkout"]).trim().split("\n");
-    const reached = new Set<string>();
-    const follow = (path: string) => {
-      if (reached.has(path)) return;
-      reached.add(path);
-      const url = new URL(`../${path}`, import.meta.url);
-      for (const [, from] of readFileSync(url, "utf8").matchAll(
-        /^(?:import .*|\}) from "(\.[^"]+)";$/gm,
-      ))
-        follow(new URL(from as string, `file:///${path}`).pathname.slice(1));
-    };
-    follow("scripts/intake/start-checks.mjs");
-    expect([...reached].toSorted()).toEqual(listed.toSorted());
+    expect(scriptsReached("scripts/intake/start-checks.mjs")).toEqual(listed.toSorted());
   });
 });

@@ -329,6 +329,7 @@
   "cardConsentChanges": "Zmienia",
   "cardConsentChangesDetail": "Te ustawienia, każde tylko wtedy, gdy klikniesz lub naciśniesz klawisz w panelu. Nigdy niczego nie usuwa.",
   "cardConsentChangesLine": "Może zmienić ustawienie, gdy klikniesz: {setting}",
+  "cardConsentCounted": "Dodanie liczy się raz do sumy tego elementu, bez podawania, kim jesteś.",
   "cardConsentFrom": "Od",
   "cardConsentFullDetails": "Pełne szczegóły",
   "cardConsentGuidanceOnly": "Dostarcza wskazówki, części HTML i obrazy, a niczego nie uruchamia.",

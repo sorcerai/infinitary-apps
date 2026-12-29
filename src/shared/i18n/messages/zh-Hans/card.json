@@ -290,6 +290,7 @@
   "cardConsentChanges": "更改",
   "cardConsentChangesDetail": "这些设置，每次仅在你于面板中点击或按键时更改。它从不删除任何内容。",
   "cardConsentChangesLine": "在你点击时可更改设置：{setting}",
+  "cardConsentCounted": "添加会为此项目的总数计一次，不会透露你是谁。",
   "cardConsentFrom": "来自",
   "cardConsentFullDetails": "完整详情",
   "cardConsentGuidanceOnly": "它提供指导、HTML 部件和图片，不运行任何东西。",

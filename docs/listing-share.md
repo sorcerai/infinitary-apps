@@ -32,7 +32,7 @@ Settings → Community → Mine lists what `infinitary-share-axi list` does, eac
 | --- | --- | --- |
 | Not shared | No listing is theirs | Share |
 | Being shared, or being taken back | The item's share task is open | None |
-| Shared as version … | Their listing is in the list | Share new version, Take back |
+| Shared as version …, with how many times it was added once the totals were read | Their listing is in the list | Share new version, Take back |
 | You took it back | They withdrew it | Share new version |
 | Its files are gone | The registry withdrew it because its files are gone | Share new version |
 | Withdrawn as harmful | The registry withdrew it, and takes no change from its author | None |

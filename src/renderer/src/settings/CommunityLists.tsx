@@ -1,7 +1,7 @@
 import * as m from "@shared/i18n/messages.generated";
-import { LISTED_WORDS_MAX, type ListedRow } from "@shared/listings";
+import { LISTED_WORDS_MAX, type ListedOrder, type ListedRow } from "@shared/listings";
 import type React from "react";
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import { Button } from "../design/core/Button";
 import { GroupedPills } from "../design/core/GroupedPills";
 import { Input } from "../design/core/Input";
@@ -13,11 +13,12 @@ import {
   noSharedItems,
   nothingFound,
   offersKinds,
+  type Question,
   type SharedKind,
   sharedKindName,
   staleListWords,
 } from "./communityWords";
-import { useListedStands } from "./ListedStands";
+import { ListedSide, useListedStands } from "./ListedStands";
 import { ROW_GAP, SECTION_GAP, SETTINGS_QUIET_TEXT, SectionLabel } from "./settingRows";
 import type { Community } from "./useCommunity";
 import "./communityLists.css";
@@ -43,7 +44,10 @@ export function CommunityLists({
   const found = answered?.found;
   // The rows drawn answer this one, which trails a key just typed by one answer.
   const words = answered?.question.words.trim() ?? "";
-  const kind = answered?.question.kind;
+  const { kind, order } = answered?.question ?? {};
+  // A list with nothing to put in order needs no menu, and a home older than orders answers none.
+  const orders =
+    found?.orders && Math.max(found.shared.runbook, found.shared.panel) > 1 ? found.orders : [];
   const choose = (next: SharedKind) => {
     find.ask({ ...question, kind: next });
     field.current?.scrollIntoView({ block: "nearest" });
@@ -59,6 +63,7 @@ export function CommunityLists({
       total={found?.found[one] ?? 0}
       alone={kind !== undefined}
       searched={words !== ""}
+      order={order}
       onOpen={onOpen}
       onChanged={community.changed}
       onAll={() => choose(one)}
@@ -98,21 +103,44 @@ export function CommunityLists({
           {m.communityUpdateThere({ computer: listsOlder })}
         </p>
       )}
-      {listsOlder === null && offersKinds(found, question) && (
-        <div ref={pills} style={{ marginTop: ROW_GAP }}>
-          <GroupedPills
-            name={m.communityWhichKind()}
-            htmlName="community-kind"
-            value={question.kind ?? "all"}
-            options={[
-              { value: "all", label: m.communityAllKinds() },
-              { value: "runbook", label: m.communityRunbooks() },
-              { value: "panel", label: m.communityPanels() },
-            ]}
-            onChange={(next) =>
-              find.ask({ words: question.words, ...(next === "all" ? {} : { kind: next }) })
-            }
-          />
+      {listsOlder === null && (offersKinds(found, question) || orders.length > 0) && (
+        <div ref={pills} className="fm-shared-asks">
+          {offersKinds(found, question) && (
+            <GroupedPills
+              name={m.communityWhichKind()}
+              htmlName="community-kind"
+              value={question.kind ?? "all"}
+              options={[
+                { value: "all", label: m.communityAllKinds() },
+                { value: "runbook", label: m.communityRunbooks() },
+                { value: "panel", label: m.communityPanels() },
+              ]}
+              onChange={(next) => {
+                const { kind: _kind, ...rest } = question;
+                find.ask({ ...rest, ...(next === "all" ? {} : { kind: next }) });
+              }}
+            />
+          )}
+          {orders.length > 0 && (
+            <label className="fm-shared-order">
+              {m.communityOrder()}
+              <select
+                data-community-order=""
+                value={question.order ?? "newest"}
+                onChange={(event) => {
+                  const next = event.target.value as ListedOrder;
+                  const { order: _order, ...rest } = question;
+                  find.ask({ ...rest, ...(next === "newest" ? {} : { order: next }) });
+                }}
+              >
+                {orders.map((one) => (
+                  <option key={one} value={one}>
+                    {orderWords(one, question.words.trim() !== "")}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
       )}
       {listsOlder !== null ? null : nothing ? (
@@ -136,6 +164,13 @@ export function CommunityLists({
       )}
     </div>
   );
+}
+
+/** An order's name; Best match takes Newest's place while words are typed. */
+function orderWords(order: ListedOrder, searched: boolean): string {
+  if (order === "added") return m.communityOrderAdded();
+  if (order === "updated") return m.communityOrderUpdated();
+  return searched ? m.communityOrderBest() : m.communityOrderNewest();
 }
 
 export const LINE: React.CSSProperties = {
@@ -189,6 +224,7 @@ function SharedList({
   total,
   alone,
   searched,
+  order,
   onOpen,
   onChanged,
   onAll,
@@ -202,6 +238,7 @@ function SharedList({
   /** The one kind the person chose, read a page at a time. */
   alone: boolean;
   searched: boolean;
+  order: Question["order"];
   onOpen: (item: ListedRow) => void;
   onChanged: () => Promise<unknown>;
   onAll: () => void;
@@ -221,7 +258,7 @@ function SharedList({
   const left = total - rows.length;
   return (
     <section ref={box} aria-label={name}>
-      <SectionLabel>{foundHeading(kind, total, { alone, searched }) ?? name}</SectionLabel>
+      <SectionLabel>{foundHeading(kind, total, { alone, searched, order }) ?? name}</SectionLabel>
       {rows.length === 0 ? (
         <p style={{ ...LINE, margin: 0 }}>{empty}</p>
       ) : (
@@ -263,6 +300,15 @@ function SharedList({
   );
 }
 
+/** What a runbook holds, a kind it has none of left out. */
+function factsOf({ holds }: ListedRow): string[] {
+  return [
+    ...(holds?.skills ? [m.communitySkillCount({ count: holds.skills })] : []),
+    ...(holds?.cardParts ? [m.communityPartCount({ count: holds.cardParts })] : []),
+    ...(holds?.panels ? [m.communityPanelCount({ count: holds.panels })] : []),
+  ];
+}
+
 function SharedRow({
   listing,
   onOpen,
@@ -273,6 +319,7 @@ function SharedRow({
   onChanged: () => Promise<unknown>;
 }) {
   const { control, error, box } = useListedStands(listing, onChanged);
+  const facts = factsOf(listing);
   return (
     <li ref={box} data-setting-row="" data-shared-item={listing.id} className="fm-shared-row">
       <button type="button" className="fm-shared-open" data-shared-open="" onClick={onOpen}>
@@ -283,9 +330,23 @@ function SharedRow({
             {m.communityBy({ author: listing.author, version: listing.version })}
           </span>
         </span>{" "}
-        <bdi className="fm-shared-line">{listing.description}</bdi>
+        <span className="fm-shared-line">
+          <bdi>{listing.description}</bdi>
+          {facts.length > 0 && (
+            <>
+              {" "}
+              <span className="fm-shared-facts" data-shared-facts="">
+                {facts.map((fact) => (
+                  <Fragment key={fact}>
+                    <span>{fact}</span>{" "}
+                  </Fragment>
+                ))}
+              </span>
+            </>
+          )}
+        </span>
       </button>
-      {control}
+      <ListedSide adds={listing.adds}>{control}</ListedSide>
       {error && (
         <div style={{ flex: "0 0 100%", paddingInlineStart: 18, paddingBlockEnd: 14 }}>{error}</div>
       )}

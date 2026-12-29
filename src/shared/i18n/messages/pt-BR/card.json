@@ -316,6 +316,7 @@
   "cardConsentChanges": "Altera",
   "cardConsentChangesDetail": "Estas configurações, cada uma só quando você clica ou pressiona uma tecla no painel. Ele nunca apaga nada.",
   "cardConsentChangesLine": "Pode alterar uma configuração quando você clica: {setting}",
+  "cardConsentCounted": "Adicionar conta uma vez no total deste item, sem dizer quem você é.",
   "cardConsentFrom": "De",
   "cardConsentFullDetails": "Todos os detalhes",
   "cardConsentGuidanceOnly": "Fornece orientações, partes HTML e imagens, e não executa nada.",

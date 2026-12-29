@@ -290,6 +290,7 @@
   "cardConsentChanges": "Thay đổi",
   "cardConsentChangesDetail": "Các cài đặt này, chỉ khi bạn nhấn chuột hoặc nhấn phím trong bảng. Bảng không bao giờ xóa bất cứ thứ gì.",
   "cardConsentChangesLine": "Có thể thay đổi một cài đặt khi bạn nhấn: {setting}",
+  "cardConsentCounted": "Việc thêm được tính một lần vào tổng số của mục này, không cho biết bạn là ai.",
   "cardConsentFrom": "Từ",
   "cardConsentFullDetails": "Chi tiết đầy đủ",
   "cardConsentGuidanceOnly": "Mục này chỉ cung cấp hướng dẫn, thành phần HTML và ảnh, không chạy mã nào.",
