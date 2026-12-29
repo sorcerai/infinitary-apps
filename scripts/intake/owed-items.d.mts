@@ -14,9 +14,13 @@ export type SavedItem = {
   author_association?: string;
   labels?: ({ name: string } | string)[];
   pull_request?: { url?: string };
+  /** The person on Discord the issue is from (`discordAuthor`). */
+  discord?: string;
 };
 export type SavedComment = {
   id?: number;
+  /** It carries over the words of a person on Discord, so it is never the crew's reply. */
+  relay?: boolean;
   /** A reply GitHub's side of intake posted, which counts as the crew's. */
   crewReply?: boolean;
   issue_url?: string;
@@ -38,6 +42,9 @@ export type Saved = {
   handoff?: { run?: number | null; artifact?: number | null; index?: HandoffIndexItem[] | null; lab?: LabNow | null };
   /** The recheck's newest index of whose turn each item is, the same way. */
   turns?: { run?: number | null; artifact?: number | null; index?: TurnIndex | null };
+  /** The issues whose words were read for their Discord mark, by number, and the comments, by id. */
+  discordRead?: number[];
+  commentsRead?: string[];
 };
 export type LabNow = { off: LabOff; week?: Week };
 export type HandoffIndexItem = { number: number; actAt: string | null; file: string | null; reproducedAt?: string };
@@ -74,6 +81,13 @@ export function splitDigests<T extends Pick<OwedItems, "batches" | "acts">>(
 export function labNews(index: HandoffIndexItem[] | null | undefined): IssueNews[];
 export function labLines(lab: LabNow | null | undefined, when: { now: number; firstToday: boolean }): string[];
 export function botCommentsToRead(saved: Saved): number[];
+/** Each item and comment with what its Discord mark makes of it, from the words `bodyOf` gives. */
+export function markDiscord<I extends SavedItem, C extends SavedComment>(
+  saved: { open: I[]; closed: I[]; comments: C[] },
+  bodyOf: { item(item: I): string | null | undefined; comment(comment: C): string | null | undefined },
+): { open: I[]; closed: I[]; comments: C[] };
+/** The filing account's comments still to read for whose words they hold, by id. */
+export function relaysToRead(saved: Saved): number[];
 export function parseSaved(text: string, file?: string): unknown;
 export function readSaved(dir: string, refused?: { file: string; reason: string }[]): Required<Saved>;
 export function readsToSave(

@@ -226,6 +226,7 @@
   "feedPersonalized": "Thuyền phó · đã cá nhân hóa: {text}",
   "feedProblem": "Sự cố: {problem}",
   "feedProblemClientStartShortage": "máy tính không còn chỗ để khởi động chương trình của thủy thủ - hãy thử lại sau ít phút",
+  "feedProblemCrewConversationStopped": "cuộc trò chuyện đã quá dài với mô hình nên đã dừng - một tin nhắn hoặc Nhắc sẽ bắt đầu cuộc trò chuyện mới",
   "feedProblemFirstMateTold": "đã có lỗi xảy ra - thuyền phó của bạn đã được báo",
   "feedProblemNamedFirstMateTold": "{problem} - thuyền phó của bạn đã được báo",
   "feedProblemRetriedOnItsOwn": "{problem} - ứng dụng sẽ tự thử lại",

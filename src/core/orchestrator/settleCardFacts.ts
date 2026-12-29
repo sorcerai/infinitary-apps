@@ -4,10 +4,10 @@ import {
   batchKindOf,
   waitingUntilSaid,
 } from "@shared/batches";
+import { mergeEffectOf } from "@shared/cardActionEffects";
+import { MERGE_HELD_MARK, takesTaskFacts } from "@shared/cardStanding";
 import {
   type Card,
-  MERGE_HELD_MARK,
-  mergeEffectOf,
   SETTLE_FACT_VALUE_CLASS,
   SETTLE_FACTS_OPEN,
   SETTLE_LEVELS,
@@ -15,7 +15,6 @@ import {
   type SettleLevel,
   splitSettleFacts,
   type TaskFactsPart,
-  takesTaskFacts,
   taskFactsPartOf,
   withMergeClosesLine,
 } from "@shared/cards";
@@ -927,7 +926,13 @@ export class SettleFacts {
         "change",
         link ? `<a href="${link}">${label}</a>` : label,
         undefined,
-        draft ? ` · ${saidMark(said("settleChangeDraft"))}` : "",
+        draft
+          ? ` · ${saidMark(said("settleChangeDraft"))}`
+          : // A pull request opened before the task's delivery moved to
+            // local-only: the local merge closes it (`landTaskOnce`).
+            !opensPullRequest(delivery) && factsDelivery?.prNumber !== undefined
+            ? ` · ${saidMark(said("settleChangeClosesOnMerge"))}`
+            : "",
       );
     }
     // What the whole offered change adds and deletes (INF-820), read from

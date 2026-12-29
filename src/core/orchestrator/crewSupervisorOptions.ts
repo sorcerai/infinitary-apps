@@ -178,6 +178,8 @@ export type FirstmateHooks = {
   askAgain?: (askId: string) => void;
   /** Watchdog pass over the Firstmate's own turn, on the shared tick (P4). */
   checkQuiet?: (now: number) => void;
+  /** The captain pressed Interrupt on the quiet card, which names its turn. */
+  interruptTurn?: (turnId: string) => void;
   /** A durable-inbox delivery poke for the firstmate lane, on the shared tick. */
   pokeInbox?: () => void;
   /** Whether a command run for this captain's message still runs, or its answer waits unread. */
@@ -531,6 +533,7 @@ export type CrewSupervisorOptions = {
     import("../forge/gitEndpoint/gitEndpoint").GitEndpoint,
     "createdBy" | "carryCreated"
   >;
+  prepareReturnedFiles?: <T>(taskId: string, restore: () => Promise<T>) => Promise<T>;
   repos: RepoRegistry;
   /**
    * The account a project records on its host, as a wait for its sign-in

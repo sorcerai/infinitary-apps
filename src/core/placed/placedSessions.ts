@@ -211,11 +211,13 @@ export type PlacedSessionsOptions = {
   updatingOf?: (deviceId: string) => boolean;
   /**
    * Runs a copy home of the record a task left on a computer it moved off,
-   * with no word from outside due by then in it (`SavedOutsideData.leftRecordHome`).
+   * with no word from outside due by then in it (`SavedOutsideData.copyReturnedRecord`).
    * Read when it runs, since the pass is composed after the conversations;
    * absent, no words from outside are kept for a while.
    */
-  leftRecordHome?: (taskId: string, from: string, copy: () => Promise<void>) => Promise<void>;
+  copyReturnedRecord?: (
+    copy: (prepare: (incoming: string) => Promise<void>) => Promise<void>,
+  ) => Promise<void>;
   /**
    * Where what a task's browser on a computer tells this Mac goes
    * (docs/task-browser.md, "On another computer"): its fact, its pictures
@@ -325,6 +327,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       log: this.log,
       closeThere: (deviceId, task, orderId) => this.closes.closeThere(deviceId, task, orderId),
       awayCopyKept: (taskId) => this.host?.awayCopyKept?.(taskId),
+      closedCopyStays: (taskId, copy) => this.host?.closedCopyStays?.(taskId, copy),
       workHome: (taskId) => this.host?.workHome?.(taskId),
       copyRecordThere: (deviceId, task) => this.copyRecordThere(deviceId, task),
       heldThere: async (deviceId) =>
@@ -1516,9 +1519,9 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       },
       crewmateSessionsDir(this.options.paths, task),
     );
-    const { leftRecordHome } = this.options;
-    return leftRecordHome
-      ? leftRecordHome(task, deviceId, () => record.copyAgain())
+    const { copyReturnedRecord } = this.options;
+    return copyReturnedRecord
+      ? copyReturnedRecord((prepare) => record.copyAgain(prepare))
       : record.copyAgain();
   }
 
@@ -1544,7 +1547,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     if (!this.options.devices.inReach(deviceId)) return "kept";
     this.load(taskId, deviceId).closed = true;
     await this.closes.closeThere(deviceId, taskId);
-    const outcome = await this.copies.retire(taskId, { noteKept: true });
+    const outcome = await this.copies.retire(taskId);
     return outcome === "waiting" ? "kept" : outcome;
   }
 
@@ -1571,7 +1574,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       .closeThere(deviceId, taskId)
       .then(async () => {
         this.requests.secretUsesGone(taskId, deviceId);
-        await this.copies.retire(taskId, { noteKept: true });
+        await this.copies.retire(taskId);
       })
       .catch((caught: unknown) => {
         placed.closed = false;

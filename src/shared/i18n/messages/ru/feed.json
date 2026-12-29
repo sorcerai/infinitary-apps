@@ -250,6 +250,7 @@
   "feedPersonalized": "Старпом · персонализация: {text}",
   "feedProblem": "Проблема: {problem}",
   "feedProblemClientStartShortage": "на компьютере не было места, чтобы запустить программу члена экипажа — попробуйте снова чуть позже",
+  "feedProblemCrewConversationStopped": "разговор стал слишком длинным для модели, поэтому он остановился — сообщение или «Nudge» начинает новый",
   "feedProblemFirstMateTold": "что-то пошло не так — ваш старпом в курсе",
   "feedProblemNamedFirstMateTold": "{problem} — ваш старпом в курсе",
   "feedProblemRetriedOnItsOwn": "{problem} — приложение повторит попытку само",

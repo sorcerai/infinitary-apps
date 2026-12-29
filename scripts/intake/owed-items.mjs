@@ -14,7 +14,8 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { decode } from "@toon-format/toon";
 import { weekLine } from "./reproduce/week.mjs";
-import { HANDOFF_LABELS, isRegistryItem, PR_WELCOME } from "../intake-labels.mjs";
+import { FROM_DISCORD, HANDOFF_LABELS, isRegistryItem, PR_WELCOME } from "../intake-labels.mjs";
+import { discordAuthor, FILING_ACCOUNT, isFromDiscord, relayedFor } from "./discord-mark.mjs";
 import { readMethodTemplates } from "./draft-check.mjs";
 import { inFlightFrom, readTaskAnswers } from "./in-flight.mjs";
 import { isAutomation, isBotCrewReply, leftAlone, loginOf, mayWrite, WORKFLOW_BOT, WRITES } from "./outside.mjs";
@@ -40,6 +41,9 @@ const ITEM_FIELDS = [
 const COMMENT_FIELDS = ["issue_url", "created_at", "user.login", "user.type", "author_association", "id"];
 const PULL_FIELDS = ["number", "head.sha", "base.ref"];
 const PUSH_FIELDS = ["workflow_runs.head_sha", "workflow_runs.created_at"];
+const DISCORD_FIELDS = ["number", "body", "user.login", "labels.name", "pull_request.url"];
+/** Issue bodies to a page: a read's answer past 50,000 characters reaches the list step as a path, not as the page (docs/forge.md, "The gateway"). */
+const DISCORD_PAGE = 20;
 const HOUR = 3_600_000;
 
 const NEVER_LABEL = "waiting on author";
@@ -74,7 +78,7 @@ const writerIn = (permissions) => (thing) => mayWrite(thing) && WRITES.has(permi
 /** Why the list leaves an item out whatever its comments say, by its name in `skipped`; null when they decide. */
 function neverListed(item, canWrite, base) {
   const labels = labelsOf(item);
-  const why = leftAlone(item, { labels, canWrite: canWrite(item), base });
+  const why = leftAlone(item, { labels, canWrite: canWrite(item), base, fromDiscord: Boolean(item.discord) });
   return why !== "registry" && labels.includes(NEVER_LABEL) ? "waitingOnAuthor" : why;
 }
 
@@ -85,6 +89,8 @@ function neverListed(item, canWrite, base) {
  * issue is open, so reading its reply would add a read for each such issue to every full sweep.
  */
 const REPLIED_LABELS = [...HANDOFF_LABELS, PR_WELCOME];
+/** Whether a comment is an account's own that can write: one that carries a Discord person's words over is theirs instead. */
+const byWriter = (canWrite) => (comment) => !comment.relay && canWrite(comment);
 const repliedByLabel = (item) => labelsOf(item).some((name) => REPLIED_LABELS.includes(name));
 
 /**
@@ -93,7 +99,9 @@ const repliedByLabel = (item) => labelsOf(item).some((name) => REPLIED_LABELS.in
  * no crew reply first, oldest filed first, then the rest, accepted pull requests first and then
  * the item waiting longest since an outside account last acted.
  *
- * A comment marked `crewReply` is a reply GitHub's side posted, and counts as the crew's. `local`
+ * A comment marked `crewReply` is a reply GitHub's side posted, and counts as the crew's. An item
+ * with a `discord` author is that person's, and a comment marked `relay` there holds an outside
+ * person's words (discord-mark.mjs); `markDiscord` sets both. `local`
  * is given by a local round alone, which shares the open issues with GitHub's side: `now`; `sends`,
  * whether GitHub's side hands over; `news`, items a finished step has something to say on, with when;
  * and `waiting`, items a live waiting task carries. Then an issue GitHub handed over is listed
@@ -124,6 +132,7 @@ export function owedItems({
   if (missing.length) throw new Error(`No saved permission for ${missing.join(", ")}: read each first`);
   const sinceMs = since === null ? null : at(since);
   const canWrite = writerIn(permissions);
+  const ownWords = byWriter(canWrite);
 
   const byItem = new Map();
   for (const comment of comments) {
@@ -168,8 +177,8 @@ export function owedItems({
     const replied = repliedByLabel(item);
     const fromGitHub = (c) => c.crewReply || (replied && loginOf(c) === WORKFLOW_BOT);
     // A bot's comment and the crew's own comments never move the item's clock.
-    const crew = seen.filter((c) => fromGitHub(c) || (!isAutomation(c) && canWrite(c))).map((c) => at(c.created_at));
-    const outside = seen.filter((c) => !isAutomation(c) && !canWrite(c)).map((c) => at(c.created_at));
+    const crew = seen.filter((c) => fromGitHub(c) || (!isAutomation(c) && ownWords(c))).map((c) => at(c.created_at));
+    const outside = seen.filter((c) => !isAutomation(c) && !ownWords(c)).map((c) => at(c.created_at));
     const head = headOf.get(item.number);
     if (item.pull_request && !isClosed && head && pushTimes.has(head)) outside.push(pushTimes.get(head));
     const turn = isClosed ? undefined : turnNow.get(item.number);
@@ -384,13 +393,50 @@ export function splitDigests(listing, handoff, batchSize = BATCH_SIZE) {
  */
 export function botCommentsToRead({ open = [], comments = [], permissions = {} }) {
   const canWrite = writerIn(permissions);
+  const ownWords = byWriter(canWrite);
   const newestCrew = new Map();
   for (const item of open) if (!item.pull_request && !neverListed(item, canWrite) && !repliedByLabel(item)) newestCrew.set(item.number, -Infinity);
   for (const c of comments) {
     const number = issueOf(c);
-    if (newestCrew.has(number) && canWrite(c)) newestCrew.set(number, Math.max(newestCrew.get(number), at(c.created_at)));
+    if (newestCrew.has(number) && ownWords(c)) newestCrew.set(number, Math.max(newestCrew.get(number), at(c.created_at)));
   }
   return comments.filter((c) => loginOf(c) === WORKFLOW_BOT && c.id && at(c.created_at) > (newestCrew.get(issueOf(c)) ?? Infinity)).map((c) => c.id);
+}
+
+/**
+ * Each item and comment with what its Discord mark makes of it: `discord`, the person an issue is
+ * from, and `relay` on a comment that carries a person's words over. `bodyOf` gives an issue's
+ * words by its number and a comment's by its id where they were read; without them nothing is marked.
+ */
+export function markDiscord({ open, closed, comments }, bodyOf) {
+  const authors = new Map();
+  const markItem = (item) => {
+    const discord = discordAuthor({ ...item, body: bodyOf.item(item) });
+    if (!discord) return item;
+    authors.set(item.number, discord);
+    return { ...item, discord };
+  };
+  const items = { open: open.map(markItem), closed: closed.map(markItem) };
+  return { ...items, comments: comments.map((c) => (relayedFor({ ...c, body: bodyOf.comment(c) }, authors.get(issueOf(c)) ?? null) ? { ...c, relay: true } : c)) };
+}
+
+/** The issues the filing account made with the label, whose own words say whether their mark holds. */
+const maybeDiscord = ({ open = [], closed = [] }) => [...open, ...closed].filter((item) => !item.pull_request && isFromDiscord(item, FILING_ACCOUNT));
+
+/**
+ * The filing account's comments whose words can still change what the round lists, the newest one of
+ * each Discord issue at a time: only the newest crew reply sets an item's clock, so the reading of
+ * one issue ends at the first comment that carries nobody's words over. None on an issue the list
+ * leaves out anyway, nor from before a closed one closed.
+ */
+export function relaysToRead({ open = [], closed = [], comments = [], permissions = {}, commentsRead = [] }) {
+  const canWrite = writerIn(permissions);
+  const known = new Set(commentsRead.map(String));
+  return [...open, ...closed].filter((item) => item.discord && !neverListed(item, canWrite)).flatMap((item) => {
+    const seen = comments.filter((c) => issueOf(c) === item.number && !(at(c.created_at) <= at(item.closed_at)));
+    const newest = seen.filter((c) => !c.relay && (c.crewReply || canWrite(c))).reduce((last, c) => (last && at(last.created_at) > at(c.created_at) ? last : c), null);
+    return newest?.id && loginOf(newest) === FILING_ACCOUNT && !known.has(String(newest.id)) ? [newest.id] : [];
+  });
 }
 
 /** One saved answer, as `infinitary-forge-axi read` prints it (TOON) or as JSON. */
@@ -438,10 +484,13 @@ function listOf(value, file) {
  * or no list is named there and left unread instead of stopping the reading.
  */
 export function readSaved(dir, refused) {
-  const saved = { open: [], closed: [], comments: [], permissions: {}, pulls: [], pushes: [], pages: {}, handoff: {}, turns: {} };
+  const saved = { open: [], closed: [], comments: [], permissions: {}, pulls: [], pushes: [], pages: {}, handoff: {}, turns: {}, discordRead: [], commentsRead: [] };
   const crewReplies = new Set();
+  /** Words read only for their Discord mark, dropped once it is known. */
+  const issueWords = new Map();
+  const commentWords = new Map();
   for (const name of readdirSync(dir).sort()) {
-    const kind = name.match(/^(open|closed|comments|pulls|pushes|permission|botcomment|handoff|turns)-(.+?)(?:\.\w+)?$/);
+    const kind = name.match(/^(open|closed|comments|pulls|pushes|permission|botcomment|discordcomment|discord|handoff|turns)-(.+?)(?:\.\w+)?$/);
     if (!kind) continue;
     const file = `${kind[1]}-${kind[2]}`;
     if (kind[1] === "handoff" || kind[1] === "turns") {
@@ -459,6 +508,15 @@ export function readSaved(dir, refused) {
         // Only whether it is the crew's reply is kept of its words.
         if (isBotCrewReply({ author: WORKFLOW_BOT, body: savedWords(value) }, readMethodTemplates().crewmateLine)) crewReplies.add(kind[2]);
         saved.pages[file] = 1;
+      } else if (kind[1] === "discordcomment") {
+        commentWords.set(kind[2], savedWords(value));
+        saved.pages[file] = 1;
+      } else if (kind[1] === "discord") {
+        const list = listOf(value, name);
+        // Read later than the item lists, so an issue whose label or body has moved since goes by both reads.
+        for (const issue of list) if (discordAuthor(issue)) issueWords.set(issue.number, issue.body);
+        saved.discordRead.push(...list.map((issue) => issue.number));
+        saved.pages[file] = list.length;
       } else {
         const list = listOf(value, name);
         saved[kind[1]].push(...list);
@@ -473,7 +531,8 @@ export function readSaved(dir, refused) {
   saved.handoff = { ...handoff, index: index?.items ?? null, lab: index?.lab };
   saved.turns = newestMade(saved.turns);
   saved.comments = saved.comments.map((c) => (crewReplies.has(String(c.id)) ? { ...c, crewReply: true } : c));
-  return saved;
+  saved.commentsRead = [...commentWords.keys()];
+  return { ...saved, ...markDiscord(saved, { item: (item) => issueWords.get(item.number), comment: (c) => commentWords.get(String(c.id)) }) };
 }
 
 /**
@@ -528,7 +587,8 @@ const utc = (time) => new Date(time).toISOString().replace(/\.\d{3}Z$/, "Z");
  * comments, and pushes from the hour a day before `now`. A list's next page is owed while its last
  * saved page is full; comments wait for the first open page on the day's first round, and the
  * permission reads wait for every item and comment page, since those name the logins, and the
- * reads of the workflow account's comments wait for every permission. With `handoff`, the hand-off
+ * reads of the workflow account's comments wait for every permission. An issue labeled from Discord
+ * adds the read of its words, and then of the comments `relaysToRead` names, before those. With `handoff`, the hand-off
  * workflow's runs on `main` and the artifacts by its name are read too, then the index of the newest
  * artifact one of those runs made, since any run may upload an artifact by the same name. With
  * `turns`, the recheck's index of whose turn each item is comes the same way.
@@ -541,14 +601,14 @@ export function readsToSave(saved, { repo, since = null, now = Date.now(), pageS
     if (!(file in pages)) reads.push({ file, path, fields });
   };
   /** Whether every page of a list is saved; the first page still to save is wanted. */
-  const paged = (kind, pathOf, fields) => {
+  const paged = (kind, pathOf, fields, size = pageSize) => {
     for (let page = 1; ; page++) {
       const file = `${kind}-${page}`;
       if (!(file in pages)) {
         want(file, pathOf(page), fields);
         return false;
       }
-      if (pages[file] < pageSize) return true;
+      if (pages[file] < size) return true;
     }
   };
   const openDone = paged(
@@ -585,7 +645,21 @@ export function readsToSave(saved, { repo, since = null, now = Date.now(), pageS
   if (openDone && "closed-1" in pages && commentsDone) {
     const logins = loginsToRead(saved);
     for (const login of logins) want(`permission-${login}`, `${base}/collaborators/${login}/permission`, ["permission"]);
-    if (!logins.length) for (const id of botCommentsToRead(saved)) want(`botcomment-${id}`, `${base}/issues/comments/${id}`, ["body"]);
+    const read = new Set(saved.discordRead ?? []);
+    // The newest changed first, so the pages end at the last issue asked about however many closed ones there are.
+    const marksDone =
+      maybeDiscord(saved).every((item) => read.has(item.number)) ||
+      paged(
+        "discord",
+        (page) => `${base}/issues?labels=${FROM_DISCORD}&creator=${FILING_ACCOUNT}&state=all&sort=updated&direction=desc&per_page=${DISCORD_PAGE}&page=${page}`,
+        DISCORD_FIELDS,
+        DISCORD_PAGE,
+      );
+    if (!logins.length && marksDone) {
+      const relays = relaysToRead(saved);
+      for (const id of relays) want(`discordcomment-${id}`, `${base}/issues/comments/${id}`, ["body"]);
+      if (!relays.length) for (const id of botCommentsToRead(saved)) want(`botcomment-${id}`, `${base}/issues/comments/${id}`, ["body"]);
+    }
   }
   /** An artifact's index: the workflow's runs and the artifacts by its name, then the newest one's file. */
   const indexed = (kind, workflow, runs, name, file) => {

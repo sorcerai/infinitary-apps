@@ -412,6 +412,7 @@ Its first-mate guide holds every judgment about a beat:
 what to do with each due row,
 the one answer each takes,
 the one heartbeat card,
+the one note about running work something outside has blocked for over a day,
 and the Found line that ends each beat,
 with no tool call after the guide's read when no row needs inspection.
 Self-improvement starts off (`startsOff`) and is one switch for the whole app; the app holds no fact about reviews, and every judgment sits in its guide and skills.

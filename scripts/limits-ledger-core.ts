@@ -502,6 +502,13 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
     CALLS_CEILING: record(
       "past nine tenths of the limit the host names, a task's call is refused in words saying when calls return; the start of the project's checks, merges and what the captain clicks still go",
     ),
+    // The captain approved both in INF-18531's plan (docs/forge.md, "Bulk reading waits").
+    BULK_CEILING: record(
+      "past four fifths of the calls other programs on the sign-in can share, 4,000 of GitHub's hour, a task that reads finished runs in bulk is refused in words saying when they can be read again; every other task and call goes on",
+    ),
+    BULK_READS_LIMIT: record(
+      "a task may read any number of finished runs and logs while the count is low; past 100 of them in one of the host's counts, more wait for the next once it runs low, and ones already read, watched runs and all other calls still go",
+    ),
     // The captain approved INF-18500's plan, whose pace aims no higher than the 5,000 an hour `gh` stops at
     // (docs/forge.md, "The pace of the watches").
     ROUND_LIMIT: record(
@@ -941,12 +948,14 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
   },
   "src/core/storage/inboxStore.ts": {
-    INBOX_BACKOFF_CEILING_MS: record("retried every 15 minutes, forever, until the provider answers"),
     // The captain's "after the third identical failure" (INF-3714, direction A).
     STUCK_REFUSAL_LIMIT: {
       rests: "consent",
       way: "the lane stops retrying and the first mate is told once: a steer, a fresh conversation or another model goes on",
     },
+  },
+  "src/core/storage/laneHolds.ts": {
+    INBOX_BACKOFF_CEILING_MS: record("retried every 15 minutes, forever, until the provider answers"),
     // INF-9988 part 6: "a lane whose turn was running at two unexpected ends in a row" is held.
     CRASH_HOLD_LIMIT: {
       rests: "consent",

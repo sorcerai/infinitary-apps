@@ -570,9 +570,9 @@ export class TaskIntake {
     this.announcePlanSkip(shape);
     // The spawn is the row's go (docs/task-graph.md, "A queued task's go"),
     // so its start is claimed before the attempt an escalation replaces first
-    // waits while it retires: the ready sweep that close runs passes over
+    // waits while it closes: the ready sweep that close runs passes over
     // the claimed row instead of asking the first mate for the go again, and
-    // the start reads the record once the attempt is retired.
+    // the start reads the record once the attempt is closed.
     const superseded = escalation ? this.applyEscalation(escalation, taskId) : undefined;
     const started = this.host.startBehind(taskId, {
       requested: { by: "firstmate", spawned: true },
@@ -1003,7 +1003,8 @@ export class TaskIntake {
    * interrupts one; the record closes dropped with `escalated_to`, its
    * lane and cards go with it; and the worktree retires like every closed
    * task's (2026-09-22), its work always saved on the kept ref the fresh
-   * attempt's brief names.
+   * attempt's brief names. Nothing here waits for that: the fresh attempt's
+   * start does (`sourcesPutAway`).
    *
    * The close's own feed line is suppressed: the `escalated` line already
    * says this row was replaced and names its successor.
@@ -1037,15 +1038,16 @@ export class TaskIntake {
           data: { escalated_to: continuesAs },
         }),
       );
+      void this.host.settling.closing.retireWorkspace(taskId, { keepAlways: true });
       await this.host.settling.closing.closeOpenPullRequest(taskId);
     } else {
+      void this.host.settling.closing.retireWorkspace(taskId, { keepAlways: true });
       this.options.inbox.purgeTask(taskId);
     }
     this.host.cards.retireTaskCards(taskId, "superseded");
     this.host.cards.scheduleBroadcast();
     this.host.broadcastCrewCounts();
     await this.host.settling.closing.retireDeliveryChildren(taskId, record.title);
-    await this.host.settling.closing.retireWorkspace(taskId, { keepAlways: true });
     void this.host.sweepGates(this.host.now());
   }
 

@@ -60,6 +60,7 @@ and `tests/intake-replay-set.test.ts` fails without one.
 | Nothing owed | rounds only | | It works from the task record, which GitHub lacks. |
 | The picks | rounds only | | GitHub asks nothing on a card. |
 | What a round lists | shared | `scripts/intake/shadow/list.mjs` | One script lists for both sides. |
+| Filed from Discord | shared | `scripts/intake/discord-mark.mjs` | One script says whose an issue or a comment is, for every step on both sides. |
 | Whose turn it is | GitHub only | `.github/workflows/whose-turn.yml` | GitHub keeps the labels both sides read. |
 | What a round reads | shared | `reader` | Both read the same parts of an item. |
 | What a round answers | shared | `drafter`, `judge` | A reply means the same whoever sends it. |
@@ -421,6 +422,8 @@ It reads GitHub only through `infinitary-forge-axi read` in its shell, each read
 | `pulls-N` | `/repos/{owner}/{repo}/pulls?state=open&per_page=100&page=N`, until a page holds fewer than 100 | `number`, `head.sha`, `base.ref` |
 | `pushes-N` | `/repos/{owner}/{repo}/actions/workflows/check-file-flag.yml/runs?created=%3E%3DSINCE&per_page=100&page=N`, until a page holds fewer than 100 | `workflow_runs.head_sha`, `workflow_runs.created_at` |
 | `permission-LOGIN` | `/repos/{owner}/{repo}/collaborators/{login}/permission` for each login whose author association could hold write access, once every item and comment page is saved | `permission` |
+| `discord-N` | `/repos/{owner}/{repo}/issues?labels=from-discord&creator=LOGIN&state=all&sort=updated&direction=desc&per_page=20&page=N`, only when a saved item is by that account and carries the label, until each such item is found ("Filed from Discord"); the script keeps only the Discord mark | `number`, `body`, `user.login`, `labels.name`, `pull_request.url` |
+| `discordcomment-ID` | `/repos/{owner}/{repo}/issues/comments/{id}` for that account's newest comments on such an issue, back to its newest reply; the script keeps only whether each carries over a Discord person's words | `body` |
 | `botcomment-ID` | `/repos/{owner}/{repo}/issues/comments/{id}` for each comment of the workflow's bot that can change the list, once every permission is saved, since a task's GitHub reads are limited: one on an open issue the list does not leave out anyway ("What a round lists"), newer than the issue's newest reply from an account that can write, and not under `needs reproduce`, `needs maintainer` or `pr-welcome`, where that bot's comments count as replies unread; the script keeps only whether it opens with the crewmate line | `body` |
 | `handoff-run`, `handoff-artifact`, `handoff-index` | while GitHub's side hands over, the successful runs of `intake-handoff.yml` on `main`, the artifacts by its name, and the `index.json` of the newest one those runs made, by creation time, which holds numbers, labels, times and file names alone ("The hand-off") | `workflow_runs.id`; `artifacts.id`, `artifacts.expired`, `artifacts.created_at`, `artifacts.workflow_run.id` |
 | `turns-run`, `turns-artifact`, `turns-index` | the finished timed runs of `whose-turn.yml` on `main` (a failed one included, since a run that passed over an item GitHub refused fails with the rest of its index saved), the artifacts by its name, and the `turns.json` of the newest one those runs made, which holds numbers, turns, versions and times alone ("Whose turn it is") | the same |
@@ -509,6 +512,7 @@ The digest holds, for each listed item:
 
 - number and kind (issue or pull request);
 - author and whether they can write (by GitHub collaborator permission);
+  for an issue from a person on Discord, that person, who cannot, and that it is from Discord ("Filed from Discord");
 - labels;
 - what changed since the crew's last reply;
 - the reader's reading: bug, idea, idea whose case is a number, question, security report or pull request;
@@ -965,7 +969,12 @@ Never listed:
 
 - an item labeled `waiting on author`: the timer reminds and closes it, and its author's reply or push puts it back in triage;
 - a pull request GitHub's recheck found waiting on its author for a failing check, whatever was said on it up to then ("Whose turn it is");
-- an item whose author can write to the project, except an issue labeled `from-app`, the label of an issue the app's `/feedback` files (`docs/feedback.md`, "Triage"), whoever filed it;
+- an item whose author can write to the project,
+  except an issue labeled `from-app`,
+  the label of an issue the app's `/feedback` files (`docs/feedback.md`,
+  "Triage"),
+  whoever filed it,
+  and an issue the crew filed for a person on Discord ("Filed from Discord");
 - an item opened by an automation account, such as `dependabot` or `renovate`.
 
 Whether an account can write is GitHub's collaborator permission (`/repos/{owner}/{repo}/collaborators/{login}/permission`, `admin` or `write`), never a comment's author relation, as the triage mark judges it; the list reads it for each account whose author association could hold write access, and every other account cannot write.
@@ -978,6 +987,36 @@ The listed items take two lanes, in this order, and the batches follow it:
 Each proposer keeps that order in its follow-ups, and the picks card fills its places the same way.
 A drafts follow-up holds every plain reply and rerun its proposer drafted, with no cap.
 A draft only takes a place on the picks card if the item is flagged ("What is odd").
+
+## Filed from Discord
+
+The crew files a person's Discord post as an issue under a maintainer's account (`docs/discord-feedback.md`).
+Intake answers that issue as the person's own, though the account can write to the project.
+
+An issue is from Discord only when all of these hold:
+
+- the account the crew files under made it (`FILING_ACCOUNT` in `scripts/intake/discord-mark.mjs`);
+- it carries the label `from-discord`;
+- its description holds exactly one Discord mark, `<!-- infinitary-discord v1 thread=ID … -->`.
+
+The label or a mark on anyone else's issue, or on any pull request, changes nothing.
+On an issue from Discord:
+
+- **Its author** is the person in the thread the mark names.
+  They have no account here, so a digest calls them `discord-thread-ID`; two issues of one thread are one person's.
+- **A comment by that account that holds one Discord mark** carries over a person's words, never a crew reply, and a triage mark in it does nothing.
+  From the issue's own thread they are the author's words: they answer a request, start the reminder's count again and are owed a reply.
+  From another thread they are another outside person's.
+- **Any other comment by that account** is the crew's reply, and its edits, renames and reopenings are not the author's.
+- **A reply mentions no account.**
+  Where this page writes `@author`, the words leave it out: "Thank you for this report."
+  It is checked with `--from-discord` in place of `--author`.
+- **A detail the issue already holds**, under the headings its form asks for, is not asked for again.
+- **A question** asks for an answer in the Discord thread, which the crew carries over.
+  Where this page's words ask the author to say something here, they say "in your Discord thread" instead.
+
+A step that reads no words, such as the send task, takes from its entry that the issue is from Discord, and checks that the account and the label are as above.
+It reads that account's newest comments there alone, by id, and keeps of each only whether it holds a Discord mark.
 
 ## Whose turn it is
 
@@ -1007,6 +1046,7 @@ It posts, closes, approves and merges nothing.
 
 A mark counts from an account that can write to the project or in a reply of GitHub's side that opens with the crewmate line.
 The author's edit of their description or of a comment of theirs counts even when a maintainer edited the same words later; a maintainer's edit is no answer.
+On an issue from Discord only a comment that carries the author's words over is an act of theirs ("Filed from Discord").
 A version arrived when GitHub made its first check suite, since a commit's own date is whatever its author's computer said.
 One GraphQL query reads 50 issues or 25 pull requests with all of that.
 A pass over every open item so takes a small part of the 1,000 points an hour GitHub gives a workflow's token.
@@ -1597,6 +1637,9 @@ Just before each start it reads GitHub again and starts the version only while a
 
 A version it may not start yet waits for a later look, which needs nothing from anyone.
 A new push needs a new review and a new pass.
+When room opens, the version whose review passed it first starts first, whatever its pull request number.
+One that may not start even then, such as one whose author has another version running, holds back no other.
+Passing the same version again keeps its place; a pass after a later triage mark other than `accepted`, or on a new version, joins the end of the line.
 
 **A version that changes `.github/`** starts on the maintainer's click on the review's run card ("The review").
 
@@ -1836,6 +1879,23 @@ otherwise it stops,
 and a later round or its list asks for the review again.
 Use the same task lookup as the proposer, and repeat the GitHub check when the wait clears.
 It reads the code and GitHub's runs, and runs nothing from the change on the project's machines or the maintainer's computers (`docs/public-ci.md`, "How an outside pull request moves").
+
+To see which crew and batch branches the change will meet,
+it runs main's `scripts/intake/branch-conflicts.sh OUT N DAYS FILE...` in the background,
+with OUT a folder in its temporary folder and FILE each file the pull request changes:
+it lists every branch of the last DAYS days that edits one of them, with the files that conflict.
+Every worktree shares the project's git folder, and git keeps each trial merge's files there though nothing uses them again,
+so a trial merge the review throws away,
+by this script or any other way,
+runs in a bare repository of its own in the temporary folder,
+whose `objects/info/alternates` names the shared object folder,
+and which it deletes after.
+A commit that lives only in such a repository,
+or in a scratch object folder,
+is never checked out in a worktree or named by a ref of the shared folder:
+every other task's `git fetch` fails on it once it is found missing.
+`git merge-tree --quiet` is no way around this: it called merges with hundreds of conflicts clean.
+
 If the newest version adds a model provider or subscription but lacks either answer or the link required in "The proposals",
 ask the author by the review reply rule below and show no card for that version.
 When every check already passed on the newest version,
@@ -2095,6 +2155,7 @@ It checks each draft:
 - **A reply**:
   run `node scripts/intake/draft-check.mjs` on every draft before sending,
   passing the item author,
+  or `--from-discord` for an issue from a person on Discord, whose carried-over comments are never crew replies ("Filed from Discord"),
   item kind,
   `--no-mark` for a reply with no mark,
   and `--prerelease` from GitHub's release read when the reply names a release;
@@ -2395,6 +2456,7 @@ It starts when a release run on `main` succeeds, every four hours, and by hand, 
    Google Play has no public listing to read, so work on Android waits for a round.
    A commit whose line names no phone app is a phone app's only when every file it ships is in `ios/` or `android/`.
 3. Reads the item again, and of its comments who wrote each, when, and the crew's mark.
+   An issue from a person on Discord is an outside person's ("Filed from Discord").
 4. Fills the template of "The thank-you send task", without the reproduced sentence, checks it with `draft-check.mjs` and posts it once.
    A post GitHub does not answer is never sent again; a later run finds the reply by its mark and does only step 5.
 5. Closes the item and then labels it, since a workflow's own comment starts no other workflow.
@@ -2519,7 +2581,7 @@ For a merged pull request from outside the maintainers:
 >
 > `<!-- infinitary-triage v1 disposition=released -->`
 
-- **author** is the item's author's login, the only account the reply mentions.
+- **author** is the item's author's login, the only account the reply mentions; to a person on Discord the reply says neither ("Filed from Discord").
 - **release** is,
   once the tag its goal names has a published release,
   the earliest published release holding every merge that counts (step 2),
@@ -2830,6 +2892,7 @@ so it hands each over with its draft and posts nothing.
 6. **Gate**,
    with no model:
    `gate.mjs` fills each reply's `@author` with the item's author as GitHub gives it,
+   or takes it out for a person on Discord ("Filed from Discord"),
    then decides each draft as the send task would,
    from `draft-check.mjs` with the item's kind as GitHub gives it,
    the one-reply rule,

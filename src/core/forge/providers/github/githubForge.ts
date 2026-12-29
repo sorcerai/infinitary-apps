@@ -45,6 +45,7 @@ import {
   type WhichChange,
   whichOf,
 } from "../../forge";
+import { CallsHeld } from "../../hostCalls";
 import { waysUnderRules } from "../../mergeWays";
 import { answerOfResponse } from "./answers";
 import { GitHubAttachments, githubStoryDestination } from "./attachments";
@@ -974,7 +975,7 @@ export class GitHubForge implements Forge {
         if (caught instanceof ForgeError && caught.failure === "not-found") break;
         // So does a read GitHub failed, such as its server error: the merge it took may still
         // land, so it is never sent again at this version (#1941). A sign-in or a spent
-        // allowance keeps its own kind, so the caller still waits for it.
+        // rate limit refusal keeps its own kind, so the caller still waits for it.
         if (
           caught instanceof ForgeError &&
           caught.failure === "transient" &&
@@ -1695,6 +1696,7 @@ export class GitHubForge implements Forge {
         ...requestAbort(),
       });
     } catch (caught) {
+      if (caught instanceof CallsHeld) throw caught;
       const message = caught instanceof Error ? caught.message : String(caught);
       throw new ForgeError("transient", `could not reach ${this.place}: ${message}`);
     }
