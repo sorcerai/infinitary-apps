@@ -25,6 +25,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | administrative template (Windows) | административный шаблон | Windows' own Russian word; the Group Policy editor's folder is «Административные шаблоны». |
 | administrator password | Пароль администратора | The account password for sudo, not a password to sign in over SSH. |
 | advice (on a review's findings) | совет | The Advise button: "Посоветовать". |
+| adviser (the model an Advise press asks) | советник | On its finding card's Advice block. |
 | agent plugins | плагины агента | Only the plugins turned on in the person's coding agent; a panel stays "панель". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | агент на базе ИИ | "ИИ-агенты" for AI agents in general. |
 | alias (another name a knowledge entry is found by) | синоним | "Другие названия: …" for "Also found as"; "псевдоним" reads as a pen name. |
@@ -139,6 +140,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | folder picker (the computer's own) | окно выбора папки | What Work in a folder on my computer opens. |
 | font (Settings → Appearance) | шрифт | |
 | forget (a computer, on the phone) | забыть | Pairs with "Покинуть" for Leave. |
+| forward (another computer's connection passed on) | перенаправление | In the administrator guide's section on remote access by kind. |
 | frame (a frame inside a web page) | фрейм | In the administrator guide's section on the crew's browser. |
 | From your projects (Settings, Runbooks group) | Из ваших проектов | Runbooks a repository keeps in its own `.infinitary/runbooks` folder; as the docs site's section names the group. |
 | Full access | Полный доступ | a Crew actions mode |
@@ -354,6 +356,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | user (another user account on this computer) | пользователь | "как {user}"; "Работает как {user}" for running as that user. |
 | version (replaces SHA, hash) | версия | |
 | video generation, video (Settings > Intelligence list) | создание видео, видео | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
+| virtual machine (Runs in) | виртуальная машина | Tart and its systems keep their own names. |
 | vote (on a shared card's options) | голос, голосование | "голоса", "голосов"; to vote is "проголосовать". |
 | waiting on others (sub-line under Working) | ждёт других | |
 | Waiting on you (board lane) | Ждёт вас | |

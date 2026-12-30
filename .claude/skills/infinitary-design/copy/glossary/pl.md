@@ -25,6 +25,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | administrative template (Windows) | szablon administracyjny | Windows' own Polish word; the Group Policy editor's folder is „Szablony administracyjne”. |
 | administrator password | Hasło administratora | The account password for sudo, not a password to sign in over SSH. |
 | advice (on a review's findings) | porada | The Advise button: "Doradź". |
+| adviser (the model an Advise press asks) | doradca | On its finding card's Advice block. |
 | agent plugins | wtyczki agenta | Only the plugins turned on in the person's coding agent; a panel stays "panel". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | agent oparty na AI | "Agenci AI" for AI agents in general; AI stays AI, never SI. |
 | alias (another name a knowledge entry is found by) | inna nazwa | "Inne nazwy: …" for "Also found as"; "alias" reads as a shell word. |
@@ -348,6 +349,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | user (another user account on this computer) | użytkownik | "jako {user}"; "Działa jako {user}" for running as that user. |
 | version (replaces SHA, hash) | wersja | |
 | video generation, video (Settings > Intelligence list) | generowanie filmów, film | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
+| virtual machine (Runs in) | maszyna wirtualna | Tart and its systems keep their own names. |
 | vote (on a shared card's options) | głos, głosowanie | "głosy", "głosów"; to vote is "zagłosować". |
 | waiting on others (sub-line under Working) | czeka na innych | |
 | Waiting on you (board lane) | Czeka na ciebie | |

@@ -20,6 +20,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | administrative template (Windows) | قالب إداري | Windows' own Arabic word; the Group Policy editor's folder is «القوالب الإدارية». |
 | administrator password | كلمة مرور المسؤول | The account password for sudo, not a password to sign in over SSH. |
 | advice (on a review's findings) | مشورة | The Advise button: "مشورة". |
+| adviser (the model an Advise press asks) | مستشار | On its finding card's Advice block. |
 | agent plugins | إضافات الوكلاء | Only the plugins turned on in the person's coding agent; a panel stays "لوحة". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | وكيل مدعوم بالذكاء الاصطناعي | "وكلاء الذكاء الاصطناعي" for AI agents in general. |
 | Allow (secrets approval button) | «سماح» |  |
@@ -129,6 +130,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | folder picker (the computer's own) | نافذة اختيار المجلد | What Work in a folder on my computer opens; plainer than a word for picker. |
 | font (Settings → Appearance) | خط | |
 | form (a dialog to fill in) | استمارة | Never "نموذج", which names a model. |
+| forward (another computer's connection passed on) | إعادة التوجيه | In the administrator guide's section on remote access by kind. |
 | frame (a frame inside a web page) | إطار | Plural "إطارات"; in the administrator guide's section on the crew's browser. |
 | Full access | وصول كامل | a Crew actions mode |
 | gate (the checks work passes before it merges) | بوابة | As in "بوابة الجودة", the usual Arabic for a quality gate. |
@@ -338,6 +340,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | user (another user account on this computer) | مستخدم | "as {user}" is "باسم {user}", as in "التشغيل باسم مستخدم آخر". |
 | version | نسخة | Said in place of SHA or head. |
 | video generation, video (Settings > Intelligence list) | إنشاء الفيديو، مقطع فيديو | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
+| virtual machine (Runs in) | جهاز افتراضي | Tart and its systems keep their own names. |
 | vote (on a shared card's options) | صوت، التصويت | A vote is "صوت" (plural أصوات); voting is "التصويت". |
 | waiting on others (sub-line under Working) | بانتظار الآخرين | |
 | Waiting on you (board lane) | بانتظارك | |

@@ -28,6 +28,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | administrative template (Windows) | šablona pro správu | Windows' own Czech word; the Group Policy editor's folder is „Šablony pro správu“. |
 | administrator password | Heslo správce | The account password for sudo, not a password to sign in over SSH. |
 | advice (on a review's findings) | rada | The Advise button: "Poradit". |
+| adviser (the model an Advise press asks) | poradce | On its finding card's Advice block. |
 | agent plugins | pluginy agenta | Only the plugins turned on in the person's coding agent; a panel stays "panel". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | agent s umělou inteligencí | "agenti AI" for AI agents in general. |
 | Allow (secrets approval button) | „Povolit“ |  |
@@ -371,6 +372,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | user (another user account on this computer) | uživatel | "as {user}" is "jako {user}"; "Běží jako {user}". |
 | version (replaces SHA, hash) | verze | |
 | video generation, video (Settings > Intelligence list) | generování videí, video | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
+| virtual machine (Runs in) | virtuální počítač | Tart and its systems keep their own names. |
 | vote (on a shared card's options) | hlas, hlasovat | "hlasy", "hlasů"; voting is "hlasování". |
 | waiting on others (sub-line under Working) | čeká na ostatní | |
 | Waiting on you (board lane) | Čeká na vás | |

@@ -717,6 +717,7 @@ async function buildServices(
     outsideReads,
     moveKeys: moveIntegrationKeys,
     offerPanels,
+    onConnectionsChanged,
   } = startHomeIntegrations({
     host,
     paths,
@@ -910,6 +911,7 @@ async function buildServices(
     accountForge: forges.accountForge,
     githubGateway,
     held: feedbackHost.held,
+    drawPreview: host.panelPreviewer,
     now: ticker.now,
   });
   // A call's voice reads the card in front with its picks, so a change to its draft reaches the call too.
@@ -1044,6 +1046,7 @@ async function buildServices(
     },
   });
   attachCrewFacts(taskFacts, supervisor, computerLoads);
+  onConnectionsChanged(() => supervisor.integrationAsks.withdrawReplaced());
   closingResolutionOf = (taskId) => supervisor.cards.newestResolutionForTask(taskId);
   const { secrets, secretBrings } = startHomeSecrets({
     host,
@@ -1565,8 +1568,9 @@ async function buildServices(
   startTimings.finish();
   return {
     paths,
-    containerApps: (deviceId) =>
+    containerApps: (deviceId, guests) =>
       containerAppsOf(deviceId, {
+        guests: Boolean(guests),
         fact: (runtime) => environments.fact(runtime),
         work: workDevices,
       }),

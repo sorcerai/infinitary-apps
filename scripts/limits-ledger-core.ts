@@ -11,6 +11,14 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the helper cuts a caller that sent 512 bytes without ending its line, so a stranger's connection cannot fill its memory; the guard's own line never reaches it",
     ),
   },
+  // The approved plan for what an adviser concluded (docs/delivery-rigor.md,
+  // "Advising on review findings"): the reason is in view, at most 30 words.
+  "src/core/orchestrator/outcomeBlock.ts": {
+    REASON_WORDS_MAX: {
+      rests: "consent",
+      way: "an adviser's longer reason shows its first sentence on the card, and the rest opens under Why, and what it checked",
+    },
+  },
   // A folder read macOS holds for a person's answer on a Mac nobody sits at may
   // never answer (docs/macos-privacy.md, "A folder the first mate asks about").
   "src/core/workspace/heldReads.ts": {
@@ -469,6 +477,10 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/devices/findHome.ts": {
     ANNOUNCED_HOMES_MAX: physical(
       "each name and address is a process; the rest go unheard this look, and the next try looks again",
+    ),
+    // avahi-browse can wait forever on a home that quit (docs/devices.md, "Finding the home again").
+    RUN_LIMIT_MS: outside(
+      "a search ends in seconds, and one that never ended kept its computer from its home; the program is stopped, what it heard is dialed and the link tries again",
     ),
   },
   "src/core/devices/publishedBuilds.ts": {
