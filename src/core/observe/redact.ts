@@ -112,6 +112,108 @@ export function redactObserveText(text: string): string {
   return out;
 }
 
+// i18n-exempt: redaction placeholder matching redactObserveText
+const REDACTED_CREDENTIAL = "[redacted credential]";
+
+function isRfc3986Unreserved(byte: number): boolean {
+  return (
+    (byte >= 0x41 && byte <= 0x5a) ||
+    (byte >= 0x61 && byte <= 0x7a) ||
+    (byte >= 0x30 && byte <= 0x39) ||
+    byte === 0x2d ||
+    byte === 0x2e ||
+    byte === 0x5f ||
+    byte === 0x7e
+  );
+}
+
+function percentEncodeRfc3986(value: string, uppercase: boolean): string {
+  const bytes = Buffer.from(value, "utf8");
+  let out = "";
+  for (const byte of bytes) {
+    if (isRfc3986Unreserved(byte)) {
+      out += String.fromCharCode(byte);
+    } else {
+      const hex = byte.toString(16).padStart(2, "0");
+      out += `%${uppercase ? hex.toUpperCase() : hex}`;
+    }
+  }
+  return out;
+}
+
+function jsonEscapedVariants(value: string): string[] {
+  const inner = JSON.stringify(value).slice(1, -1);
+  if (!inner) return [];
+  return inner.includes("/") ? [inner, inner.replaceAll("/", "\\/")] : [inner];
+}
+
+function base64PhaseNeedles(bytes: Uint8Array, encoding: "base64" | "base64url"): string[] {
+  if (bytes.length === 0) return [];
+  const out: string[] = [];
+  const full = Buffer.from(bytes).toString(encoding);
+  if (full) out.push(full);
+  if (encoding === "base64") {
+    const unpadded = full.replace(/=+$/, "");
+    if (unpadded && unpadded !== full) out.push(unpadded);
+  }
+  for (let phase = 0; phase < 3; phase++) {
+    const buf = Buffer.alloc(phase + bytes.length);
+    buf.fill(0x41, 0, phase);
+    buf.set(bytes, phase);
+    const raw = buf.toString(encoding);
+    const encoded = encoding === "base64" ? raw.replace(/=+$/, "") : raw;
+    const lead = phase === 0 ? 0 : phase === 1 ? 2 : 3;
+    const trail = (phase + bytes.length) % 3 === 0 ? 0 : 1;
+    if (encoded.length > lead + trail) {
+      out.push(encoded.slice(lead, encoded.length - trail));
+    }
+  }
+  return out;
+}
+
+function escapeRegExpLiteral(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+// Multi-encoding secret needle expansion (raw, trimmed, multiline, RFC 3986 percent-encoding, JSON escaping, and 3-phase base64) adapted from jbr/efference (MIT OR Apache-2.0), extended with URL-safe base64 and lowercase percent-encoding.
+export function buildSecretNeedles(values: readonly string[], minLength = 8): string[] {
+  const needles = new Set<string>();
+  const add = (needle: string): void => {
+    if (needle) needles.add(needle);
+  };
+  for (const value of values) {
+    const trimmed = value.trim();
+    if (value.length < minLength || trimmed.length < minLength) continue;
+    const units = new Set<string>([value]);
+    if (trimmed !== value) units.add(trimmed);
+    if (value.includes("\n") || value.includes("\r")) {
+      for (const line of value.split(/\r?\n/)) {
+        const trimmedLine = line.trim();
+        if (trimmedLine.length >= minLength) units.add(trimmedLine);
+      }
+    }
+    for (const unit of units) {
+      add(unit);
+      add(percentEncodeRfc3986(unit, true));
+      add(percentEncodeRfc3986(unit, false));
+      for (const escaped of jsonEscapedVariants(unit)) add(escaped);
+    }
+    const bytes = Buffer.from(trimmed, "utf8");
+    for (const needle of base64PhaseNeedles(bytes, "base64")) add(needle);
+    for (const needle of base64PhaseNeedles(bytes, "base64url")) add(needle);
+  }
+  return [...needles].sort((a, b) => b.length - a.length || (a < b ? -1 : a > b ? 1 : 0));
+}
+
+export function redactObserveTextWithValues(text: string, secretValues: readonly string[]): string {
+  const base = redactObserveText(text);
+  if (!base || base === "[system prompt redacted]" || secretValues.length === 0) return base;
+  const needles = buildSecretNeedles(secretValues);
+  if (needles.length === 0) return base;
+  const pattern = new RegExp(needles.map(escapeRegExpLiteral).join("|"), "g");
+  return base.replace(pattern, () => REDACTED_CREDENTIAL);
+}
+
 /**
  * The same redaction, applied to every string ANYWHERE in a value: nested
  * objects, arrays, and object keys alike.

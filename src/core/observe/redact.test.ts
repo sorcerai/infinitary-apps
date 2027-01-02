@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { redactDeep, redactObserveText } from "./redact";
+import {
+  buildSecretNeedles,
+  redactDeep,
+  redactObserveText,
+  redactObserveTextWithValues,
+} from "./redact";
 
 describe("redactObserveText", () => {
   it("redacts GitLab access keys without swallowing adjacent prose", () => {
@@ -222,5 +227,114 @@ describe("redactDeep", () => {
   it("is idempotent, so a record redacted twice is unchanged", () => {
     const once = redactDeep({ text: "key sk-ant-api03-SECRET and Bearer tok.en" });
     expect(redactDeep(once)).toEqual(once);
+  });
+});
+
+describe("buildSecretNeedles and redactObserveTextWithValues", () => {
+  it("redacts raw secrets containing regex metacharacters literally without over-matching", () => {
+    const secret = "a+b?c[d](e)$f\\g.h*i^j{k}|l";
+    const text = `seen ${secret} and aaab?c[d](e)$f\\gXh`;
+    const out = redactObserveTextWithValues(text, [secret]);
+    expect(out).toBe("seen [redacted credential] and aaab?c[d](e)$f\\gXh");
+    expect(out).not.toContain(secret);
+  });
+
+  it("redacts multiline PEM lines while skipping short lines below minLength", () => {
+    const line1 = "SYNTHETIC_PEM_LINE_ONE_ABC";
+    const line2 = "SYNTHETIC_PEM_LINE_TWO_XYZ";
+    const pem = `  ${line1}\nshort\n${line2}  `;
+
+    expect(buildSecretNeedles([pem])).not.toContain("short");
+    expect(redactObserveTextWithValues(pem, [pem])).toBe("[redacted credential]");
+    expect(redactObserveTextWithValues(`  4\t${line1}\n  5\t${line2}`, [pem])).toBe(
+      "  4\t[redacted credential]\n  5\t[redacted credential]",
+    );
+    expect(redactObserveTextWithValues("a short note", [pem])).toBe("a short note");
+  });
+
+  it("redacts standard and URL-safe base64 standalone and at phase offsets 0, 1, and 2", () => {
+    const secret = "?~?>?~?>?~?>?~?>";
+    const secretBytes = Buffer.from(secret, "utf8");
+
+    const stdStandalone = secretBytes.toString("base64");
+    const urlStandalone = secretBytes.toString("base64url");
+    expect(stdStandalone).toMatch(/[+/]/);
+    expect(urlStandalone).toMatch(/[-_]/);
+    expect(redactObserveTextWithValues(stdStandalone, [secret])).toBe("[redacted credential]");
+    expect(redactObserveTextWithValues(urlStandalone, [secret])).toBe("[redacted credential]");
+
+    for (const encoding of ["base64", "base64url"] as const) {
+      for (let phase = 0; phase < 3; phase++) {
+        const prefix = "Z".repeat(phase);
+        const suffix = "!";
+        const embedded = Buffer.from(`${prefix}${secret}${suffix}`, "utf8").toString(encoding);
+
+        const aligned = Buffer.alloc(phase + secretBytes.length);
+        aligned.fill(0x41, 0, phase);
+        aligned.set(secretBytes, phase);
+        const rawAligned = aligned.toString(encoding);
+        const encoded = encoding === "base64" ? rawAligned.replace(/=+$/, "") : rawAligned;
+        const lead = phase === 0 ? 0 : phase === 1 ? 2 : 3;
+        const trail = (phase + secretBytes.length) % 3 === 0 ? 0 : 1;
+        const expectedSlice = encoded.slice(lead, encoded.length - trail);
+
+        if (encoding === "base64") {
+          expect(expectedSlice).toMatch(/[+/]/);
+        } else {
+          expect(expectedSlice).toMatch(/[-_]/);
+        }
+        expect(embedded).toContain(expectedSlice);
+
+        const out = redactObserveTextWithValues(`blob=${embedded}`, [secret]);
+        expect(out).toContain("[redacted credential]");
+        expect(out).not.toContain(expectedSlice);
+      }
+    }
+  });
+
+  it("redacts uppercase and lowercase RFC 3986 percent-encoded forms", () => {
+    const secret = "tok+/=?&!()*";
+    const upper = "tok%2B%2F%3D%3F%26%21%28%29%2A";
+    const lower = "tok%2b%2f%3d%3f%26%21%28%29%2a";
+    expect(redactObserveTextWithValues(`q=${upper}`, [secret])).toBe("q=[redacted credential]");
+    expect(redactObserveTextWithValues(`q=${lower}`, [secret])).toBe("q=[redacted credential]");
+  });
+
+  it("redacts JSON-escaped quotes, backslashes, and forward slashes", () => {
+    const secret = 'sec"ret\\pa/th';
+    const jsonInner = JSON.stringify(secret).slice(1, -1);
+    const slashEscaped = jsonInner.replaceAll("/", "\\/");
+    expect(redactObserveTextWithValues(`{"v":"${jsonInner}"}`, [secret])).toBe(
+      '{"v":"[redacted credential]"}',
+    );
+    expect(redactObserveTextWithValues(`{"v":"${slashEscaped}"}`, [secret])).toBe(
+      '{"v":"[redacted credential]"}',
+    );
+  });
+
+  it("ignores short values below minLength, sorts needles longest-first, and runs redactObserveText", () => {
+    const shortValues = ["", "short", "1234567", "   short   "];
+    expect(buildSecretNeedles(shortValues)).toEqual([]);
+    expect(redactObserveTextWithValues("seen short and 1234567 here", shortValues)).toBe(
+      "seen short and 1234567 here",
+    );
+
+    const needles = buildSecretNeedles(["SYNTHETIC_SECRET_VALUE", "SYNTHETIC_SECRET_VALUE"]);
+    expect(new Set(needles).size).toBe(needles.length);
+    for (let i = 1; i < needles.length; i++) {
+      expect(needles[i - 1].length).toBeGreaterThanOrEqual(needles[i].length);
+    }
+
+    expect(
+      redactObserveTextWithValues("key sk-ant-api03-SECRETVALUE and CUSTOM_VAL_1", [
+        "CUSTOM_VAL_1",
+      ]),
+    ).toBe("key [redacted api key] and [redacted credential]");
+    expect(
+      redactObserveTextWithValues(
+        "You are a crewmate: a background worker aboard Infinitary. CUSTOM_VAL_1",
+        ["CUSTOM_VAL_1"],
+      ),
+    ).toBe("[system prompt redacted]");
   });
 });
